@@ -198,7 +198,7 @@ npm install
 npm run dev        # start with nodemon (development)
 ```
 
-The API starts on **http://localhost:5000** (health check at `/health`).
+The API starts on **http://localhost:5001** (health check at `/health`).
 
 ### 3. Frontend
 
@@ -211,7 +211,7 @@ npm install
 npm run dev        # start Vite dev server
 ```
 
-The app opens on **http://localhost:3000**. In development, requests to `/api` are proxied to the backend on port `5000` (configured in `vite.config.js`).
+The app opens on **http://localhost:3000**. In development, requests to `/api` are proxied to the backend on port `5001` (configured in `vite.config.js`).
 
 ---
 
@@ -223,7 +223,7 @@ Both apps read a local `.env` file (already git-ignored). Use the keys below wit
 
 | Variable | Description | Example |
 |---|---|---|
-| `PORT` | Server port | `5000` |
+| `PORT` | Server port | `5001` |
 | `NODE_ENV` | Environment | `development` / `production` |
 | `MONGODB_URI` | MongoDB connection string | `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/kaamsetu` |
 | `JWT_SECRET` | JWT signing secret | `a_long_random_string` |
@@ -249,8 +249,8 @@ Both apps read a local `.env` file (already git-ignored). Use the keys below wit
 | Variable | Description | Example |
 |---|---|---|
 | `VITE_APP_NAME` | App display name | `KaamSetu` |
-| `VITE_API_URL` | Backend base URL | `http://localhost:5000` |
-| `VITE_SOCKET_URL` | Socket.io server URL | `http://localhost:5000` |
+| `VITE_API_URL` | Backend base URL | `http://localhost:5001` |
+| `VITE_SOCKET_URL` | Socket.io server URL | `http://localhost:5001` |
 | `VITE_GOOGLE_CLIENT_ID` | Google OAuth Client ID | `xxxxx.apps.googleusercontent.com` |
 
 ---

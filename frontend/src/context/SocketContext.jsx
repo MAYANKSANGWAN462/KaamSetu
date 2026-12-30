@@ -10,7 +10,7 @@ const SocketContext = createContext(null);
 export const useSocket = () => useContext(SocketContext);
 
 const socketBase = () =>
-  (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(
+  (import.meta.env.VITE_API_URL || "http://localhost:5001").replace(
     /\/?api\/?$/i,
     "",
   );

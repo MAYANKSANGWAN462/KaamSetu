@@ -10,7 +10,7 @@ export const ADMIN_USER_KEY = 'admin_user';
 // the marketplace httpOnly cookie on admin requests (which `protect` would
 // otherwise prefer over the admin Bearer token). Keeps the two sessions isolated.
 const adminApi = axios.create({
-  baseURL: (import.meta.env.VITE_API_URL || 'http://localhost:5000') + '/api',
+  baseURL: (import.meta.env.VITE_API_URL || 'http://localhost:5001') + '/api',
   headers: { 'Content-Type': 'application/json' },
   timeout: 15000,
   withCredentials: false,

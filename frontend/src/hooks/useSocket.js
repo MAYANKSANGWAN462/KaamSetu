@@ -8,7 +8,7 @@ const useSocket = () => {
 
   useEffect(() => {
     if (user) {
-      const newSocket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000')
+      const newSocket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5001')
       newSocket.emit('join', user._id)
       setSocket(newSocket)
 
