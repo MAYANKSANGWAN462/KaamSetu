@@ -1,0 +1,3 @@
+# Store text files with LF in git, whatever the editor or OS writes locally.
+# Stops whole files showing as "modified" when only line endings changed.
+* text=auto

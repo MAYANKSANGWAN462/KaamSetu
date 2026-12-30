@@ -165,7 +165,6 @@ KaamSetu/
 │   ├── server.js                 # App entry point
 │   └── package.json
 │
-├── docs/                         # In-depth architecture & design docs
 └── README.md                     # ← you are here
 ```
 
