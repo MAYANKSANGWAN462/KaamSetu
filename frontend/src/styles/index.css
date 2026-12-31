@@ -29,18 +29,27 @@
   --toast-bg: #ffffff;
   --toast-text: #0f172a;
 
-  /* Typography */
-  --sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  /* The phone's own font, on purpose: nothing to download, text shows at once, and
+     phones already carry matching Indian letters. Same list in tailwind.config.js. */
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --heading: var(--sans);
   --mono: ui-monospace, Consolas, monospace;
 
   /* Mobile safe-area (notches / home indicators) */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
+  /* Page space. Every screen takes its space from these, through .app-shell and
+     components/common/Page.jsx. Do not repeat these sizes anywhere else. */
+  --app-height: 100vh;             /* replaced by 100dvh below where the phone knows it */
+  --header-h: calc(4rem + var(--safe-top));
+  --tabbar-h: 3.75rem;
+  --tabbar-space: calc(var(--tabbar-h) + var(--safe-bottom));
+  --page-gap: 1.5rem;
+
   font: 16px/1.55 var(--sans);
   letter-spacing: 0.1px;
-  color-scheme: light dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -49,8 +58,19 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* dvh leaves out the phone's address bar. Older phones keep 100vh. */
+@supports (height: 100dvh) {
+  :root { --app-height: 100dvh; }
+}
+
+/* The tab bar is only on phones */
+@media (min-width: 768px) {
+  :root { --tabbar-space: 0px; --page-gap: 2rem; }
+}
+
 /* ===== DARK THEME ===== */
 .dark {
+  color-scheme: dark;
   --text: #94a3b8;
   --text-h: #f1f3f6;
   --bg: #0b0e14;
@@ -92,9 +112,6 @@
     width: 100%;
     max-width: none;
     margin: 0;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
     box-sizing: border-box;
   }
 
@@ -103,12 +120,6 @@
     font-weight: 700;
     color: var(--text-h);
     letter-spacing: -0.02em;
-  }
-
-  h1 {
-    font-size: 44px;
-    line-height: 1.08;
-    margin: 24px 0;
   }
 
   h2 {
@@ -133,15 +144,65 @@
     background: var(--code-bg);
   }
 
-  /* Responsive typography */
   @media (max-width: 1024px) {
-    h1 { font-size: 34px; margin: 18px 0; }
     h2 { font-size: 20px; }
+  }
+
+  /* Things people tap or type in change colour softly. Nothing else does by default. */
+  a, button, input, select, textarea {
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
   }
 }
 
 /* ===== COMPONENT STYLES ===== */
 @layer components {
+  /* The whole screen: header, then the page, then the footer. At least as high as the
+     screen, so a short page does not scroll. */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--app-height);
+  }
+
+  /* The admin has its own header and no tab bar */
+  .admin-shell {
+    --header-h: calc(3.5rem + 3.25rem + var(--safe-top));
+    --tabbar-space: 0px;
+  }
+
+  /* Messages fill the screen exactly, and only the lists inside them scroll.
+     Messenger.jsx sets data-shell while it is on the screen. */
+  html[data-shell^='messages'] .app-shell {
+    height: var(--app-height);
+    min-height: 0;
+    overflow: hidden;
+  }
+  html[data-shell^='messages'] .site-footer { display: none; }
+
+  @media (max-width: 767px) {
+    /* An open chat on a phone gets the whole screen */
+    html[data-shell='messages-open'] { --tabbar-space: 0px; }
+    html[data-shell='messages-open'] .site-header,
+    html[data-shell='messages-open'] .tab-bar { display: none; }
+  }
+  @media (min-width: 768px) {
+    .admin-shell { --header-h: calc(3.5rem + var(--safe-top)); }
+  }
+
+  /* Used by components/common/Page.jsx only */
+  .page {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-top: var(--page-gap);
+    padding-bottom: calc(var(--page-gap) + var(--tabbar-space));
+  }
+  /* Touches the header and the bottom; only the tab bar is kept free */
+  .page-flush { padding-top: 0; padding-bottom: var(--tabbar-space); }
+  /* Centred when it fits. When it does not, it starts at the top and scrolls. */
+  .page-center > * { margin-top: auto; margin-bottom: auto; }
+
   /* Button Styles */
   .btn-primary {
     @apply bg-[#c8933a] text-white px-4 py-2 rounded-lg hover:bg-[#b86e2a] transition;
@@ -194,37 +255,8 @@
   .pb-safe { padding-bottom: var(--safe-bottom); }
   .h-safe-bottom { height: var(--safe-bottom); }
 
-  /* Messenger full-bleed container — fills viewport between header and mobile tab bar.
-     Accounts for the dynamic viewport unit (dvh) and iOS safe-area top inset. */
-  .messenger-container {
-    height: calc(100dvh - 4rem - var(--safe-top) - 5rem);
-  }
-  @media (min-width: 768px) {
-    .messenger-container {
-      height: calc(100dvh - 4rem - var(--safe-top));
-    }
-  }
-
   /* Prevent accidental text selection on tappable app chrome */
   .no-select { -webkit-user-select: none; user-select: none; }
-}
-
-/* ===== THEME TRANSITION ===== */
-/* Smooth crossfade for all elements during theme switches.
-   SVG fill/stroke are excluded — they're needed for SVG gradient rendering. */
-*, *::before, *::after {
-  transition-property: background-color, border-color, color, box-shadow;
-  transition-timing-function: ease;
-  transition-duration: 200ms;
-}
-
-/* Opt SVG elements out of the global transition entirely to avoid gradient flicker */
-svg, svg * {
-  transition-property: none;
-}
-/* Don't transition transform/opacity (breaks intentional animations) */
-.no-theme-transition, .no-theme-transition * {
-  transition: none !important;
 }
 
 /* ===== ANIMATIONS ===== */
@@ -237,64 +269,6 @@ svg, svg * {
 
 .animate-fade-in { animation: fadeIn 0.5s ease-in-out; }
 .animate-slide-up { animation: slideUp 0.3s ease-out; }
-
-/* ===== CUSTOM CURSOR ===== */
-.custom-cursor-enabled { cursor: none; }
-
-.custom-cursor-enabled a,
-.custom-cursor-enabled button,
-.custom-cursor-enabled [role='button'],
-.custom-cursor-enabled input,
-.custom-cursor-enabled textarea,
-.custom-cursor-enabled select { cursor: none; }
-
-.custom-cursor-dot,
-.custom-cursor-ring {
-  position: fixed;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 9999;
-  transform: translate3d(-100px, -100px, 0);
-  transition: opacity 180ms ease, transform 120ms ease;
-}
-
-.custom-cursor-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  margin-left: -4px;
-  margin-top: -4px;
-  background: #d4963e;
-  box-shadow: 0 0 12px rgba(212, 150, 62, 0.8);
-}
-
-.custom-cursor-ring {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  margin-left: -17px;
-  margin-top: -17px;
-  border: 1.5px solid rgba(200, 147, 58, 0.65);
-  box-shadow: 0 0 30px rgba(200, 147, 58, 0.2);
-}
-
-.custom-cursor-dot.is-hovered {
-  transform: scale(1.4);
-  background: #e8b968;
-  box-shadow: 0 0 18px rgba(232, 185, 104, 0.95);
-}
-
-.custom-cursor-ring.is-hovered {
-  transform: scale(1.45);
-  border-color: rgba(232, 185, 104, 0.95);
-  box-shadow: 0 0 35px rgba(232, 185, 104, 0.4);
-}
-
-.custom-cursor-dot.is-hidden,
-.custom-cursor-ring.is-hidden { opacity: 0; }
-
-.custom-cursor-enabled a:hover { color: #c8933a; }
 
 /* Loading Spinner */
 .spinner {

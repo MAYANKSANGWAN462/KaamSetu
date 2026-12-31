@@ -17,7 +17,7 @@ const Footer = () => {
   ]
 
   return (
-    <footer className="mt-auto border-t border-gray-200 dark:border-white/10 bg-white dark:bg-[#0b0e14]">
+    <footer className="site-footer hidden md:block shrink-0 border-t border-gray-200 dark:border-white/10 bg-white dark:bg-[#0b0e14]">
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
 

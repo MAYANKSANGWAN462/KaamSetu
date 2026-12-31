@@ -6,9 +6,10 @@ import ModeSelectionModal from '../components/common/ModeSelectionModal'
 import WorkerDashboard from './WorkerDashboard'
 import HirerDashboard from './HirerDashboard'
 import { motion } from 'framer-motion'
+import Page from '../components/common/Page'
 
 const PageLoader = () => (
-  <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] flex items-center justify-center">
+  <Page width="md" center>
     <motion.div
       initial={{ opacity: 0, scale: 0.9 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -25,7 +26,7 @@ const PageLoader = () => (
         ))}
       </div>
     </motion.div>
-  </div>
+  </Page>
 )
 
 const Dashboard = () => {

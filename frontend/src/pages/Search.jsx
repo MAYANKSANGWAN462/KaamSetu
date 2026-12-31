@@ -10,6 +10,7 @@ import toast from 'react-hot-toast'
 import { JOB_CATEGORIES, SKILL_LIST } from '../utils/constants'
 import useGeolocation from '../hooks/useGeolocation'
 import api from '../services/api'
+import Page from '../components/common/Page'
 
 const WAGE_MAX = 5000
 const RATING_OPTIONS = [1, 2, 3, 4, 5]
@@ -223,7 +224,9 @@ const Search = () => {
   ].filter(Boolean).length
 
   // ── SIDEBAR ─────────────────────────────────────────────────────
-  const SidebarContent = () => (
+  // Plain markup, not a component of its own: as a component made here it would be thrown
+  // away on every tap, so the panel jumped to its top and the pay slider let go.
+  const filterFields = (
     <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-6 shadow-sm space-y-6">
 
       {/* Sort */}
@@ -353,170 +356,171 @@ const Search = () => {
   const modeLabel = !user ? null : user.activeMode === 'worker' ? 'Jobs near you' : 'Available workers'
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] pt-20">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+    <Page width="6xl">
 
-        {/* ── HEADER ── */}
-        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mb-6">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <div>
-              {modeLabel && (
-                <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">{modeLabel}</p>
-              )}
-              <h1 className="text-2xl font-black text-gray-900 dark:text-white">
-                {searchType === 'jobs' ? 'Find Jobs' : 'Find Workers'}
-              </h1>
-              <p className="text-sm text-[#6b7280] mt-0.5">
-                {loading ? 'Searching…' : `${results.length} result${results.length !== 1 ? 's' : ''} found`}
-              </p>
-            </div>
-
-            {/* Tab switcher — unauthenticated only */}
-            {!user && (
-              <div className="flex gap-1 p-1 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/10">
-                {[{ val: 'jobs', label: '💼 Jobs' }, { val: 'workers', label: '👷 Workers' }].map(({ val, label }) => (
-                  <button key={val} onClick={() => setTabType(val)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${
-                      tabType === val
-                        ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white shadow-sm'
-                        : 'text-[#6b7280] hover:text-[#c8933a]'
-                    }`}>{label}</button>
-                ))}
-              </div>
+      {/* ── HEADER ── */}
+      <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+          <div>
+            {modeLabel && (
+              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">{modeLabel}</p>
             )}
+            <h1 className="text-2xl font-black text-gray-900 dark:text-white">
+              {searchType === 'jobs' ? 'Find Jobs' : 'Find Workers'}
+            </h1>
+            <p className="text-sm text-[#6b7280] mt-0.5">
+              {loading ? 'Searching…' : `${results.length} result${results.length !== 1 ? 's' : ''} found`}
+            </p>
+          </div>
 
-            {/* Mobile filter toggle */}
-            <button onClick={() => setSidebarOpen(p => !p)}
-              className="lg:hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-sm font-semibold text-gray-700 dark:text-gray-300">
+          {/* Tab switcher — unauthenticated only */}
+          {!user && (
+            <div className="flex gap-1 p-1 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/10">
+              {[{ val: 'jobs', label: '💼 Jobs' }, { val: 'workers', label: '👷 Workers' }].map(({ val, label }) => (
+                <button key={val} onClick={() => setTabType(val)}
+                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${
+                    tabType === val
+                      ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white shadow-sm'
+                      : 'text-[#6b7280] hover:text-[#c8933a]'
+                  }`}>{label}</button>
+              ))}
+            </div>
+          )}
+
+          {/* Mobile filter toggle */}
+          <button onClick={() => setSidebarOpen(p => !p)}
+            className="lg:hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-sm font-semibold text-gray-700 dark:text-gray-300">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+            </svg>
+            Filters
+            {activeFilterCount > 0 && (
+              <span className="w-5 h-5 rounded-full bg-[#c8933a] text-white text-[10px] font-black flex items-center justify-center">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+        </div>
+
+        {/* Keyword search */}
+        <div className="relative max-w-xl">
+          <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
+            <svg className="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input type="text" value={filters.keyword} onChange={e => set('keyword', e.target.value)}
+            placeholder={searchType === 'jobs' ? 'Search jobs by title or description…' : 'Search workers by skill or category…'}
+            className="w-full rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-11 pr-10 py-3.5 text-base text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/60 focus:shadow-[0_0_0_3px_rgba(200,147,58,0.12)] transition-all duration-300" />
+          {filters.keyword && (
+            <button onClick={() => set('keyword', '')}
+              className="absolute right-4 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#c8933a] transition-colors duration-200">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
               </svg>
-              Filters
-              {activeFilterCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-[#c8933a] text-white text-[10px] font-black flex items-center justify-center">
-                  {activeFilterCount}
-                </span>
-              )}
             </button>
-          </div>
+          )}
+        </div>
+      </motion.div>
 
-          {/* Keyword search */}
-          <div className="relative max-w-xl">
-            <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-              <svg className="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <input type="text" value={filters.keyword} onChange={e => set('keyword', e.target.value)}
-              placeholder={searchType === 'jobs' ? 'Search jobs by title or description…' : 'Search workers by skill or category…'}
-              className="w-full rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-11 pr-10 py-3.5 text-sm text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/60 focus:shadow-[0_0_0_3px_rgba(200,147,58,0.12)] transition-all duration-300" />
-            {filters.keyword && (
-              <button onClick={() => set('keyword', '')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#c8933a] transition-colors duration-200">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            )}
-          </div>
-        </motion.div>
+      <div className="flex gap-6">
+        {/* Desktop sidebar */}
+        <div className="hidden lg:block w-72 flex-shrink-0 sticky top-[calc(var(--header-h)+1rem)] self-start max-h-[calc(var(--app-height)-var(--header-h)-2rem)] overflow-y-auto overscroll-contain rounded-3xl">
+          {filterFields}
+        </div>
 
-        <div className="flex gap-6">
-          {/* Desktop sidebar */}
-          <div className="hidden lg:block w-72 flex-shrink-0 sticky top-24 self-start">
-            <SidebarContent />
-          </div>
+        {/* Mobile sidebar drawer */}
+        <AnimatePresence>
+          {sidebarOpen && (
+            <>
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                onClick={() => setSidebarOpen(false)}
+                className="fixed inset-0 bg-black/40 z-[60] lg:hidden" />
+              <motion.div
+                initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                className="fixed right-0 top-0 bottom-0 w-[min(22rem,90vw)] bg-[#f6f7f9] dark:bg-[#0b0e14] z-[60] flex flex-col pt-safe lg:hidden">
+                <div className="flex shrink-0 items-center justify-between px-4 py-3 border-b border-[#e6e8ec] dark:border-white/10">
+                  <h3 className="text-lg font-black text-gray-900 dark:text-white">Filters</h3>
+                  <button onClick={() => setSidebarOpen(false)}
+                    className="h-12 px-4 gap-2 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-base font-semibold text-gray-700 dark:text-gray-200">
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                    Close
+                  </button>
+                </div>
+                <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 pb-[calc(1rem+var(--safe-bottom))]">
+                  {filterFields}
+                </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
 
-          {/* Mobile sidebar drawer */}
+        {/* Results */}
+        <div className="flex-1 min-w-0">
           <AnimatePresence>
-            {sidebarOpen && (
-              <>
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  onClick={() => setSidebarOpen(false)}
-                  className="fixed inset-0 bg-black/40 z-40 lg:hidden" />
-                <motion.div
-                  initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
-                  transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                  className="fixed right-0 top-0 bottom-0 w-80 bg-[#f6f7f9] dark:bg-[#0b0e14] z-50 overflow-y-auto p-5 lg:hidden">
-                  <div className="flex items-center justify-between mb-5">
-                    <h3 className="font-black text-gray-900 dark:text-white">Filters</h3>
-                    <button onClick={() => setSidebarOpen(false)}
-                      className="w-8 h-8 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-[#6b7280]">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                  </div>
-                  <SidebarContent />
-                </motion.div>
-              </>
+            {error && (
+              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-5">
+                <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+                {error}
+                <button onClick={() => fetchResults(filters, 1)} className="ml-auto underline">Retry</button>
+              </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Results */}
-          <div className="flex-1 min-w-0">
-            <AnimatePresence>
-              {error && (
-                <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-5">
-                  <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                  </svg>
-                  {error}
-                  <button onClick={() => fetchResults(filters, 1)} className="ml-auto underline">Retry</button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {loading && page === 1 ? (
+          {loading && page === 1 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
+            </div>
+          ) : results.length === 0 ? (
+            <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+              className="text-center py-20 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8">
+              <span className="text-5xl block mb-3">🔍</span>
+              <p className="font-bold text-gray-700 dark:text-gray-300 text-lg mb-1">No results found</p>
+              <p className="text-sm text-[#6b7280] mb-5">Try adjusting your filters or broadening your search.</p>
+              <button onClick={clearFilters}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all duration-300">
+                Clear all filters
+              </button>
+            </motion.div>
+          ) : (
+            <>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
+                {results.map((item, i) => (
+                  <motion.div key={item._id || i}
+                    initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: Math.min(i * 0.05, 0.3), duration: 0.4 }}>
+                    {searchType === 'jobs'
+                      ? <JobCard job={item} onApply={handleApply} />
+                      : <WorkerCard worker={item} />
+                    }
+                  </motion.div>
+                ))}
               </div>
-            ) : results.length === 0 ? (
-              <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
-                className="text-center py-20 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8">
-                <span className="text-5xl block mb-3">🔍</span>
-                <p className="font-bold text-gray-700 dark:text-gray-300 text-lg mb-1">No results found</p>
-                <p className="text-sm text-[#6b7280] mb-5">Try adjusting your filters or broadening your search.</p>
-                <button onClick={clearFilters}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-sm font-bold shadow-sm hover:shadow-md transition-all duration-300">
-                  Clear all filters
-                </button>
-              </motion.div>
-            ) : (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {results.map((item, i) => (
-                    <motion.div key={item._id || i}
-                      initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: Math.min(i * 0.05, 0.3), duration: 0.4 }}>
-                      {searchType === 'jobs'
-                        ? <JobCard job={item} onApply={handleApply} />
-                        : <WorkerCard worker={item} />
-                      }
-                    </motion.div>
-                  ))}
+              {hasMore && (
+                <div className="flex justify-center mt-8">
+                  <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+                    onClick={loadMore} disabled={loading}
+                    className="flex items-center gap-2 px-8 py-3.5 rounded-2xl border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/[0.04] text-sm font-bold text-gray-700 dark:text-gray-300 hover:border-[#c8933a]/50 hover:text-[#c8933a] transition-all duration-300 disabled:opacity-50">
+                    {loading
+                      ? <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"/><path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                      : <>Load more <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg></>
+                    }
+                  </motion.button>
                 </div>
-                {hasMore && (
-                  <div className="flex justify-center mt-8">
-                    <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-                      onClick={loadMore} disabled={loading}
-                      className="flex items-center gap-2 px-8 py-3.5 rounded-2xl border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/[0.04] text-sm font-bold text-gray-700 dark:text-gray-300 hover:border-[#c8933a]/50 hover:text-[#c8933a] transition-all duration-300 disabled:opacity-50">
-                      {loading
-                        ? <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"/><path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                        : <>Load more <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg></>
-                      }
-                    </motion.button>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+              )}
+            </>
+          )}
         </div>
       </div>
-    </div>
+    </Page>
   )
 }
 

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import axios from 'axios'
 import { validatePassword } from '../utils/validators'
+import Page from '../components/common/Page'
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams()
@@ -19,14 +20,14 @@ const ResetPassword = () => {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] flex items-center justify-center px-4">
+      <Page width="md" center>
         <div className="text-center space-y-4">
           <p className="text-gray-600 dark:text-gray-400">Invalid or missing reset link.</p>
           <Link to="/forgot-password" className="text-[#c8933a] font-semibold hover:underline">
             Request a new one
           </Link>
         </div>
-      </div>
+      </Page>
     )
   }
 
@@ -56,7 +57,7 @@ const ResetPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] flex items-center justify-center px-4 py-8 overflow-hidden">
+    <Page width="md" center>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -141,7 +142,7 @@ const ResetPassword = () => {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full rounded-xl pl-10 pr-11 py-3.5 text-sm font-medium bg-white/60 dark:bg-white/5 border-2 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20 focus:border-amber-400 dark:focus:border-amber-400 focus:shadow-[0_0_0_4px_rgba(251,191,36,0.12)] outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400"
+                      className="w-full rounded-xl pl-10 pr-11 py-3.5 text-base font-medium bg-white/60 dark:bg-white/5 border-2 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20 focus:border-amber-400 dark:focus:border-amber-400 focus:shadow-[0_0_0_4px_rgba(251,191,36,0.12)] outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400"
                       placeholder="Minimum 8 characters"
                       required
                     />
@@ -179,7 +180,7 @@ const ResetPassword = () => {
                       type={showConfirm ? 'text' : 'password'}
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className={`w-full rounded-xl pl-10 pr-11 py-3.5 text-sm font-medium bg-white/60 dark:bg-white/5 border-2 outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 ${
+                      className={`w-full rounded-xl pl-10 pr-11 py-3.5 text-base font-medium bg-white/60 dark:bg-white/5 border-2 outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 ${
                         confirmPassword && password !== confirmPassword
                           ? 'border-red-400 dark:border-red-400'
                           : confirmPassword && password === confirmPassword
@@ -237,7 +238,7 @@ const ResetPassword = () => {
           </Link>
         </p>
       </motion.div>
-    </div>
+    </Page>
   )
 }
 

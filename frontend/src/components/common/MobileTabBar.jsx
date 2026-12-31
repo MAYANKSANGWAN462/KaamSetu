@@ -95,9 +95,9 @@ const MobileTabBar = () => {
   );
 
   return (
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
+    <div className="tab-bar md:hidden fixed bottom-0 left-0 right-0 z-50">
       <nav
-        className="flex items-stretch pb-safe
+        className="flex items-stretch h-[var(--tabbar-space)] pb-safe
           border-t border-gray-200/80 dark:border-white/10
           bg-white/85 dark:bg-[#0b0e14]/90 backdrop-blur-2xl
           shadow-[0_-4px_24px_rgba(15,23,42,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.4)]"

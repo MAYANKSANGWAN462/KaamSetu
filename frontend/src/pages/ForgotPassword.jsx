@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import axios from 'axios'
 import { validateEmail } from '../utils/validators'
+import Page from '../components/common/Page'
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('')
@@ -29,7 +30,7 @@ const ForgotPassword = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] flex items-center justify-center px-4 py-8 overflow-hidden">
+    <Page width="md" center>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -114,7 +115,7 @@ const ForgotPassword = () => {
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-xl pl-10 pr-4 py-3.5 text-sm font-medium bg-white/60 dark:bg-white/5 border-2 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20 focus:border-amber-400 dark:focus:border-amber-400 focus:shadow-[0_0_0_4px_rgba(251,191,36,0.12)] outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
+                      className="w-full rounded-xl pl-10 pr-4 py-3.5 text-base font-medium bg-white/60 dark:bg-white/5 border-2 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20 focus:border-amber-400 dark:focus:border-amber-400 focus:shadow-[0_0_0_4px_rgba(251,191,36,0.12)] outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
                       placeholder="you@example.com"
                       required
                     />
@@ -150,7 +151,7 @@ const ForgotPassword = () => {
           </Link>
         </p>
       </motion.div>
-    </div>
+    </Page>
   )
 }
 

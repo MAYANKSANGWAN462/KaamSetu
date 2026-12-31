@@ -139,6 +139,8 @@ const NotificationBell = () => {
     // New direct message (receiver not necessarily in the thread)
     const onNewMessage = (payload) => {
       const convId = payload.conversationId
+      // The person is looking at this chat already
+      if (document.visibilityState === 'visible' && window.location.pathname === `/messages/${convId}`) return
       const notif = {
         id: `${Date.now()}`, type: 'newMessage', read: false,
         title: payload.senderName || 'New message',
@@ -201,7 +203,7 @@ const NotificationBell = () => {
   if (!user) return null
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="md:relative" ref={dropdownRef}>
       {/* Bell button */}
       <button
         onClick={() => { setOpen(p => !p); if (!open && unread > 0) {} }}
@@ -234,7 +236,7 @@ const NotificationBell = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.96 }}
             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="absolute right-0 top-11 w-80 sm:w-96 bg-white dark:bg-[#141824] border border-[#e6e8ec] dark:border-white/10 rounded-2xl shadow-2xl shadow-black/10 dark:shadow-black/40 z-50 overflow-hidden"
+            className="absolute inset-x-0 top-full md:left-auto md:top-11 md:w-96 bg-white dark:bg-[#141824] border border-[#e6e8ec] dark:border-white/10 rounded-2xl shadow-2xl shadow-black/10 dark:shadow-black/40 z-50 overflow-hidden"
           >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3.5 border-b border-[#e6e8ec] dark:border-white/8">
@@ -263,7 +265,7 @@ const NotificationBell = () => {
             </div>
 
             {/* List */}
-            <div className="max-h-[380px] overflow-y-auto divide-y divide-[#e6e8ec] dark:divide-white/8">
+            <div className="max-h-[min(380px,60vh)] overflow-y-auto divide-y divide-[#e6e8ec] dark:divide-white/8">
               {notifs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center px-6">
                   <span className="text-3xl mb-2">🔔</span>

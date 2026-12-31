@@ -6,6 +6,7 @@ import { useSocket } from '../context/SocketContext'
 import useRazorpay from '../hooks/useRazorpay'
 import axios from 'axios'
 import toast from 'react-hot-toast'
+import Page from '../components/common/Page'
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -115,7 +116,7 @@ const LogPaymentForm = ({ app, jobWage, onLogged, onCancel, hirerUser }) => {
       <div className="flex gap-2">
         {['cash', 'online'].map(m => (
           <button key={m} type="button" onClick={() => setMethod(m)}
-            className={`flex-1 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+            className={`flex-1 min-h-12 rounded-xl text-sm font-bold border transition-all ${
               method === m
                 ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white border-transparent'
                 : 'border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/40'
@@ -131,13 +132,13 @@ const LogPaymentForm = ({ app, jobWage, onLogged, onCancel, hirerUser }) => {
             <label className="text-[10px] text-[#6b7280] font-semibold block mb-1">Amount (₹)</label>
             <input type="number" min={method === 'online' ? '1' : '0'} step="1"
               value={amount} onChange={e => setAmount(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-sm border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#c8933a]/40"
+              className="w-full px-3 py-2 rounded-xl text-base border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#c8933a]/40"
               placeholder="e.g. 800" required />
           </div>
           <div className="flex-1">
             <label className="text-[10px] text-[#6b7280] font-semibold block mb-1">Note (optional)</label>
             <input type="text" maxLength={300} value={note} onChange={e => setNote(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl text-sm border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#c8933a]/40"
+              className="w-full px-3 py-2 rounded-xl text-base border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#c8933a]/40"
               placeholder="Paid for full day" />
           </div>
         </div>
@@ -150,11 +151,11 @@ const LogPaymentForm = ({ app, jobWage, onLogged, onCancel, hirerUser }) => {
 
         <div className="flex gap-2 justify-end">
           <button type="button" onClick={onCancel}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#6b7280] border border-[#e6e8ec] dark:border-white/10 hover:bg-[#f6f7f9] dark:hover:bg-white/5 transition-colors">
+            className="min-h-12 px-3 rounded-xl text-sm whitespace-nowrap font-bold text-[#6b7280] border border-[#e6e8ec] dark:border-white/10 hover:bg-[#f6f7f9] dark:hover:bg-white/5 transition-colors">
             Cancel
           </button>
           <button type="submit" disabled={loading}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-xs font-bold disabled:opacity-50 transition-opacity">
+            className="flex items-center gap-1.5 min-h-12 px-4 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-sm whitespace-nowrap font-bold disabled:opacity-50 transition-opacity">
             {loading ? (
               <svg className="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
@@ -396,11 +397,11 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                   Permanently delete this job post?
                 </p>
                 <button onClick={() => setShowDeleteConfirm(false)} disabled={deleting}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold text-[#6b7280] border border-[#e6e8ec] dark:border-white/10 hover:bg-[#f6f7f9] dark:hover:bg-white/5 transition-colors disabled:opacity-50">
+                  className="min-h-12 px-3 rounded-xl text-sm whitespace-nowrap font-bold text-[#6b7280] border border-[#e6e8ec] dark:border-white/10 hover:bg-[#f6f7f9] dark:hover:bg-white/5 transition-colors disabled:opacity-50">
                   Cancel
                 </button>
                 <motion.button whileTap={{ scale: 0.97 }} onClick={handleDelete} disabled={deleting}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-colors disabled:opacity-50">
+                  className="flex min-h-12 items-center justify-center gap-1.5 px-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm whitespace-nowrap font-bold transition-colors disabled:opacity-50">
                   {deleting ? (
                     <svg className="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
@@ -417,11 +418,11 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
               </motion.div>
             ) : (
               <motion.div key="actions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }} className="flex flex-wrap items-center gap-2 w-full">
+                transition={{ duration: 0.15 }} className="grid w-full grid-cols-2 gap-2 [&>*:last-child:nth-child(even)]:col-span-2 sm:flex sm:flex-wrap sm:items-center">
 
                 {/* View applicants */}
                 <button onClick={loadApplicants}
-                  className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] hover:text-[#c8933a] transition-colors duration-200">
+                  className="flex min-h-12 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 text-sm font-bold whitespace-nowrap text-[#6b7280] dark:text-gray-300 hover:text-[#c8933a] transition-colors duration-200">
                   <svg className={`w-3.5 h-3.5 transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
@@ -432,7 +433,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                 {/* Edit — only if open */}
                 {isOpen && (
                   <button onClick={() => navigate(`/jobs/${job._id}/edit`)}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] hover:text-[#c8933a] transition-colors duration-200">
+                    className="flex min-h-12 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 text-sm font-bold whitespace-nowrap text-[#6b7280] dark:text-gray-300 hover:text-[#c8933a] transition-colors duration-200">
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                         d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -444,7 +445,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                 {/* Delete — always visible */}
                 {!isCompleted && (
                   <button onClick={() => setShowDeleteConfirm(true)}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-red-500 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors duration-200">
+                    className="flex min-h-12 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 text-sm font-bold whitespace-nowrap text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors duration-200">
                     <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                         d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -453,11 +454,13 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                   </button>
                 )}
 
-                <div className="flex-1" />
+                {/* Pushes the rest to the right on wide screens. On phones it is hidden but still
+                    counts as a child: an even last button would be alone, so it takes the full row. */}
+                <div className="hidden flex-1 sm:block" />
 
                 {/* ── LIFECYCLE BUTTONS ── */}
                 {toggling ? (
-                  <span className="flex items-center gap-1.5 text-xs text-[#6b7280]">
+                  <span className="flex min-h-12 items-center justify-center gap-1.5 text-sm text-[#6b7280] dark:text-gray-400">
                     <svg className="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
                       <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
                       <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -470,7 +473,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                     {isFilled && (
                       <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                         onClick={() => patchStatus('in_progress', 'Mark this job as In Progress? This means work has started.')}
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-violet-300 dark:border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-all duration-200">
+                        className="flex min-h-12 items-center justify-center gap-1.5 px-3.5 rounded-xl text-sm whitespace-nowrap font-bold border border-violet-300 dark:border-violet-500/30 text-violet-600 dark:text-violet-400 hover:bg-violet-50 dark:hover:bg-violet-500/10 transition-all duration-200">
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -483,7 +486,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                     {isInProgress && (
                       <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                         onClick={() => patchStatus('completed', 'Mark this job as Completed? This will unlock payment logging.')}
-                        className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border border-[#c8933a]/40 text-[#c8933a] hover:bg-[#c8933a]/5 transition-all duration-200">
+                        className="flex min-h-12 items-center justify-center gap-1.5 px-3.5 rounded-xl text-sm whitespace-nowrap font-bold border border-[#c8933a]/40 text-[#c8933a] hover:bg-[#c8933a]/5 transition-all duration-200">
                         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
@@ -498,7 +501,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                           isOpen ? 'cancelled' : 'open',
                           isOpen ? 'Close this job? Workers will no longer be able to apply.' : null
                         )}
-                        className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all duration-200 ${
+                        className={`flex min-h-12 items-center justify-center gap-1.5 px-3.5 rounded-xl text-sm whitespace-nowrap font-bold border transition-all duration-200 ${
                           isOpen
                             ? 'border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10'
                             : 'border-emerald-300 dark:border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-500/10'
@@ -528,7 +531,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                 {/* View full details */}
                 <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
                   onClick={() => navigate(`/jobs/${job._id}`)}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-xs font-bold shadow-sm hover:shadow-md transition-all duration-200">
+                  className="flex min-h-12 items-center justify-center gap-1.5 px-3.5 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-sm whitespace-nowrap font-bold shadow-sm hover:shadow-md transition-all duration-200">
                   View
                   <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
@@ -576,7 +579,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                             <p className="font-semibold text-sm text-gray-900 dark:text-white">
                               {worker.name || 'Worker'}
                             </p>
-                            <div className="flex items-center gap-1.5 mt-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                               <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
                                 app.status === 'accepted'  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' :
                                 app.status === 'rejected'  ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400' :
@@ -590,15 +593,15 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                             </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex w-full flex-wrap items-center gap-2 [&>button]:flex-1 [&>button]:justify-center md:w-auto md:[&>button]:flex-none">
                           {app.status === 'pending' && (
                             <>
                               <button onClick={() => handleAccept(app._id)}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-bold hover:bg-emerald-600 transition-colors">
+                                className="min-h-12 px-3 rounded-xl bg-emerald-500 text-white text-sm whitespace-nowrap font-bold hover:bg-emerald-600 transition-colors">
                                 Accept
                               </button>
                               <button onClick={() => handleReject(app._id)}
-                                className="px-3 py-1.5 rounded-xl border border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-400 text-xs font-bold hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
+                                className="min-h-12 px-3 rounded-xl border border-red-300 dark:border-red-500/30 text-red-600 dark:text-red-400 text-sm whitespace-nowrap font-bold hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors">
                                 Reject
                               </button>
                             </>
@@ -607,7 +610,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                           {/* Hirer marks a committed worker as having abandoned mid-job */}
                           {app.status === 'accepted' && isInProgress && (
                             <button onClick={() => handleMarkAbandoned(app._id)}
-                              className="px-3 py-1.5 rounded-xl border border-orange-300 dark:border-orange-500/30 text-orange-600 dark:text-orange-400 text-xs font-bold hover:bg-orange-50 dark:hover:bg-orange-500/10 transition-colors">
+                              className="min-h-12 px-3 rounded-xl border border-orange-300 dark:border-orange-500/30 text-orange-600 dark:text-orange-400 text-sm whitespace-nowrap font-bold hover:bg-orange-50 dark:hover:bg-orange-500/10 transition-colors">
                               Abandoned
                             </button>
                           )}
@@ -615,7 +618,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                           {/* Log Payment button — only for completed jobs, accepted apps, no payment yet */}
                           {canLogPayment && !showLogForm && (
                             <button onClick={() => setPaymentFormAppId(app._id)}
-                              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#c8933a]/10 border border-[#c8933a]/30 text-[#c8933a] text-xs font-bold hover:bg-[#c8933a]/20 transition-colors">
+                              className="flex items-center gap-1.5 min-h-12 px-3 rounded-xl bg-[#c8933a]/10 border border-[#c8933a]/30 text-[#c8933a] text-sm whitespace-nowrap font-bold hover:bg-[#c8933a]/20 transition-colors">
                               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                   d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -630,7 +633,7 @@ const JobRow = ({ job, onStatusChange, onDelete }) => {
                               const cId = user?._id ? [String(user._id), String(wId)].sort().join('_') : null
                               if (cId) navigate(`/messages/${cId}`)
                             }}
-                              className="px-3 py-1.5 rounded-xl border border-[#c8933a]/50 text-[#c8933a] text-xs font-bold hover:bg-[#c8933a]/5 transition-colors">
+                              className="min-h-12 px-3 rounded-xl border border-[#c8933a]/50 text-[#c8933a] text-sm whitespace-nowrap font-bold hover:bg-[#c8933a]/5 transition-colors">
                               Message
                             </button>
                           )}
@@ -723,82 +726,80 @@ const MyJobs = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] pt-24 pb-12">
-      <div className="max-w-4xl mx-auto px-4">
+    <Page width="4xl">
 
-        {/* Header */}
-        <motion.div {...stagger(0)} className="flex flex-wrap items-start justify-between gap-4 mb-7">
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">Hirer Mode</p>
-            <h1 className="text-3xl font-black text-gray-900 dark:text-white">My Jobs</h1>
-            <p className="text-sm text-[#6b7280] mt-1">Manage all your job posts from here.</p>
+      {/* Header */}
+      <motion.div {...stagger(0)} className="flex flex-wrap items-start justify-between gap-4 mb-7">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">Hirer Mode</p>
+          <h1 className="text-3xl font-black text-gray-900 dark:text-white">My Jobs</h1>
+          <p className="text-sm text-[#6b7280] mt-1">Manage all your job posts from here.</p>
+        </div>
+        <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
+          onClick={() => navigate('/hirer/post-job')}
+          className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-lg shadow-[#c8833a]/25 transition-all duration-300">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+          </svg>
+          Post New Job
+        </motion.button>
+      </motion.div>
+
+      {/* Stats */}
+      <motion.div {...stagger(1)} className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+        {[
+          { label: 'Total',      value: stats.total,      icon: '📋', color: 'text-[#c8933a]' },
+          { label: 'Open',       value: stats.open,       icon: '✅', color: 'text-emerald-600 dark:text-emerald-400' },
+          { label: 'Active',     value: stats.inProgress, icon: '⚡', color: 'text-violet-600 dark:text-violet-400' },
+          { label: 'Completed',  value: stats.completed,  icon: '🏆', color: 'text-[#c8933a]' },
+        ].map(({ label, value, icon, color }) => (
+          <div key={label}
+            className="bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-4 shadow-sm text-center">
+            <p className="text-xl mb-1">{icon}</p>
+            <p className={`text-2xl font-black ${color}`}>{value}</p>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#6b7280] mt-0.5">{label}</p>
           </div>
+        ))}
+      </motion.div>
+
+      {/* Error */}
+      <AnimatePresence>
+        {error && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-5">
+            {error}
+            <button onClick={fetchJobs} className="ml-auto underline font-bold">Retry</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Jobs list */}
+      {loading ? (
+        <div className="space-y-3">
+          {[...Array(3)].map((_, i) => <SkeletonRow key={i} />)}
+        </div>
+      ) : jobs.length === 0 ? (
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+          className="text-center py-20 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 border-dashed">
+          <span className="text-5xl block mb-3">💼</span>
+          <p className="font-black text-gray-700 dark:text-gray-300 text-lg mb-1">No jobs posted yet</p>
+          <p className="text-sm text-[#6b7280] mb-6">Post your first job to start receiving applications from workers.</p>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
             onClick={() => navigate('/hirer/post-job')}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-lg shadow-[#c8833a]/25 transition-all duration-300">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-            </svg>
-            Post New Job
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-lg shadow-[#c8833a]/25">
+            Post Your First Job
           </motion.button>
         </motion.div>
-
-        {/* Stats */}
-        <motion.div {...stagger(1)} className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
-          {[
-            { label: 'Total',      value: stats.total,      icon: '📋', color: 'text-[#c8933a]' },
-            { label: 'Open',       value: stats.open,       icon: '✅', color: 'text-emerald-600 dark:text-emerald-400' },
-            { label: 'Active',     value: stats.inProgress, icon: '⚡', color: 'text-violet-600 dark:text-violet-400' },
-            { label: 'Completed',  value: stats.completed,  icon: '🏆', color: 'text-[#c8933a]' },
-          ].map(({ label, value, icon, color }) => (
-            <div key={label}
-              className="bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-4 shadow-sm text-center">
-              <p className="text-xl mb-1">{icon}</p>
-              <p className={`text-2xl font-black ${color}`}>{value}</p>
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#6b7280] mt-0.5">{label}</p>
-            </div>
-          ))}
-        </motion.div>
-
-        {/* Error */}
-        <AnimatePresence>
-          {error && (
-            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-5">
-              {error}
-              <button onClick={fetchJobs} className="ml-auto underline font-bold">Retry</button>
+      ) : (
+        <div className="space-y-4">
+          {jobs.map((job, i) => (
+            <motion.div key={job._id} {...stagger(i + 2)}>
+              <JobRow job={job} onStatusChange={handleStatusChange} onDelete={handleJobDelete} />
             </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Jobs list */}
-        {loading ? (
-          <div className="space-y-3">
-            {[...Array(3)].map((_, i) => <SkeletonRow key={i} />)}
-          </div>
-        ) : jobs.length === 0 ? (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            className="text-center py-20 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 border-dashed">
-            <span className="text-5xl block mb-3">💼</span>
-            <p className="font-black text-gray-700 dark:text-gray-300 text-lg mb-1">No jobs posted yet</p>
-            <p className="text-sm text-[#6b7280] mb-6">Post your first job to start receiving applications from workers.</p>
-            <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
-              onClick={() => navigate('/hirer/post-job')}
-              className="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-lg shadow-[#c8833a]/25">
-              Post Your First Job
-            </motion.button>
-          </motion.div>
-        ) : (
-          <div className="space-y-4">
-            {jobs.map((job, i) => (
-              <motion.div key={job._id} {...stagger(i + 2)}>
-                <JobRow job={job} onStatusChange={handleStatusChange} onDelete={handleJobDelete} />
-              </motion.div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+          ))}
+        </div>
+      )}
+    </Page>
   )
 }
 

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import LoginForm from '../components/auth/LoginForm'
-import KaamSetuWordmark from '../components/common/KaamSetuWordmark'
+import Page, { PageWidth } from '../components/common/Page'
 
 
 const Login = () => {
@@ -49,7 +49,8 @@ const Login = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] flex overflow-hidden">
+    <Page flush>
+      <div className="flex flex-1">
 
       {/* ── LEFT PANEL (decorative, desktop only) ── */}
       <div className="hidden lg:flex lg:w-5/12 relative overflow-hidden flex-col justify-between p-12">
@@ -136,22 +137,16 @@ const Login = () => {
       </div>
 
       {/* ── RIGHT PANEL (form) ── */}
-      <div className="flex-1 flex items-center justify-center px-4 py-8 overflow-y-auto">
+      <div className="flex flex-1 min-w-0 flex-col py-[var(--page-gap)]">
+        <PageWidth width="md" className="my-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
           className="w-full max-w-md"
         >
-          {/* Logo above sign-in box (tablet / mobile) */}
-          <div className="lg:hidden flex justify-center mb-8">
-            <Link to="/">
-              <KaamSetuWordmark size="md" />
-            </Link>
-          </div>
-
           {/* Header */}
-          <div className="mb-8">
+          <div className="mb-5">
             <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">Sign in</h1>
             <p className="text-sm text-[#6b7280] dark:text-gray-500">
               Don't have an account?{' '}
@@ -179,7 +174,7 @@ const Login = () => {
           </AnimatePresence>
 
           {/* Form card */}
-          <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/[0.08] p-7 shadow-sm">
+          <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/[0.08] p-5 sm:p-7 shadow-sm">
             {googleLoading ? (
               <div className="flex flex-col items-center justify-center py-10 gap-3">
                 <svg className="animate-spin w-8 h-8 text-amber-500" fill="none" viewBox="0 0 24 24">
@@ -194,15 +189,17 @@ const Login = () => {
           </div>
 
           {/* Footer */}
-          <p className="text-center mt-6 text-xs text-[#94a3b8] dark:text-gray-600">
+          <p className="text-center mt-4 text-xs text-[#94a3b8] dark:text-gray-600">
             By signing in you agree to our{' '}
             <span className="text-[#c8933a] cursor-pointer hover:underline">Terms</span>
             {' '}and{' '}
             <span className="text-[#c8933a] cursor-pointer hover:underline">Privacy Policy</span>
           </p>
         </motion.div>
+        </PageWidth>
       </div>
-    </div>
+      </div>
+    </Page>
   )
 }
 

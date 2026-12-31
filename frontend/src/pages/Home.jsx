@@ -7,6 +7,7 @@ import LocationAutocomplete from '../components/common/LocationAutocomplete'
 import { JOB_CATEGORIES } from '../utils/constants'
 import useGeolocation from '../hooks/useGeolocation'
 import { motion, AnimatePresence } from 'framer-motion'
+import Page, { PageWidth } from '../components/common/Page'
 
 const stagger = (i, base = 0) => ({
   initial: { opacity: 0, y: 18 },
@@ -91,10 +92,10 @@ const Home = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14]">
+    <Page flush>
 
       {/* ── HERO ── */}
-      <section className="relative overflow-hidden min-h-[calc(100vh-4rem)] bg-[#FDD39A] dark:bg-[#080E1A]">
+      <section className="relative overflow-hidden min-h-[calc(var(--app-height)-var(--header-h))] bg-[#FDD39A] dark:bg-[#080E1A]">
 
         {/* ── Background: illustrated scene (all sizes, light mode) ── */}
         <svg
@@ -294,7 +295,7 @@ const Home = () => {
           style={{ background: 'linear-gradient(to bottom, transparent, #0b0e14)' }}
         />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 pt-12 pb-10 md:pt-20 md:pb-16">
+        <PageWidth className="relative z-10 pt-12 pb-10 md:pt-20 md:pb-16">
           <motion.div {...stagger(0)} className="text-center mb-12">
             {/* Badge */}
             <motion.div {...stagger(0)} className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/60 dark:border-amber-500/40 bg-white/55 dark:bg-amber-500/20 backdrop-blur-sm mb-6">
@@ -337,7 +338,7 @@ const Home = () => {
                     onChange={e => setSearchInput(p => ({ ...p, category: e.target.value }))}
                     onFocus={() => setCategoryFocused(true)}
                     onBlur={() => setCategoryFocused(false)}
-                    className="w-full rounded-2xl bg-gray-50 dark:bg-[#1a2535] border border-gray-200 dark:border-white/10 pl-11 pr-4 py-4 text-sm font-medium text-gray-900 dark:text-white appearance-none outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
+                    className="w-full rounded-2xl bg-gray-50 dark:bg-[#1a2535] border border-gray-200 dark:border-white/10 pl-11 pr-4 py-4 text-base font-medium text-gray-900 dark:text-white appearance-none outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
                   >
                     <option value="" className="bg-white text-gray-900 dark:bg-[#141824] dark:text-white">All Categories</option>
                     {categories.map(cat => (
@@ -363,7 +364,7 @@ const Home = () => {
                     onChange={val => setSearchInput(p => ({ ...p, location: val }))}
                     placeholder="City or area…"
                     icon={false}
-                    inputClassName="w-full rounded-2xl bg-gray-50 dark:bg-[#1a2535] border border-gray-200 dark:border-white/10 pl-11 pr-4 py-4 text-sm font-medium text-gray-900 dark:text-white placeholder:text-gray-400 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
+                    inputClassName="w-full rounded-2xl bg-gray-50 dark:bg-[#1a2535] border border-gray-200 dark:border-white/10 pl-11 pr-4 py-4 text-base font-medium text-gray-900 dark:text-white placeholder:text-gray-400 outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition-all duration-300"
                   />
                 </div>
 
@@ -421,7 +422,7 @@ const Home = () => {
               </div>
             ))}
           </motion.div>
-        </div>
+        </PageWidth>
       </section>
 
       {/* ── GUEST MODE SECTION ── */}
@@ -433,7 +434,7 @@ const Home = () => {
           transition={{ duration: 0.6 }}
           className="py-16 bg-white dark:bg-[#141824] border-y border-[#e6e8ec] dark:border-white/8"
         >
-          <div className="max-w-3xl mx-auto px-4 text-center">
+          <PageWidth width="3xl" className="text-center">
             <h2 className="text-2xl md:text-3xl font-black text-gray-900 dark:text-white mb-2">
               One account. Two ways to use it.
             </h2>
@@ -464,12 +465,12 @@ const Home = () => {
                 </Link>
               ))}
             </div>
-          </div>
+          </PageWidth>
         </motion.section>
       )}
 
       {/* ── CATEGORIES ── */}
-      <section className="py-16 max-w-6xl mx-auto px-4">
+      <section className="py-16"><PageWidth>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -502,11 +503,11 @@ const Home = () => {
             </motion.div>
           ))}
         </div>
-      </section>
+      </PageWidth></section>
 
       {/* ── FEATURED WORKERS ── */}
       <section className="py-16 bg-white dark:bg-[#141824]">
-        <div className="max-w-6xl mx-auto px-4">
+        <PageWidth>
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -570,11 +571,11 @@ const Home = () => {
               ))}
             </div>
           )}
-        </div>
+        </PageWidth>
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section className="py-20 max-w-6xl mx-auto px-4">
+      <section className="py-20"><PageWidth>
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -618,7 +619,7 @@ const Home = () => {
             </motion.div>
           ))}
         </div>
-      </section>
+      </PageWidth></section>
 
       {/* ── BOTTOM CTA ── */}
       {!user && (
@@ -647,7 +648,7 @@ const Home = () => {
           </div>
         </motion.section>
       )}
-    </div>
+    </Page>
   )
 }
 

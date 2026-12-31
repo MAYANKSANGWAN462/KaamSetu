@@ -9,6 +9,7 @@ import {
   Route,
   Navigate,
   useLocation,
+  useNavigationType,
 } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 import { AnimatePresence, motion } from "framer-motion";
@@ -46,9 +47,11 @@ const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
 const ManageUsers = lazy(() => import("./pages/admin/ManageUsers"));
 const ManageJobs = lazy(() => import("./pages/admin/ManageJobs"));
 
-const Layout = ({ children }) => {
+const SHELL =
+  "app-shell w-full bg-[#f6f7f9] dark:bg-[#0b0e14] transition-colors duration-300";
+
+const Layout = () => {
   const location = useLocation();
-  const isMessenger = location.pathname.startsWith('/messages');
   const isAdminPanel = location.pathname.startsWith('/admin') && location.pathname !== '/admin/login';
   const isAdminLogin = location.pathname === '/admin/login';
   const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password'].some(
@@ -58,6 +61,7 @@ const Layout = ({ children }) => {
   const toaster = (
     <Toaster
       position="top-right"
+      containerStyle={{ top: "calc(var(--header-h) + 0.5rem)" }}
       toastOptions={{
         duration: 4000,
         style: {
@@ -71,9 +75,9 @@ const Layout = ({ children }) => {
   // Admin panel — dedicated header, no marketplace nav/footer/tabbar
   if (isAdminPanel) {
     return (
-      <div className="w-full min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] transition-colors duration-300">
+      <div className={`${SHELL} admin-shell`}>
         <AdminHeader />
-        <main>
+        <main className="flex flex-1 flex-col">
           <Suspense fallback={<Loader />}>
             <AnimatedRoutes />
           </Suspense>
@@ -86,32 +90,28 @@ const Layout = ({ children }) => {
   // Admin login — standalone page, no shell at all
   if (isAdminLogin) {
     return (
-      <div className="w-full min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] transition-colors duration-300">
-        <Suspense fallback={<Loader />}>
-          <AnimatedRoutes />
-        </Suspense>
+      <div className={`${SHELL} admin-shell`}>
+        <main className="flex flex-1 flex-col">
+          <Suspense fallback={<Loader />}>
+            <AnimatedRoutes />
+          </Suspense>
+        </main>
         {toaster}
       </div>
     );
   }
 
-  // Marketplace layout
+  // Marketplace layout. Page space is decided in components/common/Page.jsx, not here.
   return (
-    <div className="w-full min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] transition-colors duration-300">
+    <div className={SHELL}>
       <Header />
-      {/* Bottom padding on mobile so content clears the fixed tab bar.
-          Messenger manages its own height — no extra padding needed there. */}
-      <main className={isMessenger || isAuthPage ? '' : 'pb-20 md:pb-0'}>
+      <main className="flex flex-1 min-h-0 flex-col">
         <Suspense fallback={<Loader />}>
           <AnimatedRoutes />
         </Suspense>
       </main>
-      {/* Footer is desktop-only — on mobile the bottom tab bar replaces it. Never on messenger. */}
-      {!isMessenger && (
-        <div className="hidden md:block">
-          <Footer />
-        </div>
-      )}
+      {/* Computers only. Sign-in pages leave it out, so they fit without scrolling. */}
+      {!isAuthPage && <Footer />}
       {/* Native-app-style bottom navigation — mobile only. */}
       <MobileTabBar />
       {toaster}
@@ -119,19 +119,32 @@ const Layout = ({ children }) => {
   );
 };
 
+// All chats are one page, so switching between them does not load the messenger again.
+const pageKey = (pathname) =>
+  pathname.startsWith("/messages") ? "/messages" : pathname;
+
 const AnimatedRoutes = () => {
   const location = useLocation();
+  const navigationType = useNavigationType();
+
+  // A new page opens at its top. After Back, the browser finds the old place itself.
+  const startAtTop = () => {
+    if (navigationType !== "POP") window.scrollTo({ top: 0, behavior: "instant" });
+  };
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" onExitComplete={startAtTop}>
       <motion.div
-        key={location.pathname}
+        key={pageKey(location.pathname)}
+        className="flex flex-1 min-h-0 flex-col"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -8 }}
         transition={{ duration: 0.2, ease: "easeOut" }}
       >
-        <Routes>
+        {/* The page that is fading out keeps its own address. Without this it would
+            already show, and load, the next page. */}
+        <Routes location={location}>
           {/* Public Routes */}
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
@@ -242,7 +255,7 @@ const AnimatedRoutes = () => {
               }
             />
             <Route
-              path="/messages"
+              path="/messages/:conversationId?"
               element={
                 <ProtectedRoute>
                   <Messenger />
@@ -254,14 +267,6 @@ const AnimatedRoutes = () => {
               element={
                 <ProtectedRoute>
                   <Profile />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/messages/:conversationId"
-              element={
-                <ProtectedRoute>
-                  <Messenger />
                 </ProtectedRoute>
               }
             />

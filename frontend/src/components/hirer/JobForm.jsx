@@ -21,7 +21,7 @@ const InputWrapper = ({ label, hint, children, icon }) => (
   </div>
 );
 
-const baseInput = `w-full px-4 py-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 bg-[#f6f7f9] dark:bg-white/[0.06] text-gray-800 dark:text-gray-100 text-sm placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#c8933a]/30 focus:border-[#c8933a] transition-all duration-200`;
+const baseInput = `w-full px-4 py-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 bg-[#f6f7f9] dark:bg-white/[0.06] text-gray-800 dark:text-gray-100 text-base placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#c8933a]/30 focus:border-[#c8933a] transition-all duration-200`;
 
 const JobForm = ({ onSubmit, loading, initialData }) => {
   const [formData, setFormData] = useState({
@@ -436,13 +436,13 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
             control: (base, state) => ({
               ...base,
               borderRadius: "0.75rem",
-              borderColor: state.isFocused ? "#c8933a" : "#e6e8ec",
+              borderColor: state.isFocused ? "#c8933a" : "var(--border-color)",
               boxShadow: state.isFocused
                 ? "0 0 0 3px rgba(200,147,58,0.15)"
                 : "none",
               backgroundColor: "transparent",
               padding: "2px 4px",
-              fontSize: "0.875rem",
+              fontSize: "1rem",
               "&:hover": { borderColor: "#c8933a" },
             }),
             multiValue: (base) => ({
@@ -455,7 +455,7 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
               ...base,
               color: "#c8933a",
               fontWeight: "600",
-              fontSize: "0.75rem",
+              fontSize: "0.875rem",
             }),
             multiValueRemove: (base) => ({
               ...base,
@@ -469,26 +469,27 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
             menu: (base) => ({
               ...base,
               borderRadius: "0.75rem",
-              border: "1px solid #e6e8ec",
+              backgroundColor: "var(--card-bg)",
+              border: "1px solid var(--border-color)",
               boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
               overflow: "hidden",
             }),
             option: (base, state) => ({
               ...base,
-              fontSize: "0.875rem",
+              fontSize: "1rem",
               backgroundColor: state.isSelected
                 ? "rgba(200,147,58,0.15)"
                 : state.isFocused
                   ? "rgba(200,147,58,0.07)"
                   : "transparent",
-              color: state.isSelected ? "#b86e2a" : "inherit",
+              color: state.isSelected ? "#b86e2a" : "var(--text-primary)",
             }),
             placeholder: (base) => ({
               ...base,
               color: "#6b7280",
-              fontSize: "0.875rem",
+              fontSize: "1rem",
             }),
-            input: (base) => ({ ...base, fontSize: "0.875rem" }),
+            input: (base) => ({ ...base, fontSize: "1rem", color: "var(--text-primary)" }),
           }}
         />
       </InputWrapper>

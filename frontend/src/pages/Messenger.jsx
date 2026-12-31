@@ -1,15 +1,17 @@
 // Purpose: WhatsApp/Instagram-style two-pane messenger — conversation list (left)
 // + chat window with a fixed input (right). One authenticated socket (SocketContext)
-// drives real-time delivery, typing, and read state. No whole-page scrolling: the
-// list and the message thread each scroll independently within the viewport.
-import { useState, useEffect, useRef, useCallback } from 'react'
+// drives real-time delivery, typing, and read state. The page itself never scrolls: the
+// list and the messages each scroll on their own (see data-shell in styles/index.css).
+// Switching chats does not load this screen again, so everything here depends on
+// conversationId.
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import { messageService, userService } from '../services'
-import { makeConversationId } from '../utils/conversationId'
+import useVisibleHeight from '../hooks/useVisibleHeight'
 
 /* ── helpers ────────────────────────────────────────────── */
 
@@ -64,6 +66,13 @@ const Avatar = ({ photo, name, size = 'md' }) => {
   )
 }
 
+// The text box grows up to four lines, then scrolls inside
+const LINE_PX = 24
+const BOX_MAX_PX = LINE_PX * 4 + 26
+
+// Closer to the newest message than this counts as reading the newest message
+const NEAR_END_PX = 80
+
 /* ── component ──────────────────────────────────────────── */
 
 const Messenger = () => {
@@ -77,19 +86,33 @@ const Messenger = () => {
   const [search, setSearch] = useState('')
 
   const [messages, setMessages] = useState([])
-  const [loadingMsgs, setLoadingMsgs] = useState(false)
+  const [loadedChat, setLoadedChat] = useState(null) // the chat `messages` belongs to
   const [otherUser, setOtherUser] = useState(null)
-  const [input, setInput] = useState('')
+  const [drafts, setDrafts] = useState({}) // unsent text of each chat
   const [sending, setSending] = useState(false)
   const [peerTyping, setPeerTyping] = useState(false)
+  const [hasNew, setHasNew] = useState(false) // a message arrived below while reading older ones
 
-  const endRef = useRef(null)
+  const listRef = useRef(null)
+  const boxRef = useRef(null)
+  const atEnd = useRef(true)
   const typingTimer = useRef(null)
+
+  const loadingMsgs = Boolean(conversationId) && loadedChat !== conversationId
+  const input = drafts[conversationId] || ''
+  const setInput = (text) => setDrafts((prev) => ({ ...prev, [conversationId]: text }))
 
   const myId = String(user?._id || '')
   const otherUserId = conversationId
     ? conversationId.split('_').find((id) => id !== myId)
     : null
+
+  /* ── screen: fill it exactly, above the keyboard; an open chat gets all of a phone ── */
+  useVisibleHeight()
+  useLayoutEffect(() => {
+    document.documentElement.dataset.shell = conversationId ? 'messages-open' : 'messages'
+    return () => { delete document.documentElement.dataset.shell }
+  }, [conversationId])
 
   /* ── conversation list ── */
   const fetchConversations = useCallback(async () => {
@@ -110,11 +133,12 @@ const Messenger = () => {
     if (!conversationId || !otherUserId) {
       setMessages([])
       setOtherUser(null)
+      setLoadedChat(null)
       return
     }
     let cancelled = false
-    setLoadingMsgs(true)
     setPeerTyping(false)
+    setHasNew(false)
 
     ;(async () => {
       try {
@@ -129,9 +153,9 @@ const Messenger = () => {
         setConversations((prev) =>
           prev.map((c) => (c.conversationId === conversationId ? { ...c, unreadCount: 0 } : c)))
       } catch {
-        if (!cancelled) { setMessages([]); }
+        if (!cancelled) { setMessages([]); setOtherUser(null) }
       } finally {
-        if (!cancelled) setLoadingMsgs(false)
+        if (!cancelled) setLoadedChat(conversationId)
       }
     })()
 
@@ -145,6 +169,7 @@ const Messenger = () => {
     const onReceive = (payload) => {
       if (payload?.conversationId !== conversationId) return
       if (senderIdOf(payload) === myId) return
+      if (!atEnd.current) setHasNew(true)
       setMessages((prev) => [...prev, {
         _id: payload.messageId || `rx-${Date.now()}`,
         content: payload.content,
@@ -179,9 +204,46 @@ const Messenger = () => {
     }
   }, [socket, conversationId, otherUserId, myId, fetchConversations])
 
+  /* ── scrolling: only the message list moves, never the page ── */
+  const showNewest = (behavior = 'instant') => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior })
+  }
+
+  const handleListScroll = () => {
+    const list = listRef.current
+    atEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_END_PX
+    if (atEnd.current) setHasNew(false)
+  }
+
+  // A chat that was just opened starts at the newest message
+  useLayoutEffect(() => {
+    if (loadingMsgs) return
+    atEnd.current = true
+    showNewest()
+  }, [conversationId, loadingMsgs])
+
+  // Follow new messages, but leave a person who is reading older ones where they are
+  useLayoutEffect(() => {
+    if (atEnd.current) showNewest()
+  }, [messages, peerTyping])
+
+  // The list gets shorter when the keyboard opens or the text box grows
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' })
-  }, [messages, peerTyping, loadingMsgs])
+    if (!conversationId || !listRef.current) return undefined
+    const observer = new ResizeObserver(() => { if (atEnd.current) showNewest() })
+    observer.observe(listRef.current)
+    return () => observer.disconnect()
+  }, [Boolean(conversationId)]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* ── text box grows with the text ── */
+  useLayoutEffect(() => {
+    const box = boxRef.current
+    if (!box) return
+    box.style.height = 'auto'
+    const wanted = box.scrollHeight + 2 // the border
+    box.style.height = `${Math.min(wanted, BOX_MAX_PX)}px`
+    box.style.overflowY = wanted > BOX_MAX_PX ? 'auto' : 'hidden'
+  }, [input, conversationId])
 
   /* ── send ── */
   const handleSend = async () => {
@@ -196,6 +258,7 @@ const Messenger = () => {
       createdAt: new Date().toISOString(),
       optimistic: true,
     }
+    atEnd.current = true // my own message is always shown
     setMessages((prev) => [...prev, optimistic])
     try {
       const res = await messageService.sendMessage(otherUserId, text)
@@ -218,19 +281,29 @@ const Messenger = () => {
   }
 
   const handleKeyDown = (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() }
+    if (e.key !== 'Enter' || e.shiftKey) return
+    // On a phone Enter makes a new line and the Send button sends
+    if (window.matchMedia('(pointer: coarse)').matches) return
+    // Enter also confirms a word in Indian-language keyboards. That must not send.
+    if (e.nativeEvent.isComposing) return
+    e.preventDefault()
+    handleSend()
   }
 
   const filteredConvs = conversations.filter(
     (c) => !search || c.name?.toLowerCase().includes(search.toLowerCase()))
 
-  const otherName = otherUser?.name || 'Chat'
-  const otherPhoto = otherUser?.profilePhoto
+  // Until the chat has loaded, the list already knows who it is with
+  const other = loadingMsgs
+    ? conversations.find((c) => c.conversationId === conversationId)
+    : otherUser
+  const otherName = other?.name || 'Chat'
+  const otherPhoto = other?.profilePhoto
   const grouped = groupByDate(messages)
 
   /* ── render ── */
   return (
-    <div className="messenger-container bg-[#f6f7f9] dark:bg-[#0b0e14] flex overflow-hidden">
+    <div className="flex flex-1 min-h-0 overflow-hidden pb-[var(--tabbar-space)]">
 
       {/* ── LEFT: conversation list ── */}
       <aside className={`w-full md:w-80 lg:w-96 flex-shrink-0 border-r border-[#e6e8ec] dark:border-white/8 bg-white dark:bg-white/[0.02] flex flex-col ${conversationId ? 'hidden md:flex' : 'flex'}`}>
@@ -238,7 +311,7 @@ const Messenger = () => {
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-2xl font-black text-gray-900 dark:text-white">Messages</h1>
             {conversations.some((c) => c.unreadCount > 0) && (
-              <span className="px-3 py-1 rounded-full bg-[#c8933a]/10 border border-[#c8933a]/20 text-[#c8933a] text-xs font-bold">
+              <span className="px-3 py-1 rounded-full bg-[#c8933a]/10 border border-[#c8933a]/20 text-[#c8933a] text-sm font-bold">
                 {conversations.filter((c) => c.unreadCount > 0).length} unread
               </span>
             )}
@@ -251,12 +324,12 @@ const Messenger = () => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search conversations…"
-              className="w-full rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-10 pr-4 py-2.5 text-sm text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/60 transition-all duration-300"
+              className="w-full rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-10 pr-4 py-2.5 text-base text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/60 transition-all duration-300"
             />
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
           {loadingConvs ? (
             <div className="p-3 space-y-2">
               {[...Array(6)].map((_, i) => (
@@ -273,7 +346,7 @@ const Messenger = () => {
             <div className="flex flex-col items-center justify-center h-full text-center px-8">
               <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#f6f7f9] to-[#eef0f3] dark:from-white/[0.06] dark:to-white/[0.03] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-2xl mb-3">💬</div>
               <p className="font-bold text-gray-900 dark:text-white mb-1">{search ? 'No results' : 'No messages yet'}</p>
-              <p className="text-xs text-[#6b7280] leading-relaxed">
+              <p className="text-sm text-[#6b7280] dark:text-gray-400 leading-relaxed">
                 {search ? 'No conversations match your search.' : 'Conversations appear here after you apply to a job or contact a worker.'}
               </p>
             </div>
@@ -296,17 +369,17 @@ const Messenger = () => {
                     <Avatar photo={conv.profilePhoto} name={conv.name} />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
-                        <p className={`text-sm truncate ${conv.unreadCount > 0 ? 'font-black text-gray-900 dark:text-white' : 'font-bold text-gray-800 dark:text-gray-200'}`}>
+                        <p className={`text-base truncate ${conv.unreadCount > 0 ? 'font-black text-gray-900 dark:text-white' : 'font-bold text-gray-800 dark:text-gray-200'}`}>
                           {conv.name || 'Unknown'}
                         </p>
-                        <span className="text-[10px] text-[#94a3b8] flex-shrink-0 ml-2">{formatListTime(conv.lastMessageTime)}</span>
+                        <span className="text-sm text-[#6b7280] dark:text-gray-400 flex-shrink-0 ml-2">{formatListTime(conv.lastMessageTime)}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <p className={`text-xs truncate ${conv.unreadCount > 0 ? 'text-gray-700 dark:text-gray-300 font-semibold' : 'text-[#6b7280]'}`}>
+                        <p className={`text-sm truncate ${conv.unreadCount > 0 ? 'text-gray-700 dark:text-gray-300 font-semibold' : 'text-[#6b7280] dark:text-gray-400'}`}>
                           {conv.lastMessage || 'No messages yet'}
                         </p>
                         {conv.unreadCount > 0 && (
-                          <span className="flex-shrink-0 min-w-[20px] h-5 rounded-full bg-[#c8933a] text-white text-[10px] font-black flex items-center justify-center px-1.5">
+                          <span className="flex-shrink-0 min-w-[24px] h-6 rounded-full bg-[#c8933a] text-white text-sm font-black flex items-center justify-center px-1.5">
                             {conv.unreadCount > 9 ? '9+' : conv.unreadCount}
                           </span>
                         )}
@@ -321,7 +394,7 @@ const Messenger = () => {
       </aside>
 
       {/* ── RIGHT: chat window ── */}
-      <section className={`flex-1 flex-col min-w-0 ${conversationId ? 'flex' : 'hidden md:flex'}`}>
+      <section className={`flex-1 flex-col min-w-0 min-h-0 ${conversationId ? 'flex' : 'hidden md:flex'}`}>
         {!conversationId ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
             <div className="w-24 h-24 rounded-[2rem] bg-gradient-to-br from-[#f6f7f9] to-[#eef0f3] dark:from-white/[0.06] dark:to-white/[0.03] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-4xl mb-5 shadow-sm">💬</div>
@@ -331,23 +404,24 @@ const Messenger = () => {
         ) : (
           <>
             {/* chat header */}
-            <div className="flex-shrink-0 bg-white/90 dark:bg-[#0b0e14]/90 backdrop-blur-xl border-b border-[#e6e8ec] dark:border-white/8 px-4 py-3 flex items-center gap-3">
+            <div className="flex-shrink-0 bg-white/90 dark:bg-[#0b0e14]/90 backdrop-blur-xl border-b border-[#e6e8ec] dark:border-white/8 pl-2 pr-4 md:px-4 py-2 pt-[calc(0.5rem+var(--safe-top))] md:pt-2 flex items-center gap-2 md:gap-3">
               <button
                 onClick={() => navigate('/messages')}
-                className="md:hidden w-9 h-9 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-[#6b7280] hover:text-[#c8933a]"
+                className="md:hidden h-12 px-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex flex-shrink-0 items-center gap-1 text-base font-semibold text-gray-700 dark:text-gray-200"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
                 </svg>
+                Back
               </button>
               <button
                 onClick={() => otherUserId && navigate(`/worker/${otherUserId}`)}
-                className="flex items-center gap-3 min-w-0"
+                className="flex items-center gap-3 min-w-0 min-h-12"
               >
                 <Avatar photo={otherPhoto} name={otherName} size="lg" />
                 <div className="min-w-0 text-left">
-                  <p className="font-bold text-sm text-gray-900 dark:text-white truncate">{otherName}</p>
-                  <p className="text-xs text-[#6b7280]">
+                  <p className="font-bold text-base leading-tight text-gray-900 dark:text-white truncate">{otherName}</p>
+                  <p className="text-sm text-[#6b7280] dark:text-gray-400">
                     {peerTyping ? <span className="text-[#c8933a] font-medium">typing…</span> : 'View profile'}
                   </p>
                 </div>
@@ -355,7 +429,12 @@ const Messenger = () => {
             </div>
 
             {/* messages */}
-            <div className="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+            <div className="relative flex flex-1 min-h-0 flex-col">
+            <div
+              ref={listRef}
+              onScroll={handleListScroll}
+              className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-5 space-y-1"
+            >
               {loadingMsgs ? (
                 <div className="space-y-4">
                   {[false, true, false, true, false].map((me, i) => (
@@ -375,7 +454,7 @@ const Messenger = () => {
                   <div key={date}>
                     <div className="flex items-center gap-3 my-4">
                       <div className="flex-1 h-px bg-[#e6e8ec] dark:bg-white/8" />
-                      <span className="text-[10px] font-bold tracking-[0.1em] uppercase text-[#94a3b8] px-3 py-1 rounded-full bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/8">{date}</span>
+                      <span className="text-sm font-semibold text-[#6b7280] dark:text-gray-400 px-3 py-1 rounded-full bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/8">{date}</span>
                       <div className="flex-1 h-px bg-[#e6e8ec] dark:bg-white/8" />
                     </div>
                     <div className="space-y-1.5">
@@ -389,15 +468,15 @@ const Messenger = () => {
                             transition={{ duration: 0.2 }}
                             className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
                           >
-                            <div className="max-w-[75%] group">
-                              <div className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed break-words ${
+                            <div className="max-w-[80%] min-w-0">
+                              <div className={`px-4 py-2.5 rounded-2xl text-base leading-normal whitespace-pre-wrap [overflow-wrap:anywhere] ${
                                 isMe
                                   ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white rounded-br-sm shadow-sm'
                                   : 'bg-white dark:bg-white/[0.07] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-200 rounded-bl-sm shadow-sm'
                               } ${msg.optimistic ? 'opacity-70' : ''}`}>
                                 {contentOf(msg)}
                               </div>
-                              <p className={`text-[10px] text-[#94a3b8] mt-1 opacity-0 group-hover:opacity-100 transition-opacity ${isMe ? 'text-right' : 'text-left'}`}>
+                              <p className={`text-sm text-[#6b7280] dark:text-gray-400 mt-1 ${isMe ? 'text-right' : 'text-left'}`}>
                                 {formatTime(msg.createdAt)}
                               </p>
                             </div>
@@ -423,26 +502,41 @@ const Messenger = () => {
                 )}
               </AnimatePresence>
 
-              <div ref={endRef} />
+            </div>
+
+            {hasNew && (
+              <button
+                type="button"
+                onClick={() => showNewest('smooth')}
+                className="absolute bottom-3 left-1/2 -translate-x-1/2 flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#d4963e] to-[#b86e2a] px-5 text-base font-bold text-white shadow-lg shadow-black/20"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v14m0 0l-6-6m6 6l6-6" />
+                </svg>
+                New message
+              </button>
+            )}
             </div>
 
             {/* fixed input */}
-            <div className="flex-shrink-0 bg-white/95 dark:bg-[#0b0e14]/95 backdrop-blur-xl border-t border-[#e6e8ec] dark:border-white/8 px-4 py-3">
-              <div className="flex items-end gap-3">
+            <div className="flex-shrink-0 bg-white/95 dark:bg-[#0b0e14]/95 backdrop-blur-xl border-t border-[#e6e8ec] dark:border-white/8 px-3 md:px-4 pt-2 md:pt-3 pb-[calc(0.5rem+var(--safe-bottom))] md:pb-3">
+              <div className="flex items-end gap-2 md:gap-3">
                 <textarea
+                  ref={boxRef}
                   rows={1}
                   value={input}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   placeholder="Type a message…"
-                  className="flex-1 rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 px-4 py-3 text-sm text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/50 resize-none max-h-32"
-                  style={{ lineHeight: '1.5' }}
+                  className="flex-1 min-w-0 rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 px-4 py-3 text-base text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/50 resize-none"
+                  style={{ lineHeight: `${LINE_PX}px` }}
                 />
                 <motion.button
                   whileTap={{ scale: 0.93 }}
+                  onMouseDown={(e) => e.preventDefault()} // keeps the keyboard open
                   onClick={handleSend}
                   disabled={!input.trim() || sending}
-                  className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-white shadow-lg shadow-[#c8833a]/25 disabled:opacity-40 flex-shrink-0"
+                  className="h-[50px] px-4 gap-2 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-base font-bold text-white shadow-lg shadow-[#c8833a]/25 disabled:opacity-40 flex-shrink-0"
                 >
                   {sending ? (
                     <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
@@ -454,6 +548,7 @@ const Messenger = () => {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
                     </svg>
                   )}
+                  Send
                 </motion.button>
               </div>
             </div>

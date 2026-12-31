@@ -56,7 +56,7 @@ const LocationAutocomplete = ({
     }
   }
 
-  const defaultInput = `w-full rounded-2xl px-4 ${icon ? 'pl-11' : ''} py-3.5 text-sm font-medium bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] dark:placeholder:text-gray-600 outline-none focus:border-[#c8933a] focus:shadow-[0_0_0_3px_rgba(200,147,58,0.15)] transition-all duration-200`
+  const defaultInput = `w-full rounded-2xl px-4 ${icon ? 'pl-11' : ''} py-3.5 text-base font-medium bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] dark:placeholder:text-gray-600 outline-none focus:border-[#c8933a] focus:shadow-[0_0_0_3px_rgba(200,147,58,0.15)] transition-all duration-200`
 
   return (
     <div ref={wrapRef} className={`relative ${className}`}>

@@ -22,7 +22,13 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        // The phone's own font. Same list as --sans in src/styles/index.css.
+        sans: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Noto Sans"', 'sans-serif'],
+      },
+      // Steps Tailwind does not have. Without them border-white/8 does nothing.
+      opacity: {
+        8: '0.08',
+        98: '0.98',
       },
       colors: {
         // Brand amber — matches the documented KaamSetu palette (#c8933a family).

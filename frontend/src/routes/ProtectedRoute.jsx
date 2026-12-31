@@ -5,15 +5,16 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import Page from "../components/common/Page";
 
 const ProtectedRoute = ({ children, allowedRoles }) => {
   const { user, isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500"></div>
-      </div>
+      <Page width="md" center>
+        <div className="mx-auto animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500"></div>
+      </Page>
     );
   }
 

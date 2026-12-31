@@ -43,7 +43,7 @@ const LoginForm = ({ onSubmit }) => {
   };
 
   const inputClass = (field) => `
-    w-full rounded-xl px-4 py-3.5 text-sm font-medium
+    w-full rounded-xl px-4 py-3.5 text-base font-medium
     bg-gray-50 dark:bg-white/5
     border-2 transition-all duration-300 outline-none
     text-gray-900 dark:text-gray-100

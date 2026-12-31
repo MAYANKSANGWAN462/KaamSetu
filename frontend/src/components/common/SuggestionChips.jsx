@@ -76,7 +76,7 @@ const SuggestionChips = ({
               value={isCustomValue ? value : ''}
               onChange={(e) => onChange(e.target.value)}
               placeholder={customPlaceholder}
-              className="w-full rounded-xl px-4 py-3 text-sm font-medium bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-100 placeholder:text-[#94a3b8] dark:placeholder:text-gray-600 outline-none focus:border-[#c8933a] focus:shadow-[0_0_0_3px_rgba(200,147,58,0.15)] transition-all duration-200"
+              className="w-full rounded-xl px-4 py-3 text-base font-medium bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-100 placeholder:text-[#94a3b8] dark:placeholder:text-gray-600 outline-none focus:border-[#c8933a] focus:shadow-[0_0_0_3px_rgba(200,147,58,0.15)] transition-all duration-200"
             />
           </motion.div>
         )}

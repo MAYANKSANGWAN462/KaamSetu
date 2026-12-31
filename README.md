@@ -129,9 +129,8 @@ KaamSetu/
 │   │   ├── assets/
 │   │   ├── components/           # Reusable UI components
 │   │   │   ├── auth/             # Login / Register forms
-│   │   │   ├── chat/             # Message bubbles, input
-│   │   │   ├── common/           # Header, Footer, MobileTabBar, Loader…
-│   │   │   ├── hirer/            # Job cards, application cards
+│   │   │   ├── common/           # Page, Header, Footer, MobileTabBar, Loader…
+│   │   │   ├── hirer/            # Job cards, job form
 │   │   │   ├── reviews/          # Rating & review UI
 │   │   │   └── worker/           # Worker cards
 │   │   ├── config.js             # App config (API URL, app name)

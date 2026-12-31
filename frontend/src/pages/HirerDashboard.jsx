@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import useGeolocation from "../hooks/useGeolocation";
 import WorkerCard from "../components/worker/WorkerCard";
 import { makeConversationId } from "../utils/conversationId";
+import Page, { PageWidth } from '../components/common/Page';
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 16 },
@@ -361,7 +362,7 @@ const HirerDashboard = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] pb-12">
+    <Page flush>
 
       {/* ── HERO BANNER — 6b Indigo Sunset: city at dusk ── */}
       <div className="relative overflow-hidden">
@@ -405,7 +406,7 @@ const HirerDashboard = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-[#2A1F50]/70 via-[#3B2E5A]/30 to-transparent pointer-events-none" />
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-[#f6f7f9] dark:to-[#0b0e14] pointer-events-none z-10" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 pt-28 pb-10">
+        <PageWidth className="relative z-10 pt-[var(--page-gap)] pb-10">
           <motion.div {...stagger(0)}>
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#F2A65A] mb-1">
               Hirer Mode
@@ -417,17 +418,17 @@ const HirerDashboard = () => {
               Manage your job posts and find the right workers.
             </p>
           </motion.div>
-        </div>
+        </PageWidth>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 space-y-8 mt-2">
+      <PageWidth className="space-y-8 mt-2 pb-[var(--page-gap)]">
 
         {/* ── STATS ── */}
-        <motion.div {...stagger(1)} className="grid grid-cols-3 gap-4">
+        <motion.div {...stagger(1)} className="grid grid-cols-3 gap-2 sm:gap-4">
           {stats.map(({ label, value, icon, color }) => (
             <div
               key={label}
-              className="bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-5 shadow-sm"
+              className="bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-3 sm:p-5 shadow-sm"
             >
               <p className="text-2xl mb-2">{icon}</p>
               <p className={`text-2xl font-black ${color}`}>{value}</p>
@@ -553,7 +554,7 @@ const HirerDashboard = () => {
             </div>
             <button
               onClick={() => navigate("/search")}
-              className="flex items-center gap-1 text-sm font-semibold text-[#c8933a] hover:text-[#a8732a] transition-colors duration-200"
+              className="flex flex-shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-[#c8933a] hover:text-[#a8732a] transition-colors duration-200"
             >
               View All
               <svg
@@ -736,8 +737,8 @@ const HirerDashboard = () => {
             </div>
           )}
         </motion.div>
-      </div>
-    </div>
+      </PageWidth>
+    </Page>
   );
 };
 

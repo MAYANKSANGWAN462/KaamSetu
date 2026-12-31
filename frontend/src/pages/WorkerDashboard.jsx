@@ -7,6 +7,7 @@ import JobCard from '../components/hirer/JobCard'
 import WorkerAvailabilityForm from '../components/worker/WorkerAvailabilityForm'
 import useGeolocation from '../hooks/useGeolocation'
 import axios from 'axios'
+import Page, { PageWidth } from '../components/common/Page'
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 16 },
@@ -115,7 +116,7 @@ const WorkerDashboard = () => {
   const hasProfile = !!workerProfile
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0b0e14] pb-12">
+    <Page flush>
 
       {/* ── HERO BANNER — 6a Teal Morning: painter at work ── */}
       <div className="relative overflow-hidden">
@@ -174,7 +175,7 @@ const WorkerDashboard = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-[#0B5C54]/70 via-[#0E8C7E]/25 to-transparent pointer-events-none" />
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-[#f6f7f9] dark:to-[#0b0e14] pointer-events-none z-10" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-4 pt-28 pb-10">
+        <PageWidth className="relative z-10 pt-[var(--page-gap)] pb-10">
           <motion.div {...stagger(0)}>
             <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-teal-200 mb-1">Worker Mode</p>
             <div className="flex flex-wrap items-start justify-between gap-4">
@@ -199,10 +200,10 @@ const WorkerDashboard = () => {
               </motion.button>
             </div>
           </motion.div>
-        </div>
+        </PageWidth>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 space-y-8 mt-2">
+      <PageWidth className="space-y-8 mt-2 pb-[var(--page-gap)]">
 
         {/* ── POST AVAILABILITY FORM (inline toggle) ── */}
         <AnimatePresence>
@@ -469,8 +470,8 @@ const WorkerDashboard = () => {
             </div>
           )}
         </motion.div>
-      </div>
-    </div>
+      </PageWidth>
+    </Page>
   )
 }
 
