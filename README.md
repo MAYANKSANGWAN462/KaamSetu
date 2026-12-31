@@ -6,9 +6,9 @@
   <img alt="React" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black">
   <img alt="Vite" src="https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-38B2AC?logo=tailwindcss&logoColor=white">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white">
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white">
   <img alt="Express" src="https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white">
-  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white">
   <img alt="Socket.io" src="https://img.shields.io/badge/Socket.io-4-010101?logo=socket.io&logoColor=white">
   <img alt="License" src="https://img.shields.io/badge/License-MIT-blue">
 </p>
@@ -95,7 +95,8 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 | Technology | Purpose |
 |---|---|
 | **Node.js + Express 4** | REST API server |
-| **MongoDB + Mongoose 7** | Database & ODM |
+| **PostgreSQL 18 + PostGIS** | Database, with distance on a map |
+| **Knex 3 + pg** | Queries, transactions & migrations |
 | **Socket.io 4** | Real-time events |
 | **JSON Web Tokens** | Authentication (httpOnly cookie + Bearer support) |
 | **bcryptjs** | Password hashing |
@@ -113,7 +114,7 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 |---|---|
 | **Vercel** | Frontend (React/Vite SPA) |
 | **Render** | Backend (Node/Express + Socket.io) |
-| **MongoDB Atlas** | Database |
+| **Neon** | PostgreSQL database (from version 2) |
 | **Cloudinary** | Image CDN |
 
 ---
@@ -149,19 +150,21 @@ KaamSetu/
 │   │   ├── utils/                # Helpers, constants, conversationId
 │   │   ├── App.jsx               # Providers + route table
 │   │   └── main.jsx              # Entry point
-│   ├── vite.config.js            # Dev server on :3000, /api proxy → :5000
+│   ├── vite.config.js            # Dev server on :3000, /api proxy → :5001
 │   ├── vercel.json               # SPA rewrite rule
 │   └── package.json
 │
 ├── backend/                      # Node.js + Express API
-│   ├── config/                   # database.js, socket.js, cloudinary.js
+│   ├── config/                   # socket.js, cloudinary.js, razorpay.js
 │   ├── constants/                # categories.js (job taxonomy, wage units…)
 │   ├── controllers/              # Route handler logic
+│   ├── db/                       # Connection pool, migrations, db: commands
 │   ├── middleware/               # auth guard, validation, upload, error handler
-│   ├── models/                   # Mongoose schemas
+│   ├── models/                   # All SQL, as plain functions
 │   ├── routes/                   # Express routers
-│   ├── scripts/                  # makeAdmin.js (admin bootstrap)
-│   ├── utils/                    # generateToken, sanitizeUser, helpers…
+│   ├── scripts/                  # makeAdmin, verifyAdmin, seedDev (test data)
+│   ├── tests/                    # API and database tests (npm test)
+│   ├── utils/                    # generateToken, sanitizeUser, money, dbErrors…
 │   ├── server.js                 # App entry point
 │   └── package.json
 │
@@ -174,8 +177,8 @@ KaamSetu/
 
 ### Prerequisites
 
-- **Node.js 18+** and npm
-- A **MongoDB** database (MongoDB Atlas or a local instance)
+- **Node.js 20+** and npm
+- **PostgreSQL 18** with **PostGIS**
 - A **Google Cloud** project with OAuth 2.0 credentials (for Google Sign-In)
 - A **Cloudinary** account (for image uploads)
 - SMTP credentials (e.g. a Gmail App Password) for verification/reset emails
@@ -189,18 +192,32 @@ git clone https://github.com/<your-username>/kaamsetu.git
 cd kaamsetu
 ```
 
-### 2. Backend
+### 2. Database
+
+On a Mac with Homebrew:
+
+```bash
+brew install postgresql@18 postgis
+brew services start postgresql@18
+export PATH="/opt/homebrew/opt/postgresql@18/bin:$PATH"
+createdb kaamsetu_dev          # for the site
+createdb kaamsetu_test_dev     # for the tests, which erase it
+```
+
+### 3. Backend
 
 ```bash
 cd backend
 npm install
 # create backend/.env — see "Environment Variables" below
+npm run db:migrate # create the tables
+npm run db:seed    # optional: test people, jobs and a chat; prints the logins
 npm run dev        # start with nodemon (development)
 ```
 
 The API starts on **http://localhost:5001** (health check at `/health`).
 
-### 3. Frontend
+### 4. Frontend
 
 In a second terminal:
 
@@ -225,7 +242,8 @@ Both apps read a local `.env` file (already git-ignored). Use the keys below wit
 |---|---|---|
 | `PORT` | Server port | `5001` |
 | `NODE_ENV` | Environment | `development` / `production` |
-| `MONGODB_URI` | MongoDB connection string | `mongodb+srv://user:pass@cluster0.xxxxx.mongodb.net/kaamsetu` |
+| `DATABASE_URL` | PostgreSQL address | `postgresql://localhost/kaamsetu_dev` |
+| `TEST_DATABASE_URL` | PostgreSQL address for `npm test`. **Its content is erased**, so the name must contain `test` and end in `_dev` | `postgresql://localhost/kaamsetu_test_dev` |
 | `JWT_SECRET` | JWT signing secret | `a_long_random_string` |
 | `JWT_EXPIRE` | Token lifetime | `30d` |
 | `FRONTEND_URL` | Allowed CORS origin(s) — comma-separate for multiple | `http://localhost:3000` |
@@ -269,6 +287,10 @@ node scripts/makeAdmin.js user@example.com
 node scripts/makeAdmin.js admin@example.com "StrongPassword123" "Administrator"
 ```
 
+The script prints the database name first. For a database whose name does not end in `_dev`, add `--live`.
+
+To look at an admin account without changing it: `node scripts/verifyAdmin.js admin@example.com`.
+
 Then sign in at **`/admin/login`** with those credentials.
 
 ---
@@ -281,6 +303,11 @@ Then sign in at **`/admin/login`** with those credentials.
 |---|---|
 | `npm run dev` | Start the API with **nodemon** (auto-reload) |
 | `npm start` | Start the API with `node server.js` (production) |
+| `npm test` | Run all tests on `TEST_DATABASE_URL` |
+| `npm run db:migrate` | Apply table changes (add `-- --live` for a name not ending in `_dev`) |
+| `npm run db:rollback` | Take back the newest table change (`_dev` only) |
+| `npm run db:seed` | Add test data (`_dev` only) |
+| `npm run db:reset` | Erase everything and create empty tables (`_dev` only) |
 
 ### Frontend (`frontend/`)
 
@@ -376,7 +403,7 @@ All routes are prefixed with `/api`. Utility endpoints: `GET /` and `GET /health
 | GET | `/stats` | Platform statistics |
 | GET | `/users` · `/workers` · `/jobs` · `/conversations` | List resources |
 | PATCH | `/users/:id/status` | Activate / deactivate a user |
-| DELETE | `/users/:id` | Delete a user |
+| DELETE | `/users/:id` | Erase a user, or close the account when there is past work |
 | PATCH | `/jobs/:id/status` | Moderate a job |
 
 ---
@@ -405,22 +432,24 @@ Sockets are authenticated on the handshake — the JWT is read from the socket `
 
 ## Data Models
 
-Mongoose schemas live in `backend/models/`:
+One table for each, created in `backend/db/migrations/` and read through `backend/models/`:
 
 | Model | Purpose |
 |---|---|
 | **User** | Account, credentials, role (`user`/`admin`), active mode (`worker`/`hirer`), contact & location, verification/active flags, Google linkage |
 | **WorkerProfile** | Worker's skills/category, wage & unit, availability, portfolio images, and rating aggregates |
 | **Job** | A hirer's posting — title, description, category, wage, location, and status |
-| **Application** | A worker's application to a job, with status (pending/accepted/rejected) |
+| **Application** | Connects a worker and a hirer: an application to a job, or direct contact |
 | **Message** | A chat message tied to a conversation (sender, receiver, content, read state) |
 | **Review** | A hirer's rating and comment for a worker |
+| **Payment** | What a hirer paid for one application, in cash or online |
 
 ---
 
 ## Security
 
 - **Password hashing** with bcrypt; passwords are never stored in plaintext.
+- **Rules in the database** — unique, required and allowed values are checked by PostgreSQL too, and values reach SQL only as parameters.
 - **JWT auth** delivered via an **httpOnly cookie** (Bearer tokens also accepted).
 - **Authenticated WebSockets** — no anonymous socket connections; identity is derived from the verified token, never from client-supplied fields.
 - **CORS allow-listing** — only origins in `FRONTEND_URL` may call the API.
@@ -439,10 +468,11 @@ Mongoose schemas live in `backend/models/`:
 2. Create a new **Web Service** on [render.com](https://render.com) and set **Root Directory** to `backend`.
 3. **Build Command:** `npm install`
 4. **Start Command:** `node server.js`
-5. Add every backend environment variable from the table above, including:
+5. Create a PostgreSQL 18 database with PostGIS, and run `npm run db:migrate -- --live` once with its address. The server does not start while table changes are missing.
+6. Add every backend environment variable from the table above (not `TEST_DATABASE_URL`), including:
    - `NODE_ENV=production`
    - `FRONTEND_URL=https://your-app.vercel.app` (comma-separate to also allow localhost)
-6. Render can use `/health` as the health-check path.
+7. Render can use `/health` as the health-check path.
 
 ### Frontend on Vercel
 

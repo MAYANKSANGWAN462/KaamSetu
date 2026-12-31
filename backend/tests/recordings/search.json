@@ -1,0 +1,409 @@
+{
+  "jobs": {
+    "body": {
+      "jobs": [
+        {
+          "_id": "<id 1>",
+          "category": "Plumber",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "distanceKm": null,
+          "duration": "",
+          "hirerId": {
+            "_id": "<id 2>",
+            "location": {
+              "area": "Rohini",
+              "city": "Delhi"
+            },
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "location": {
+            "address": "close",
+            "lat": -44.964027159494584,
+            "lng": -130
+          },
+          "requiredSkills": [],
+          "smartScore": "<number>",
+          "startDate": null,
+          "status": "open",
+          "title": "close TAG",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "wageValue": 700,
+          "workersRequired": 1
+        },
+        {
+          "_id": "<id 3>",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "description": "100% good_job (now) TAG",
+          "distanceKm": null,
+          "duration": "",
+          "hirerId": {
+            "_id": "<id 2>",
+            "location": {
+              "area": "Rohini",
+              "city": "Delhi"
+            },
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "location": {
+            "address": "nowhere"
+          },
+          "requiredSkills": [],
+          "smartScore": "<number>",
+          "startDate": null,
+          "status": "open",
+          "title": "nowhere",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 300,
+            "unit": "daily"
+          },
+          "wageValue": 300,
+          "workersRequired": 1
+        },
+        {
+          "_id": "<id 4>",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "distanceKm": null,
+          "duration": "",
+          "hirerId": {
+            "_id": "<id 2>",
+            "location": {
+              "area": "Rohini",
+              "city": "Delhi"
+            },
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "location": {
+            "address": "far",
+            "lat": -43.65101848104681,
+            "lng": -130
+          },
+          "requiredSkills": [],
+          "smartScore": "<number>",
+          "startDate": null,
+          "status": "open",
+          "title": "far TAG",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "wageValue": 700,
+          "workersRequired": 1
+        },
+        {
+          "_id": "<id 5>",
+          "category": "Plumber",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "distanceKm": null,
+          "duration": "",
+          "hirerId": {
+            "_id": "<id 2>",
+            "location": {
+              "area": "Rohini",
+              "city": "Delhi"
+            },
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "location": {
+            "address": "middle",
+            "lat": -44.730203696209365,
+            "lng": -130
+          },
+          "requiredSkills": [],
+          "smartScore": "<number>",
+          "startDate": null,
+          "status": "open",
+          "title": "middle TAG",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 900,
+            "unit": "daily"
+          },
+          "wageValue": 900,
+          "workersRequired": 1
+        },
+        {
+          "_id": "<id 6>",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "distanceKm": null,
+          "duration": "",
+          "hirerId": {
+            "_id": "<id 2>",
+            "location": {
+              "area": "Rohini",
+              "city": "Delhi"
+            },
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "location": {
+            "address": "near",
+            "lat": -45,
+            "lng": -130
+          },
+          "requiredSkills": [],
+          "smartScore": "<number>",
+          "startDate": null,
+          "status": "open",
+          "title": "near TAG",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 500,
+            "unit": "daily"
+          },
+          "wageValue": 500,
+          "workersRequired": 1
+        }
+      ],
+      "pagination": {
+        "limit": 50,
+        "page": 1,
+        "total": 5,
+        "totalPages": 1
+      }
+    },
+    "status": 200
+  },
+  "workers": {
+    "body": {
+      "pagination": {
+        "limit": 50,
+        "page": 1,
+        "total": 5,
+        "totalPages": 1
+      },
+      "workers": [
+        {
+          "_id": "<id 1>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "distanceKm": null,
+          "isAvailable": true,
+          "location": {
+            "address": "near",
+            "lat": -45,
+            "lng": -130
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 3,
+            "count": 1
+          },
+          "skills": [
+            "bricks",
+            "skill-TAG"
+          ],
+          "smartScore": "<number>",
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": {
+            "_id": "<id 2>",
+            "location": {
+              "area": "",
+              "city": "near"
+            },
+            "name": "Test worker",
+            "profilePhoto": ""
+          },
+          "wage": {
+            "amount": 500,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        },
+        {
+          "_id": "<id 3>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Plumber",
+          "createdAt": "<time>",
+          "distanceKm": null,
+          "isAvailable": true,
+          "location": {
+            "address": "middle",
+            "lat": -44.730203696209365,
+            "lng": -130
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks",
+            "skill-TAG"
+          ],
+          "smartScore": "<number>",
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": {
+            "_id": "<id 4>",
+            "location": {
+              "area": "",
+              "city": "middle"
+            },
+            "name": "Test worker",
+            "profilePhoto": ""
+          },
+          "wage": {
+            "amount": 900,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        },
+        {
+          "_id": "<id 5>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "distanceKm": null,
+          "isAvailable": false,
+          "location": {
+            "address": "far",
+            "lat": -43.65101848104681,
+            "lng": -130
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 5,
+            "count": 1
+          },
+          "skills": [
+            "bricks",
+            "skill-TAG"
+          ],
+          "smartScore": "<number>",
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": {
+            "_id": "<id 6>",
+            "location": {
+              "area": "",
+              "city": "far"
+            },
+            "name": "Test worker",
+            "profilePhoto": ""
+          },
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        },
+        {
+          "_id": "<id 7>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "distanceKm": null,
+          "isAvailable": true,
+          "location": {
+            "address": "nowhere"
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks",
+            "skill-TAG"
+          ],
+          "smartScore": "<number>",
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": {
+            "_id": "<id 8>",
+            "location": {
+              "area": "",
+              "city": "nowhere"
+            },
+            "name": "Test worker",
+            "profilePhoto": ""
+          },
+          "wage": {
+            "amount": 300,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        },
+        {
+          "_id": "<id 9>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "distanceKm": null,
+          "isAvailable": true,
+          "location": {
+            "address": "close",
+            "lat": -44.964027159494584,
+            "lng": -130
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 4,
+            "count": 1
+          },
+          "skills": [
+            "bricks",
+            "skill-TAG"
+          ],
+          "smartScore": "<number>",
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": {
+            "_id": "<id 10>",
+            "location": {
+              "area": "",
+              "city": "close"
+            },
+            "name": "Test worker",
+            "profilePhoto": ""
+          },
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        }
+      ]
+    },
+    "status": 200
+  }
+}

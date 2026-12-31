@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const { findUserById } = require('../models/User');
 const { JWT_COOKIE_NAME } = require('../utils/generateToken');
+const { sendError } = require('../utils/answers');
 
 function extractToken(req) {
   const fromCookie = req.cookies && req.cookies[JWT_COOKIE_NAME];
@@ -23,7 +24,7 @@ const protect = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select('-passwordHash');
+    const user = await findUserById(decoded.id);
 
     if (!user) {
       return res.status(401).json({
@@ -54,11 +55,8 @@ const protect = async (req, res, next) => {
         message: 'Token expired'
       });
     }
-    console.error('Auth middleware error:', error);
-    res.status(401).json({
-      success: false,
-      message: 'Not authorized'
-    });
+    // Not a 401: the website signs people out on that, and here only the database failed.
+    return sendError(res, 'protect', error);
   }
 };
 
@@ -73,7 +71,7 @@ const optionalAuth = async (req, res, next) => {
       return next();
     }
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id).select('-passwordHash');
+    const user = await findUserById(decoded.id);
     req.user = user && user.isActive !== false ? user : null;
     next();
   } catch {

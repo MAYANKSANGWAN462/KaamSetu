@@ -1,0 +1,140 @@
+{
+  "job review": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "comment": "Good work",
+        "createdAt": "<time>",
+        "jobId": "<id 2>",
+        "rating": 4,
+        "revieweeId": "<id 3>",
+        "reviewerId": "<id 4>",
+        "updatedAt": "<time>"
+      },
+      "success": true
+    },
+    "status": 201
+  },
+  "direct review": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "comment": "",
+        "createdAt": "<time>",
+        "jobId": null,
+        "rating": 5,
+        "revieweeId": "<id 2>",
+        "reviewerId": "<id 3>",
+        "updatedAt": "<time>"
+      },
+      "success": true
+    },
+    "status": 201
+  },
+  "public list": {
+    "body": {
+      "data": {
+        "averageRating": 4.7,
+        "page": 1,
+        "ratingBreakdown": [
+          {
+            "count": 1,
+            "rating": 4
+          },
+          {
+            "count": 2,
+            "rating": 5
+          }
+        ],
+        "reviews": [
+          {
+            "_id": "<id 1>",
+            "comment": "Again",
+            "createdAt": "<time>",
+            "jobId": {
+              "_id": "<id 2>",
+              "title": "Build a wall"
+            },
+            "rating": 5,
+            "revieweeId": "<id 3>",
+            "reviewerId": {
+              "_id": "<id 4>",
+              "name": "Hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          },
+          {
+            "_id": "<id 5>",
+            "comment": "",
+            "createdAt": "<time>",
+            "jobId": null,
+            "rating": 4,
+            "revieweeId": "<id 3>",
+            "reviewerId": {
+              "_id": "<id 4>",
+              "name": "Hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          },
+          {
+            "_id": "<id 6>",
+            "comment": "",
+            "createdAt": "<time>",
+            "jobId": null,
+            "rating": 5,
+            "revieweeId": "<id 3>",
+            "reviewerId": {
+              "_id": "<id 4>",
+              "name": "Hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          }
+        ],
+        "total": 3,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "nobody reviewed yet": {
+    "body": {
+      "data": {
+        "averageRating": 0,
+        "page": 1,
+        "ratingBreakdown": [],
+        "reviews": [],
+        "total": 0,
+        "totalPages": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "changed": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "comment": "Late",
+        "createdAt": "<time>",
+        "jobId": null,
+        "rating": 4,
+        "revieweeId": "<id 2>",
+        "reviewerId": "<id 3>",
+        "updatedAt": "<time>"
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "deleted": {
+    "body": {
+      "message": "Review deleted successfully",
+      "success": true
+    },
+    "status": 200
+  }
+}

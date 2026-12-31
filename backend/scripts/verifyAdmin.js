@@ -1,49 +1,45 @@
 /**
- * Diagnostic: verify the admin account state in the connected MongoDB.
- * Run from backend/ directory: node scripts/verifyAdmin.js <email>
+ * Shows the state of an admin account. Changes nothing.
+ *
+ * Usage:
+ *   node scripts/verifyAdmin.js <email> [password]
+ *
+ * With a password, it says whether that password fits. The password is never shown.
  */
-require('dotenv').config();
-const bcrypt = require('bcryptjs');
-const mongoose = require('mongoose');
-const connectDB = require('../config/database');
+require('dotenv').config({ path: require('path').join(__dirname, '../.env'), quiet: true });
+const { db, databaseName } = require('../db');
 const User = require('../models/User');
+const { passwordMatches } = require('../utils/password');
+const { describeForLog } = require('../utils/dbErrors');
+
+const yesNo = (value) => (value ? '✅ YES' : '❌ NO');
 
 async function main() {
-  const email = (process.argv[2] || 'admin@kaamsetu.com').toLowerCase().trim();
+  const [emailArg, password] = process.argv.slice(2);
+  const email = String(emailArg || '').toLowerCase().trim();
+  if (!email) throw new Error('Usage: node scripts/verifyAdmin.js <email> [password]');
 
-  console.log('\n🔍 Connecting to:', process.env.MONGODB_URI?.replace(/:([^@]+)@/, ':***@') || '(MONGODB_URI not set)');
-  await connectDB();
-
-  const user = await User.findOne({ email }).select('+passwordHash');
-
-  if (!user) {
-    console.log(`\n❌ No user found with email: ${email}`);
-    console.log('   → Run: node scripts/makeAdmin.js admin@kaamsetu.com YourPassword123 "Administrator"');
-  } else {
-    const isHash = typeof user.passwordHash === 'string' && user.passwordHash.startsWith('$2');
-    console.log(`\n✅ User found: ${user.email}`);
-    console.log(`   role      : ${user.role}`);
-    console.log(`   isActive  : ${user.isActive}`);
-    console.log(`   isVerified: ${user.isVerified}`);
-    console.log(`   passwordHash is bcrypt: ${isHash ? '✅ YES' : '❌ NO (plain text — script must be re-run)'}`);
-
-    if (isHash) {
-      const testPassword = process.argv[3];
-      if (testPassword) {
-        const match = await bcrypt.compare(testPassword, user.passwordHash);
-        console.log(`   bcrypt.compare("${testPassword}", hash) = ${match ? '✅ MATCH — login should work' : '❌ NO MATCH — wrong password'}`);
-      } else {
-        console.log('   (pass the password as 2nd arg to test comparison: node scripts/verifyAdmin.js <email> <password>)');
-      }
-    }
+  console.log(`📁 Database: ${databaseName}`);
+  const login = await User.findLoginByEmail(email);
+  if (!login) {
+    console.log(`❌ No user found with email: ${email}`);
+    console.log('   → Create one: node scripts/makeAdmin.js <email> <password> "<name>"');
+    return;
   }
 
-  await mongoose.connection.close();
-  process.exit(0);
+  const { user, passwordHash } = login;
+  console.log(`✅ User found: ${user.email}`);
+  console.log(`   role       : ${user.role}`);
+  console.log(`   is active  : ${yesNo(user.isActive)}`);
+  console.log(`   is verified: ${yesNo(user.isVerified)}`);
+  console.log(`   has a password: ${yesNo(passwordHash)}`);
+  if (password) console.log(`   this password fits: ${yesNo(await passwordMatches(password, passwordHash))}`);
+  else console.log('   (add the password as a second value to check it)');
 }
 
-main().catch(async (err) => {
-  console.error('❌ verifyAdmin failed:', err.message);
-  try { await mongoose.connection.close(); } catch {}
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(`❌ ${describeForLog(error)}`);
+    process.exitCode = 1;
+  })
+  .finally(() => db.destroy());

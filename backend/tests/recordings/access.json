@@ -1,0 +1,43 @@
+{
+  "GET /": {
+    "body": {
+      "message": "KaamSetu API is running",
+      "success": true
+    },
+    "status": 200
+  },
+  "GET /health": {
+    "body": {
+      "message": "KaamSetu API is running",
+      "status": "OK",
+      "success": true,
+      "timestamp": "<time>"
+    },
+    "status": 200
+  },
+  "GET /api/test": {
+    "body": {
+      "endpoints": [
+        "/api/auth/register",
+        "/api/auth/login",
+        "/api/auth/google",
+        "/api/auth/me",
+        "/api/auth/mode",
+        "/api/workers",
+        "/api/jobs",
+        "/api/applications",
+        "/api/messages"
+      ],
+      "message": "KaamSetu API is working!",
+      "success": true
+    },
+    "status": 200
+  },
+  "unknown address": {
+    "body": {
+      "message": "Route /api/nothing-here not found",
+      "success": false
+    },
+    "status": 404
+  }
+}

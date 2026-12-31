@@ -1,0 +1,329 @@
+{
+  "applied": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "pending",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "message": "Application submitted successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "contacted": {
+    "body": {
+      "data": {
+        "application": {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": null,
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 3>"
+        },
+        "conversationId": "<id 2>_<id 3>"
+      },
+      "message": "Contact request sent",
+      "success": true
+    },
+    "status": 201
+  },
+  "contacted again": {
+    "body": {
+      "data": {
+        "application": {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": null,
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 3>"
+        },
+        "conversationId": "<id 2>_<id 3>"
+      },
+      "message": "Interaction already exists",
+      "success": true
+    },
+    "status": 200
+  },
+  "my applications": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": {
+            "_id": "<id 2>",
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "jobId": {
+            "_id": "<id 3>",
+            "description": "A small garden wall",
+            "hirerId": "<id 2>",
+            "location": {
+              "address": "Rohini",
+              "lat": 28.7,
+              "lng": 77.1
+            },
+            "status": "open",
+            "title": "Build a wall",
+            "wage": {
+              "amount": 800,
+              "unit": "daily"
+            }
+          },
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 4>"
+        },
+        {
+          "_id": "<id 5>",
+          "createdAt": "<time>",
+          "hirerId": {
+            "_id": "<id 2>",
+            "name": "Test hirer",
+            "profilePhoto": ""
+          },
+          "jobId": null,
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 4>"
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "applicants": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": "<id 3>",
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": {
+            "_id": "<id 4>",
+            "email": "TAG-worker-2@example.com",
+            "name": "Test worker",
+            "phone": "9000000031",
+            "profilePhoto": ""
+          },
+          "workerProfile": {
+            "_id": "<id 5>",
+            "category": "Mason",
+            "isAvailable": true,
+            "rating": {
+              "avg": 0,
+              "count": 0
+            },
+            "skills": [
+              "bricks"
+            ],
+            "wage": {
+              "amount": 700,
+              "unit": "daily"
+            }
+          }
+        },
+        {
+          "_id": "<id 6>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": "<id 3>",
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": {
+            "_id": "<id 7>",
+            "email": "TAG-worker-5@example.com",
+            "name": "Test worker",
+            "phone": "9000000032",
+            "profilePhoto": ""
+          },
+          "workerProfile": null
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "no connection": {
+    "body": {
+      "data": {
+        "application": null,
+        "conversationId": null,
+        "hasInteraction": false
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "worker checks a job": {
+    "body": {
+      "data": {
+        "application": {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": "<id 3>",
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 4>"
+        },
+        "conversationId": "<id 2>_<id 4>",
+        "hasInteraction": true
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "hirer checks a worker": {
+    "body": {
+      "data": {
+        "application": {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": "<id 3>",
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 4>"
+        },
+        "conversationId": "<id 2>_<id 4>",
+        "hasInteraction": true
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "first accepted": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "accepted",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "job": null,
+      "message": "Application accepted",
+      "success": true
+    },
+    "status": 200
+  },
+  "last accepted": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "accepted",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "job": {
+        "_id": "<id 3>",
+        "status": "filled"
+      },
+      "message": "Application accepted",
+      "success": true
+    },
+    "status": 200
+  },
+  "refused": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "rejected",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "job": null,
+      "message": "Application rejected",
+      "success": true
+    },
+    "status": 200
+  },
+  "left in the middle": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "abandoned",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "job": null,
+      "message": "Application abandoned",
+      "success": true
+    },
+    "status": 200
+  },
+  "direct contact accepted": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": null,
+        "status": "accepted",
+        "updatedAt": "<time>",
+        "workerId": "<id 3>"
+      },
+      "job": null,
+      "message": "Application accepted",
+      "success": true
+    },
+    "status": 200
+  },
+  "taken back": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "withdrawn",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "message": "Application withdrawn successfully.",
+      "success": true
+    },
+    "status": 200
+  },
+  "left after being accepted": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "withdrawn",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "message": "You have been marked as withdrawn from this job. The hirer has been notified.",
+      "success": true
+    },
+    "status": 200
+  }
+}

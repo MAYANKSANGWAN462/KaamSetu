@@ -1,90 +1,53 @@
-const Application = require("../models/Application");
-const Job = require("../models/Job");
-const WorkerProfile = require("../models/WorkerProfile");
-const User = require("../models/User");
-const { makeConversationId } = require("../utils/conversationId");
-const { getIo } = require("../config/socket");
+const { db } = require('../db');
+const Application = require('../models/Application');
+const { findJobById, lockJob, setJobStatus } = require('../models/Job');
+const { findUserById } = require('../models/User');
+const { makeConversationId } = require('../utils/conversationId');
+const { Refusal, sendError } = require('../utils/answers');
+const { sendLive } = require('../utils/live');
 
 /* ─── POST /api/applications ─────────────────────────────── */
-// Worker applies to a job
+// Worker applies to a job. A worker profile is optional.
 
 const applyToJob = async (req, res) => {
   try {
     const { jobId } = req.body;
-
     if (!jobId) {
-      return res
-        .status(400)
-        .json({ success: false, message: "jobId is required" });
+      return res.status(400).json({ success: false, message: 'jobId is required' });
     }
 
-    const workerProfile = await WorkerProfile.findOne({
-      userId: req.user._id,
-    }).lean();
-    // Worker profile is optional — allow applying without one
+    const { job, application } = await db.transaction(async (tx) => {
+      // Held until the end, so the job cannot be filled, closed or deleted in between.
+      const found = await lockJob(jobId, tx, 'share');
+      if (!found) throw new Refusal(404, 'Job not found');
+      if (found.status !== 'open') throw new Refusal(400, 'This job is no longer accepting applications');
+      if (found.hirerId === req.user._id) throw new Refusal(400, 'You cannot apply to your own job posting');
 
-    const job = await Job.findById(jobId).lean();
-    if (!job) {
-      return res.status(404).json({ success: false, message: "Job not found" });
-    }
-
-    if (job.status !== "open") {
-      return res.status(400).json({
-        success: false,
-        message: "This job is no longer accepting applications",
-      });
-    }
-
-    if (job.hirerId && job.hirerId.toString() === req.user._id.toString()) {
-      return res.status(400).json({
-        success: false,
-        message: "You cannot apply to your own job posting",
-      });
-    }
-
-    const existing = await Application.findOne({
-      jobId,
-      workerId: req.user._id,
-    }).lean();
-    if (existing) {
-      return res.status(409).json({
-        success: false,
-        message: "You have already applied for this job",
-      });
-    }
-
-    const application = await Application.create({
-      jobId,
-      workerId: req.user._id,
-      hirerId: job.hirerId,
-      status: "pending",
+      // The table allows one application per job and worker. A second one ends in
+      // "You have already applied for this job" (utils/dbErrors.js), also after a double tap.
+      const created = await Application.createApplication(
+        { jobId: found._id, workerId: req.user._id, hirerId: found.hirerId },
+        tx
+      );
+      return { job: found, application: created };
     });
 
-    // Notify hirer via socket
-    try {
-      const io = getIo();
-      io.to(job.hirerId.toString()).emit("newApplication", {
-        jobId: job._id.toString(),
-        jobTitle: job.title,
-        workerId: req.user._id.toString(),
-        workerName: req.user.name,
-        applicationId: application._id.toString(),
-        message: "A worker has applied for your job",
-      });
-    } catch (socketErr) {
-      console.warn("[applyToJob] Socket emit skipped:", socketErr.message);
-    }
+    sendLive(job.hirerId, 'newApplication', {
+      jobId: job._id,
+      jobTitle: job.title,
+      workerId: req.user._id,
+      workerName: req.user.name,
+      applicationId: application._id,
+      message: 'A worker has applied for your job'
+    });
 
     return res.status(201).json({
       success: true,
-      message: "Application submitted successfully",
-      data: application,
+      message: 'Application submitted successfully',
+      data: application
     });
   } catch (error) {
-    console.error("[applyToJob]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'applyToJob', error);
   }
 };
 
@@ -94,77 +57,44 @@ const applyToJob = async (req, res) => {
 const contactWorker = async (req, res) => {
   try {
     const { workerId } = req.body;
-
     if (!workerId) {
-      return res
-        .status(400)
-        .json({ success: false, message: "workerId is required" });
+      return res.status(400).json({ success: false, message: 'workerId is required' });
     }
 
-    const worker = await User.findById(workerId).lean();
+    const worker = await findUserById(workerId);
     if (!worker) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Worker not found" });
+      return res.status(404).json({ success: false, message: 'Worker not found' });
+    }
+    if (worker._id === req.user._id) {
+      return res.status(400).json({ success: false, message: 'You cannot contact yourself' });
     }
 
-    if (workerId === req.user._id.toString()) {
-      return res.status(400).json({
-        success: false,
-        message: "You cannot contact yourself",
-      });
-    }
+    const conversationId = makeConversationId(req.user._id, worker._id);
 
-    // Check if interaction already exists
-    const existing = await Application.findOne({
-      workerId,
-      hirerId: req.user._id,
-      jobId: null,
-    }).lean();
-
+    const existing = await Application.findDirectContact(req.user._id, worker._id);
     if (existing) {
       return res.json({
         success: true,
-        message: "Interaction already exists",
-        data: {
-          application: existing,
-          conversationId: makeConversationId(req.user._id, workerId),
-        },
+        message: 'Interaction already exists',
+        data: { application: existing, conversationId }
       });
     }
 
-    const application = await Application.create({
-      jobId: null,
-      workerId,
+    const application = await Application.createApplication({ workerId: worker._id, hirerId: req.user._id });
+
+    sendLive(worker._id, 'hirerContact', {
       hirerId: req.user._id,
-      status: "pending",
+      applicationId: application._id,
+      message: 'A hirer wants to connect with you'
     });
-
-    // Notify worker via socket
-    try {
-      const io = getIo();
-      io.to(workerId.toString()).emit("hirerContact", {
-        hirerId: req.user._id.toString(),
-        applicationId: application._id.toString(),
-        message: "A hirer wants to connect with you",
-      });
-    } catch (socketErr) {
-      console.warn("[contactWorker] Socket emit skipped:", socketErr.message);
-    }
 
     return res.status(201).json({
       success: true,
-      message: "Contact request sent",
-      data: {
-        application,
-        conversationId: makeConversationId(req.user._id, workerId),
-      },
+      message: 'Contact request sent',
+      data: { application, conversationId }
     });
   } catch (error) {
-    console.error("[contactWorker]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'contactWorker', error);
   }
 };
 
@@ -173,18 +103,9 @@ const contactWorker = async (req, res) => {
 
 const getMyApplications = async (req, res) => {
   try {
-    const applications = await Application.find({ workerId: req.user._id })
-      .populate("jobId", "title description wage location status hirerId")
-      .populate("hirerId", "name profilePhoto")
-      .sort({ createdAt: -1 })
-      .lean();
-
-    return res.json({ success: true, data: applications });
+    return res.json({ success: true, data: await Application.listOfWorker(req.user._id) });
   } catch (error) {
-    console.error("[getMyApplications]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'getMyApplications', error);
   }
 };
 
@@ -193,45 +114,21 @@ const getMyApplications = async (req, res) => {
 
 const getJobApplicants = async (req, res) => {
   try {
-    const job = await Job.findById(req.params.jobId).lean();
-
+    const job = await findJobById(req.params.jobId);
     if (!job) {
-      return res.status(404).json({ success: false, message: "Job not found" });
+      return res.status(404).json({ success: false, message: 'Job not found' });
     }
 
-    if (
-      job.hirerId.toString() !== req.user._id.toString() &&
-      req.user.role !== "admin"
-    ) {
+    if (job.hirerId !== req.user._id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
-        message: "Not authorized to view applicants for this job",
+        message: 'Not authorized to view applicants for this job'
       });
     }
 
-    const applications = await Application.find({ jobId: req.params.jobId })
-      .populate("workerId", "name email phone profilePhoto")
-      .sort({ createdAt: -1 })
-      .lean();
-
-    // Enrich with worker profiles
-    const enriched = await Promise.all(
-      applications.map(async (app) => {
-        const workerProfile = app.workerId
-          ? await WorkerProfile.findOne({ userId: app.workerId._id })
-              .select("category skills wage rating isAvailable")
-              .lean()
-          : null;
-        return { ...app, workerProfile };
-      }),
-    );
-
-    return res.json({ success: true, data: enriched });
+    return res.json({ success: true, data: await Application.listOfJob(job._id) });
   } catch (error) {
-    console.error("[getJobApplicants]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'getJobApplicants', error);
   }
 };
 
@@ -245,42 +142,25 @@ const checkInteraction = async (req, res) => {
     if (!jobId && !workerId) {
       return res.status(400).json({
         success: false,
-        message: "Provide jobId or workerId as query parameter",
+        message: 'Provide jobId or workerId as query parameter'
       });
     }
 
-    let query;
-    if (jobId) {
-      // Worker checking if they applied to a job
-      query = { jobId, workerId: req.user._id };
-    } else {
-      // Hirer checking if they have interacted with a worker
-      query = {
-        workerId,
-        hirerId: req.user._id,
-      };
-    }
-
-    const interaction = await Application.findOne(query).lean();
+    // A worker asks "did I apply for this job", a hirer asks "do I know this worker".
+    const interaction = jobId
+      ? await Application.findForJobAndWorker(jobId, req.user._id)
+      : await Application.findBetween(req.user._id, workerId);
 
     return res.json({
       success: true,
       data: {
         hasInteraction: Boolean(interaction),
-        application: interaction || null,
-        conversationId: interaction
-          ? makeConversationId(
-              req.user._id,
-              jobId ? interaction.hirerId : workerId,
-            )
-          : null,
-      },
+        application: interaction,
+        conversationId: interaction && makeConversationId(interaction.workerId, interaction.hirerId)
+      }
     });
   } catch (error) {
-    console.error("[checkInteraction]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'checkInteraction', error);
   }
 };
 
@@ -292,100 +172,67 @@ const updateApplicationStatus = async (req, res) => {
   try {
     const { status } = req.body;
 
-    if (!["accepted", "rejected", "abandoned"].includes(status)) {
+    if (!['accepted', 'rejected', 'abandoned'].includes(status)) {
       return res.status(400).json({
         success: false,
-        message: 'Status must be "accepted", "rejected", or "abandoned"',
+        message: 'Status must be "accepted", "rejected", or "abandoned"'
       });
     }
 
-    const application = await Application.findById(req.params.id);
-    if (!application) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Application not found" });
+    const found = await Application.findApplicationById(req.params.id);
+    if (!found) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
     }
 
-    const isAdmin = req.user.role === "admin";
-    if (
-      !isAdmin &&
-      application.hirerId.toString() !== req.user._id.toString()
-    ) {
+    if (req.user.role !== 'admin' && found.hirerId !== req.user._id) {
       return res.status(403).json({
         success: false,
-        message: "Not authorized to update this application",
+        message: 'Not authorized to update this application'
       });
     }
 
-    // 'abandoned' is only valid for an already-accepted application (worker left mid-job)
-    if (status === "abandoned" && application.status !== "accepted") {
-      return res.status(400).json({
-        success: false,
-        message: "Can only mark accepted workers as abandoned",
-      });
-    }
+    const { application, filledJob } = await db.transaction(async (tx) => {
+      // The job is held while its workers are counted, so two taps cannot accept too many.
+      const job = found.jobId ? await lockJob(found.jobId, tx) : null;
+      const current = await Application.lockApplication(found._id, tx);
+      if (!current) throw new Refusal(404, 'Application not found');
 
-    let updatedJob = null;
-
-    if (status === "accepted" && application.jobId) {
-      const job = await Job.findById(application.jobId);
-      if (!job) {
-        return res
-          .status(404)
-          .json({ success: false, message: "Associated job not found" });
+      // 'abandoned' is only valid for an already-accepted application (worker left mid-job)
+      if (status === 'abandoned' && current.status !== 'accepted') {
+        throw new Refusal(400, 'Can only mark accepted workers as abandoned');
+      }
+      if (status !== 'accepted' || !job) {
+        return { application: await Application.setApplicationStatus(current._id, status, tx), filledJob: null };
       }
 
-      const acceptedCount = await Application.countDocuments({
-        jobId: application.jobId,
-        status: "accepted",
-      });
-
-      if (acceptedCount >= job.workersRequired) {
-        return res.status(400).json({
-          success: false,
-          message: `This job only needs ${job.workersRequired} worker(s) and that quota is already filled`,
-        });
+      if ((await Application.countAccepted(job._id, tx)) >= job.workersRequired) {
+        throw new Refusal(
+          400,
+          `This job only needs ${job.workersRequired} worker(s) and that quota is already filled`
+        );
       }
-
-      application.status = "accepted";
-      const newCount = acceptedCount + 1;
-      if (newCount >= job.workersRequired) {
-        job.status = "filled";
-        await job.save();
-        updatedJob = { _id: job._id, status: job.status };
+      const accepted = await Application.setApplicationStatus(current._id, 'accepted', tx);
+      if ((await Application.countAccepted(job._id, tx)) < job.workersRequired) {
+        return { application: accepted, filledJob: null };
       }
-    } else {
-      application.status = status;
-    }
+      await setJobStatus(job._id, 'filled', tx);
+      return { application: accepted, filledJob: { _id: job._id, status: 'filled' } };
+    });
 
-    await application.save();
-
-    // Notify worker via socket
-    try {
-      const io = getIo();
-      io.to(application.workerId.toString()).emit("applicationStatusUpdate", {
-        applicationId: application._id.toString(),
-        status: application.status,
-        jobId: application.jobId?.toString(),
-      });
-    } catch (socketErr) {
-      console.warn(
-        "[updateApplicationStatus] Socket emit skipped:",
-        socketErr.message,
-      );
-    }
+    sendLive(application.workerId, 'applicationStatusUpdate', {
+      applicationId: application._id,
+      status: application.status,
+      jobId: application.jobId ?? undefined
+    });
 
     return res.json({
       success: true,
       message: `Application ${status}`,
       data: application,
-      job: updatedJob,
+      job: filledJob
     });
   } catch (error) {
-    console.error("[updateApplicationStatus]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'updateApplicationStatus', error);
   }
 };
 
@@ -395,59 +242,46 @@ const updateApplicationStatus = async (req, res) => {
 
 const withdrawApplication = async (req, res) => {
   try {
-    const application = await Application.findById(req.params.id);
-    if (!application) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Application not found" });
+    const found = await Application.findApplicationById(req.params.id);
+    if (!found) {
+      return res.status(404).json({ success: false, message: 'Application not found' });
     }
 
-    if (application.workerId.toString() !== req.user._id.toString()) {
+    if (found.workerId !== req.user._id) {
       return res.status(403).json({
         success: false,
-        message: "Not authorized to withdraw this application",
+        message: 'Not authorized to withdraw this application'
       });
     }
 
-    if (!["pending", "accepted"].includes(application.status)) {
-      return res.status(400).json({
-        success: false,
-        message: `Cannot withdraw an application with status '${application.status}'`,
-      });
-    }
+    const { application, wasAccepted } = await db.transaction(async (tx) => {
+      const current = await Application.lockApplication(found._id, tx);
+      if (!current) throw new Refusal(404, 'Application not found');
+      if (!['pending', 'accepted'].includes(current.status)) {
+        throw new Refusal(400, `Cannot withdraw an application with status '${current.status}'`);
+      }
+      return {
+        application: await Application.setApplicationStatus(current._id, 'withdrawn', tx),
+        wasAccepted: current.status === 'accepted'
+      };
+    });
 
-    const wasAccepted = application.status === "accepted";
-    application.status = "withdrawn";
-    await application.save();
-
-    // Notify hirer via socket
-    try {
-      const io = getIo();
-      io.to(application.hirerId.toString()).emit("applicationWithdrawn", {
-        applicationId: application._id.toString(),
-        workerId: application.workerId.toString(),
-        jobId: application.jobId?.toString(),
-        wasAccepted,
-      });
-    } catch (socketErr) {
-      console.warn(
-        "[withdrawApplication] Socket emit skipped:",
-        socketErr.message,
-      );
-    }
+    sendLive(application.hirerId, 'applicationWithdrawn', {
+      applicationId: application._id,
+      workerId: application.workerId,
+      jobId: application.jobId ?? undefined,
+      wasAccepted
+    });
 
     return res.json({
       success: true,
       message: wasAccepted
-        ? "You have been marked as withdrawn from this job. The hirer has been notified."
-        : "Application withdrawn successfully.",
-      data: application,
+        ? 'You have been marked as withdrawn from this job. The hirer has been notified.'
+        : 'Application withdrawn successfully.',
+      data: application
     });
   } catch (error) {
-    console.error("[withdrawApplication]", error.message);
-    return res
-      .status(500)
-      .json({ success: false, message: "Internal server error" });
+    return sendError(res, 'withdrawApplication', error);
   }
 };
 
@@ -458,5 +292,5 @@ module.exports = {
   getJobApplicants,
   checkInteraction,
   updateApplicationStatus,
-  withdrawApplication,
+  withdrawApplication
 };

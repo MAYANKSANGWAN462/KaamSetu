@@ -1,13 +1,27 @@
-const mongoose = require('mongoose');
 const User = require('../models/User');
-const WorkerProfile = require('../models/WorkerProfile');
 const Job = require('../models/Job');
 const Application = require('../models/Application');
-const Payment = require('../models/Payment');
-const Message = require('../models/Message');
+const { listProfiles, countProfiles } = require('../models/WorkerProfile');
+const { listChatsWithoutText } = require('../models/Message');
+const { removePerson, CLOSED_MESSAGE } = require('../models/closePerson');
 const { signToken } = require('../utils/generateToken');
-const { sanitizeUserDoc } = require('../utils/sanitizeUser');
-const { safeRegex } = require('../utils/helpers');
+const { passwordMatches } = require('../utils/password');
+const { toAdminUser } = require('../utils/sanitizeUser');
+const { readPage, totalPages } = require('../utils/paging');
+const { sendError } = require('../utils/answers');
+
+/** One page of a list, as every admin table reads it. */
+const sendPage = (res, data, total, { page, limit }) =>
+  res.json({
+    success: true,
+    data,
+    pagination: { page, limit, total, totalPages: totalPages(total, limit) }
+  });
+
+const readAdminPage = (req) => readPage(req.query, { limit: 25, max: 100 });
+
+/** A filter from the address bar. Undefined, so no filter, for nothing and for "all". */
+const readStatus = (value) => (value && value !== 'all' ? String(value) : undefined);
 
 /* ─── POST /api/admin/login ──────────────────────────────────
  * Separate admin entry point. Only accounts with role 'admin' may log in here.
@@ -21,34 +35,29 @@ const adminLogin = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email and password are required' });
     }
 
-    const user = await User.findOne({ email }).select('+passwordHash');
+    const login = await User.findLoginByEmail(email);
     // Uniform message — do not reveal whether the email exists or the role.
     const denied = () =>
       res.status(401).json({ success: false, message: 'Invalid admin credentials' });
 
-    if (!user || user.role !== 'admin') return denied();
-    if (user.isActive === false) {
+    if (login?.user.role !== 'admin') return denied();
+    if (!login.user.isActive) {
       return res.status(403).json({ success: false, message: 'Admin account is deactivated' });
     }
+    if (!(await passwordMatches(password, login.passwordHash))) return denied();
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) return denied();
-
-    user.lastLogin = new Date();
-    await user.save();
+    const user = await User.updateUser(login.user._id, { lastLogin: new Date() });
 
     // Bearer-only token — deliberately NOT set as the shared cookie so an admin
     // session never collides with a marketplace session in the same browser.
-    const token = signToken(user._id);
     return res.json({
       success: true,
       message: 'Admin login successful',
-      token,
-      data: sanitizeUserDoc(user)
+      token: signToken(user._id),
+      data: toAdminUser(user)
     });
   } catch (error) {
-    console.error('[adminLogin]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'adminLogin', error);
   }
 };
 
@@ -57,158 +66,86 @@ const adminLogin = async (req, res) => {
  */
 const getStats = async (req, res) => {
   try {
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-
-    const [
-      totalUsers,
-      totalWorkersMode,
-      totalHirersMode,
-      activeUsers,
-      admins,
-      totalJobs,
-      openJobs,
-      filledJobs,
-      totalWorkerPosts,
-      recentRegistrations,
-      recentUsers
-    ] = await Promise.all([
-      User.countDocuments(),
-      User.countDocuments({ activeMode: 'worker' }),
-      User.countDocuments({ activeMode: 'hirer' }),
-      User.countDocuments({ isActive: true }),
-      User.countDocuments({ role: 'admin' }),
-      Job.countDocuments(),
-      Job.countDocuments({ status: 'open' }),
-      Job.countDocuments({ status: 'filled' }),
-      WorkerProfile.countDocuments(),
-      User.countDocuments({ createdAt: { $gte: sevenDaysAgo } }),
-      User.find().select('name email createdAt activeMode').sort({ createdAt: -1 }).limit(5).lean()
+    const [people, jobs, totalWorkerPosts, recentUsers] = await Promise.all([
+      User.countUsers(),
+      Job.countJobs(),
+      countProfiles(),
+      User.listNewestUsers(5)
     ]);
-
-    const health = {
-      db: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
-      uptimeSeconds: Math.round(process.uptime()),
-      nodeEnv: process.env.NODE_ENV || 'development'
-    };
 
     return res.json({
       success: true,
       data: {
-        totalUsers,
-        totalWorkers: totalWorkersMode,
-        totalHirers: totalHirersMode,
-        activeUsers,
-        admins,
-        totalJobs,
-        activeJobs: openJobs,
-        filledJobs,
+        totalUsers: people.total,
+        totalWorkers: people.workers,
+        totalHirers: people.hirers,
+        activeUsers: people.active,
+        admins: people.admins,
+        totalJobs: jobs.total,
+        activeJobs: jobs.open,
+        filledJobs: jobs.filled,
         totalWorkerPosts,
-        recentRegistrations,
+        recentRegistrations: people.recent,
         recentUsers,
-        health
+        health: {
+          db: 'connected', // the numbers above just came from it
+          uptimeSeconds: Math.round(process.uptime()),
+          nodeEnv: process.env.NODE_ENV || 'development'
+        }
       }
     });
   } catch (error) {
-    console.error('[getStats]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'getStats', error);
   }
 };
 
 /* ─── GET /api/admin/users ──────────────────────────────────
  * Optional filters: role, mode (worker|hirer), status (active|suspended), q (name/email).
  */
+const MODES = { worker: 'worker', hirer: 'hirer', none: null };
+const ACTIVE = { active: true, suspended: false };
+
 const listUsers = async (req, res) => {
   try {
     const { role, mode, status, q } = req.query;
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
-
-    const query = {};
-    if (role && ['user', 'admin'].includes(role)) query.role = role;
-    if (mode === 'none') {
-      query.activeMode = null;
-    } else if (mode && ['worker', 'hirer'].includes(mode)) {
-      query.activeMode = mode;
-    }
-    if (status === 'active') query.isActive = true;
-    if (status === 'suspended') query.isActive = false;
-    if (q && String(q).trim()) {
-      const re = new RegExp(safeRegex(String(q)), 'i');
-      query.$or = [{ name: re }, { email: re }];
-    }
-
-    const [users, total] = await Promise.all([
-      User.find(query).select('-passwordHash').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
-      User.countDocuments(query)
-    ]);
-
-    return res.json({
-      success: true,
-      data: users,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
-    });
+    const paging = readAdminPage(req);
+    const { users, total } = await User.listUsers(
+      {
+        role: ['user', 'admin'].includes(role) ? role : undefined,
+        mode: Object.hasOwn(MODES, mode) ? MODES[mode] : undefined,
+        isActive: Object.hasOwn(ACTIVE, status) ? ACTIVE[status] : undefined,
+        text: String(q || '').trim()
+      },
+      paging
+    );
+    return sendPage(res, users, total, paging);
   } catch (error) {
-    console.error('[listUsers]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'listUsers', error);
   }
 };
 
 /* ─── GET /api/admin/workers ────────────────────────────────── */
 const listWorkers = async (req, res) => {
   try {
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
-
-    const [workers, total] = await Promise.all([
-      WorkerProfile.find({})
-        .populate('userId', 'name email phone isActive createdAt')
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      WorkerProfile.countDocuments()
-    ]);
-
-    return res.json({
-      success: true,
-      data: workers,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
-    });
+    const paging = readAdminPage(req);
+    const { workers, total } = await listProfiles(paging);
+    return sendPage(res, workers, total, paging);
   } catch (error) {
-    console.error('[listWorkers]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'listWorkers', error);
   }
 };
 
 /* ─── GET /api/admin/jobs ───────────────────────────────────── */
 const listJobs = async (req, res) => {
   try {
-    const { status, q } = req.query;
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
-
-    const query = {};
-    if (status && status !== 'all') query.status = status;
-    if (q && String(q).trim()) query.title = new RegExp(safeRegex(String(q)), 'i');
-
-    const [jobs, total] = await Promise.all([
-      Job.find(query)
-        .populate('hirerId', 'name email')
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      Job.countDocuments(query)
-    ]);
-
-    return res.json({
-      success: true,
-      data: jobs,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
-    });
+    const paging = readAdminPage(req);
+    const { jobs, total } = await Job.listJobs(
+      { status: readStatus(req.query.status), text: String(req.query.q || '').trim() },
+      paging
+    );
+    return sendPage(res, jobs, total, paging);
   } catch (error) {
-    console.error('[listJobs]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'listJobs', error);
   }
 };
 
@@ -217,32 +154,10 @@ const listJobs = async (req, res) => {
  */
 const listConversations = async (req, res) => {
   try {
-    const limit = Math.min(200, Math.max(1, parseInt(req.query.limit, 10) || 100));
-    const conversations = await Message.aggregate([
-      {
-        $group: {
-          _id: '$conversationId',
-          participants: { $addToSet: '$senderId' },
-          messageCount: { $sum: 1 },
-          lastMessageTime: { $max: '$createdAt' }
-        }
-      },
-      { $sort: { lastMessageTime: -1 } },
-      { $limit: limit }
-    ]);
-
-    return res.json({
-      success: true,
-      data: conversations.map((c) => ({
-        conversationId: c._id,
-        participants: c.participants,
-        messageCount: c.messageCount,
-        lastMessageTime: c.lastMessageTime
-      }))
-    });
+    const { limit } = readPage(req.query, { limit: 100, max: 200 });
+    return res.json({ success: true, data: await listChatsWithoutText(limit) });
   } catch (error) {
-    console.error('[listConversations]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'listConversations', error);
   }
 };
 
@@ -255,56 +170,41 @@ const setUserStatus = async (req, res) => {
     if (typeof isActive !== 'boolean') {
       return res.status(400).json({ success: false, message: 'isActive (boolean) is required' });
     }
-    if (req.params.id === req.user._id.toString() && isActive === false) {
+    if (req.params.id === req.user._id && !isActive) {
       return res.status(400).json({ success: false, message: 'You cannot suspend your own admin account' });
     }
 
-    const user = await User.findById(req.params.id);
+    const found = await User.findUserById(req.params.id);
+    const user = found && (await User.updateUser(found._id, { isActive }));
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
 
-    user.isActive = isActive;
-    await user.save();
-    return res.json({ success: true, message: isActive ? 'User activated' : 'User suspended', data: sanitizeUserDoc(user) });
+    return res.json({
+      success: true,
+      message: isActive ? 'User activated' : 'User suspended',
+      data: toAdminUser(user)
+    });
   } catch (error) {
-    console.error('[setUserStatus]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'setUserStatus', error);
   }
 };
 
-/* ─── DELETE /api/admin/users/:id ───────────────────────────── */
+/* ─── DELETE /api/admin/users/:id ─────────────────────────────
+ * Erases a person without history, closes anyone else (models/closePerson.js).
+ */
 const deleteUser = async (req, res) => {
   try {
-    if (req.params.id === req.user._id.toString()) {
+    if (req.params.id === req.user._id) {
       return res.status(400).json({ success: false, message: 'You cannot delete your own admin account' });
     }
-    const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    const removed = await removePerson(req.params.id);
+    if (!removed) return res.status(404).json({ success: false, message: 'User not found' });
 
-    // Find all jobs posted by this user so we can cascade-delete their applications
-    const jobIds = await Job.find({ hirerId: user._id }).distinct('_id');
-
-    // Cascade: payments → applications → jobs/worker profile → user
-    await Payment.deleteMany({
-      $or: [
-        { hirerId: user._id },
-        { workerId: user._id }
-      ]
+    return res.json({
+      success: true,
+      message: removed.closed ? CLOSED_MESSAGE : 'User and all associated data deleted successfully'
     });
-    await Application.deleteMany({
-      $or: [
-        { workerId: user._id },
-        { hirerId: user._id },
-        { jobId: { $in: jobIds } }
-      ]
-    });
-    await Job.deleteMany({ hirerId: user._id });
-    await WorkerProfile.findOneAndDelete({ userId: user._id });
-    await user.deleteOne();
-
-    return res.json({ success: true, message: 'User and all associated data deleted successfully' });
   } catch (error) {
-    console.error('[deleteUser]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'deleteUser', error);
   }
 };
 
@@ -318,15 +218,13 @@ const moderateJob = async (req, res) => {
     if (!validStatuses.includes(status)) {
       return res.status(400).json({ success: false, message: `Status must be one of: ${validStatuses.join(', ')}` });
     }
-    const job = await Job.findById(req.params.id);
+    const job = await Job.findJobById(req.params.id);
     if (!job) return res.status(404).json({ success: false, message: 'Job not found' });
 
-    job.status = status;
-    await job.save();
-    return res.json({ success: true, message: `Job status set to ${status}`, data: { _id: job._id, status: job.status } });
+    await Job.setJobStatus(job._id, status);
+    return res.json({ success: true, message: `Job status set to ${status}`, data: { _id: job._id, status } });
   } catch (error) {
-    console.error('[moderateJob]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'moderateJob', error);
   }
 };
 
@@ -335,34 +233,14 @@ const moderateJob = async (req, res) => {
  */
 const listApplications = async (req, res) => {
   try {
-    const { status, jobId } = req.query;
-    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 25));
-
-    const query = {};
-    if (status && status !== 'all') query.status = status;
-    if (jobId) query.jobId = jobId;
-
-    const [applications, total] = await Promise.all([
-      Application.find(query)
-        .populate('workerId', 'name email')
-        .populate('hirerId', 'name email')
-        .populate('jobId', 'title status')
-        .sort({ createdAt: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      Application.countDocuments(query)
-    ]);
-
-    return res.json({
-      success: true,
-      data: applications,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) }
-    });
+    const paging = readAdminPage(req);
+    const { applications, total } = await Application.listApplications(
+      { status: readStatus(req.query.status), jobId: req.query.jobId },
+      paging
+    );
+    return sendPage(res, applications, total, paging);
   } catch (error) {
-    console.error('[listApplications]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'listApplications', error);
   }
 };
 
@@ -376,15 +254,12 @@ const moderateApplication = async (req, res) => {
     if (!validStatuses.includes(status)) {
       return res.status(400).json({ success: false, message: `Status must be one of: ${validStatuses.join(', ')}` });
     }
-    const application = await Application.findById(req.params.id);
+    const application = await Application.setApplicationStatus(req.params.id, status);
     if (!application) return res.status(404).json({ success: false, message: 'Application not found' });
 
-    application.status = status;
-    await application.save();
     return res.json({ success: true, message: `Application status set to ${status}`, data: application });
   } catch (error) {
-    console.error('[moderateApplication]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'moderateApplication', error);
   }
 };
 

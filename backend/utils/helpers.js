@@ -110,14 +110,14 @@ function wageBoundsFromAmounts(amounts) {
 }
 
 /**
- * Escape a user-supplied string for safe use inside a RegExp and cap its length.
- * Prevents regex injection / ReDoS on public search inputs.
+ * A LIKE pattern that finds the typed text anywhere. % and _ have a meaning in LIKE, so they
+ * are escaped: searching "50%" finds exactly that.
  */
-const safeRegex = (str, maxLen = 80) =>
-  String(str || '')
+const likePattern = (text, maxLen = 80) =>
+  `%${String(text || '')
     .trim()
     .slice(0, maxLen)
-    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    .replace(/[\\%_]/g, '\\$&')}%`;
 
 const validateIndianPhone = (phone) => /^[6-9]\d{9}$/.test(String(phone || ''));
 
@@ -167,7 +167,7 @@ module.exports = {
   smartScore,
   wageBoundsFromAmounts,
   clamp01,
-  safeRegex,
+  likePattern,
   validateIndianPhone,
   formatIndianCurrency,
   calculateAge,

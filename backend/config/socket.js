@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const User = require('../models/User');
+const { findUserById } = require('../models/User');
 const { JWT_COOKIE_NAME } = require('../utils/generateToken');
 
 let io;
@@ -49,13 +49,13 @@ const initSocket = (server) => {
       if (!token) return next(new Error('Not authorized, no token'));
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const user = await User.findById(decoded.id).select('name isActive').lean();
+      const user = await findUserById(decoded.id);
       if (!user || user.isActive === false) {
         return next(new Error('Not authorized'));
       }
 
       // Identity is derived from the verified token — never from client fields.
-      socket.user = { _id: String(user._id), name: user.name };
+      socket.user = { _id: user._id, name: user.name };
       next();
     } catch (err) {
       next(new Error('Not authorized'));

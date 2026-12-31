@@ -6,67 +6,40 @@
  *
  * - If the user exists, sets role='admin' (and resets the password when one is given).
  * - If the user doesn't exist, creates an admin account (password required).
- *
- * Run from the backend/ directory so .env is picked up.
+ * - On a database whose name does not end in _dev, add --live to the command.
  */
-require('dotenv').config();
-const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
-const connectDB = require('../config/database');
+require('dotenv').config({ path: require('path').join(__dirname, '../.env'), quiet: true });
+const { db, databaseName } = require('../db');
+const { requireDevOrLive } = require('../db/guard');
 const User = require('../models/User');
+const { hashPassword } = require('../utils/password');
+const { explainDbError, describeForLog } = require('../utils/dbErrors');
 
 async function main() {
-  const [, , emailArg, passwordArg, nameArg] = process.argv;
+  const [emailArg, passwordArg, nameArg] = process.argv.slice(2).filter((a) => a !== '--live');
   const email = String(emailArg || '').toLowerCase().trim();
+  if (!email) throw new Error('Usage: node scripts/makeAdmin.js <email> [password] [name]');
 
-  if (!email) {
-    console.error('Usage: node scripts/makeAdmin.js <email> [password] [name]');
-    process.exit(1);
-  }
+  console.log(`📁 Database: ${databaseName}`);
+  requireDevOrLive(databaseName);
 
-  await connectDB();
+  const admin = { role: 'admin', isActive: true, isVerified: true };
+  if (passwordArg) admin.passwordHash = await hashPassword(passwordArg);
 
-  // Hash the password here explicitly — do NOT rely on the pre-save hook,
-  // which only fires on isModified() and behaves differently for new vs
-  // existing documents depending on Mongoose version.
-  let hashedPassword = null;
-  if (passwordArg) {
-    const salt = await bcrypt.genSalt(12);
-    hashedPassword = await bcrypt.hash(String(passwordArg), salt);
-  }
-
-  let user = await User.findOne({ email }).select('+passwordHash');
-
+  const user = await User.findUserByEmail(email);
   if (user) {
-    user.role = 'admin';
-    user.isActive = true;
-    user.isVerified = true;
-    if (hashedPassword) user.passwordHash = hashedPassword;
-    await user.save();
+    await User.updateUser(user._id, admin);
     console.log(`✅ ${email} is now an admin.`);
-  } else {
-    if (!hashedPassword) {
-      console.error('❌ User not found. Provide a password to create a new admin account.');
-      await mongoose.connection.close();
-      process.exit(1);
-    }
-    user = await User.create({
-      name: nameArg || 'Administrator',
-      email,
-      passwordHash: hashedPassword,
-      role: 'admin',
-      isActive: true,
-      isVerified: true
-    });
-    console.log(`✅ Created admin account: ${email}`);
+    return;
   }
-
-  await mongoose.connection.close();
-  process.exit(0);
+  if (!passwordArg) throw new Error('User not found. Provide a password to create a new admin account.');
+  await User.createUser({ ...admin, email, name: nameArg || 'Administrator' });
+  console.log(`✅ Created admin account: ${email}`);
 }
 
-main().catch(async (err) => {
-  console.error('❌ makeAdmin failed:', err.message);
-  try { await mongoose.connection.close(); } catch {}
-  process.exit(1);
-});
+main()
+  .catch((error) => {
+    console.error(`❌ ${explainDbError(error)?.message || describeForLog(error)}`);
+    process.exitCode = 1;
+  })
+  .finally(() => db.destroy());

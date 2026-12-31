@@ -1,0 +1,344 @@
+{
+  "seen by nobody signed in": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "Rohini",
+          "city": "Delhi"
+        },
+        "name": "Test worker",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>",
+        "workerProfile": {
+          "_id": "<id 2>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "isAvailable": true,
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks"
+          ],
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": "<id 1>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by a stranger": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "Rohini",
+          "city": "Delhi"
+        },
+        "name": "Test worker",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>",
+        "workerProfile": {
+          "_id": "<id 2>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "isAvailable": true,
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks"
+          ],
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": "<id 1>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by the person": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "email": "TAG-worker-2@example.com",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "Rohini",
+          "city": "Delhi"
+        },
+        "name": "Test worker",
+        "phone": "9000000001",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>",
+        "workerProfile": {
+          "_id": "<id 2>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "isAvailable": true,
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks"
+          ],
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": "<id 1>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by the admin": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "email": "TAG-worker-2@example.com",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "Rohini",
+          "city": "Delhi"
+        },
+        "name": "Test worker",
+        "phone": "9000000001",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>",
+        "workerProfile": {
+          "_id": "<id 2>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "isAvailable": true,
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks"
+          ],
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": "<id 1>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen after contact": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "email": "TAG-worker-2@example.com",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "Rohini",
+          "city": "Delhi"
+        },
+        "name": "Test worker",
+        "phone": "9000000001",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>",
+        "workerProfile": {
+          "_id": "<id 2>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "isAvailable": true,
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 0,
+            "count": 0
+          },
+          "skills": [
+            "bricks"
+          ],
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": "<id 1>",
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "a person without a worker profile": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "hirer",
+        "createdAt": "<time>",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "",
+          "city": ""
+        },
+        "name": "Test hirer",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>",
+        "workerProfile": null
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "one person in the list": {
+    "body": {
+      "_id": "<id 1>",
+      "activeMode": "hirer",
+      "createdAt": "<time>",
+      "email": "TAG-hirer-4@example.com",
+      "isActive": true,
+      "isVerified": true,
+      "lastLogin": null,
+      "location": {
+        "area": "",
+        "city": ""
+      },
+      "name": "Test hirer",
+      "phone": "",
+      "profilePhoto": "",
+      "role": "user",
+      "updatedAt": "<time>"
+    },
+    "status": 200
+  },
+  "changed by the admin": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "email": "TAG-worker-6@example.com",
+        "id": "<id 1>",
+        "isActive": false,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "Taj",
+          "city": "Agra"
+        },
+        "name": "Changed",
+        "phone": "9000000002",
+        "profilePhoto": "",
+        "role": "admin",
+        "updatedAt": "<time>"
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "removed": {
+    "body": {
+      "message": "User deleted successfully",
+      "success": true
+    },
+    "status": 200
+  }
+}

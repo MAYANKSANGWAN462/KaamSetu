@@ -1,0 +1,403 @@
+{
+  "all details": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "category": "Mason",
+        "createdAt": "<time>",
+        "description": "Three days of work",
+        "duration": "3 days",
+        "hirerId": "<id 2>",
+        "location": {
+          "address": "Rohini",
+          "lat": 28.73,
+          "lng": 77.05
+        },
+        "requiredSkills": [
+          "bricks",
+          "plaster"
+        ],
+        "startDate": "<time>",
+        "status": "open",
+        "title": "Three masons",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 899.5,
+          "unit": "job"
+        },
+        "workersRequired": 3
+      },
+      "message": "Job posted successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "fewest details": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "category": "Loader",
+        "createdAt": "<time>",
+        "description": "Carry boxes",
+        "duration": "",
+        "hirerId": "<id 2>",
+        "location": {
+          "address": "Pune"
+        },
+        "requiredSkills": [],
+        "startDate": null,
+        "status": "open",
+        "title": "Help",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 0,
+          "unit": "daily"
+        },
+        "workersRequired": 1
+      },
+      "message": "Job posted successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "my jobs": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "applicationCount": 0,
+          "category": "Mason",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "duration": "",
+          "hirerId": "<id 2>",
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "requiredSkills": [],
+          "startDate": null,
+          "status": "open",
+          "title": "Newer",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 800,
+            "unit": "daily"
+          },
+          "workersRequired": 1
+        },
+        {
+          "_id": "<id 3>",
+          "applicationCount": 1,
+          "category": "Mason",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "duration": "",
+          "hirerId": "<id 2>",
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "requiredSkills": [],
+          "startDate": null,
+          "status": "open",
+          "title": "Older",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 800,
+            "unit": "daily"
+          },
+          "workersRequired": 1
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "older list of my applications": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": null,
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 3>"
+        },
+        {
+          "_id": "<id 4>",
+          "createdAt": "<time>",
+          "hirerId": "<id 2>",
+          "jobId": {
+            "_id": "<id 5>",
+            "category": "Mason",
+            "createdAt": "<time>",
+            "description": "A small garden wall",
+            "duration": "",
+            "hirerId": "<id 2>",
+            "location": {
+              "address": "Rohini, Delhi"
+            },
+            "requiredSkills": [],
+            "startDate": null,
+            "status": "open",
+            "title": "Build a wall",
+            "updatedAt": "<time>",
+            "wage": {
+              "amount": 800,
+              "unit": "daily"
+            },
+            "workersRequired": 1
+          },
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": "<id 3>"
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by nobody signed in": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "applicationCount": 0,
+        "category": "Mason",
+        "createdAt": "<time>",
+        "description": "Three days of work",
+        "duration": "3 days",
+        "hirerId": {
+          "_id": "<id 2>",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi"
+          },
+          "name": "Test hirer",
+          "profilePhoto": ""
+        },
+        "isOwn": false,
+        "location": {
+          "address": "Rohini",
+          "lat": 28.73,
+          "lng": 77.05
+        },
+        "requiredSkills": [
+          "bricks",
+          "plaster"
+        ],
+        "startDate": "<time>",
+        "status": "open",
+        "title": "Three masons",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 899.5,
+          "unit": "job"
+        },
+        "workersRequired": 3
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by the owner": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "applicationCount": 0,
+        "category": "Mason",
+        "createdAt": "<time>",
+        "description": "Three days of work",
+        "duration": "3 days",
+        "hirerId": {
+          "_id": "<id 2>",
+          "email": "TAG-hirer-1@example.com",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi"
+          },
+          "name": "Test hirer",
+          "phone": "9000000021",
+          "profilePhoto": ""
+        },
+        "isOwn": true,
+        "location": {
+          "address": "Rohini",
+          "lat": 28.73,
+          "lng": 77.05
+        },
+        "requiredSkills": [
+          "bricks",
+          "plaster"
+        ],
+        "startDate": "<time>",
+        "status": "open",
+        "title": "Three masons",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 899.5,
+          "unit": "job"
+        },
+        "workersRequired": 3
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen after applying": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "applicationCount": 1,
+        "category": "Mason",
+        "createdAt": "<time>",
+        "description": "Three days of work",
+        "duration": "3 days",
+        "hirerId": {
+          "_id": "<id 2>",
+          "email": "TAG-hirer-1@example.com",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi"
+          },
+          "name": "Test hirer",
+          "phone": "9000000021",
+          "profilePhoto": ""
+        },
+        "isOwn": false,
+        "location": {
+          "address": "Rohini",
+          "lat": 28.73,
+          "lng": 77.05
+        },
+        "requiredSkills": [
+          "bricks",
+          "plaster"
+        ],
+        "startDate": "<time>",
+        "status": "open",
+        "title": "Three masons",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 899.5,
+          "unit": "job"
+        },
+        "workersRequired": 3
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "one change": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "category": "Mason",
+        "createdAt": "<time>",
+        "description": "Three days of work",
+        "duration": "3 days",
+        "hirerId": "<id 2>",
+        "location": {
+          "address": "Rohini",
+          "lat": 28.73,
+          "lng": 77.05
+        },
+        "requiredSkills": [
+          "bricks",
+          "plaster"
+        ],
+        "startDate": null,
+        "status": "open",
+        "title": "New title",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 899.5,
+          "unit": "job"
+        },
+        "workersRequired": 3
+      },
+      "message": "Job updated successfully",
+      "success": true
+    },
+    "status": 200
+  },
+  "every change": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "category": "Cook",
+        "createdAt": "<time>",
+        "description": "Other work",
+        "duration": "",
+        "hirerId": "<id 2>",
+        "location": {
+          "address": "Agra"
+        },
+        "requiredSkills": [],
+        "startDate": "<time>",
+        "status": "open",
+        "title": "New title",
+        "updatedAt": "<time>",
+        "wage": {
+          "amount": 1200,
+          "unit": "daily"
+        },
+        "workersRequired": 1
+      },
+      "message": "Job updated successfully",
+      "success": true
+    },
+    "status": 200
+  },
+  "closed": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "status": "cancelled"
+      },
+      "message": "Job marked as cancelled",
+      "success": true
+    },
+    "status": 200
+  },
+  "opened again": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "status": "open"
+      },
+      "message": "Job marked as open",
+      "success": true
+    },
+    "status": 200
+  },
+  "started": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "status": "in_progress"
+      },
+      "message": "Job marked as in_progress",
+      "success": true
+    },
+    "status": 200
+  },
+  "finished": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "status": "completed"
+      },
+      "message": "Job marked as completed",
+      "success": true
+    },
+    "status": 200
+  },
+  "deleted": {
+    "body": {
+      "message": "Job deleted successfully",
+      "success": true
+    },
+    "status": 200
+  }
+}

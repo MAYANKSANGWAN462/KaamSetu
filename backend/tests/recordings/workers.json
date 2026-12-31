@@ -1,0 +1,469 @@
+{
+  "created": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [
+            "Monday",
+            "Friday"
+          ],
+          "note": "Mornings"
+        },
+        "bio": "Ten years of walls",
+        "category": "Construction",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "location": {
+          "address": "Rohini, Delhi",
+          "lat": 28.73,
+          "lng": 77.07
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "skills": [
+          "bricks",
+          "plaster"
+        ],
+        "subCategory": "Mason",
+        "updatedAt": "<time>",
+        "userId": "<id 2>",
+        "wage": {
+          "amount": 750.5,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 10
+      },
+      "message": "Profile created successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "changed, place taken from the account": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "New words",
+        "category": "Construction",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "location": {
+          "address": "Delhi",
+          "lat": 28.7,
+          "lng": 77.1
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "skills": [
+          "bricks",
+          "plaster"
+        ],
+        "subCategory": "Mason",
+        "updatedAt": "<time>",
+        "userId": "<id 2>",
+        "wage": {
+          "amount": 900,
+          "unit": "hourly"
+        },
+        "yearsOfExperience": 50
+      },
+      "message": "Profile updated successfully",
+      "success": true
+    },
+    "status": 200
+  },
+  "changed with POST": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "New words",
+        "category": "Plumber",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "location": {
+          "address": "Agra"
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "skills": [
+          "bricks",
+          "plaster"
+        ],
+        "subCategory": "Mason",
+        "updatedAt": "<time>",
+        "userId": "<id 2>",
+        "wage": {
+          "amount": 650,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      },
+      "message": "Profile updated successfully",
+      "success": true
+    },
+    "status": 200
+  },
+  "own profile": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "New words",
+        "category": "Plumber",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "location": {
+          "address": "Agra"
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "skills": [
+          "bricks",
+          "plaster"
+        ],
+        "subCategory": "Mason",
+        "updatedAt": "<time>",
+        "userId": {
+          "_id": "<id 2>",
+          "email": "TAG-worker-1@example.com",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi",
+            "lat": 28.7,
+            "lng": 77.1
+          },
+          "name": "Test worker",
+          "phone": "",
+          "profilePhoto": ""
+        },
+        "wage": {
+          "amount": 650,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "smallest profile": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "",
+        "category": "Cook",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "location": {
+          "address": ""
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "skills": [],
+        "subCategory": "",
+        "updatedAt": "<time>",
+        "userId": "<id 2>",
+        "wage": {
+          "amount": 0,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      },
+      "message": "Profile created successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "not available": {
+    "body": {
+      "data": {
+        "isAvailable": false
+      },
+      "message": "You are now marked as unavailable",
+      "success": true
+    },
+    "status": 200
+  },
+  "available": {
+    "body": {
+      "data": {
+        "isAvailable": true
+      },
+      "message": "You are now marked as available",
+      "success": true
+    },
+    "status": 200
+  },
+  "uploaded": {
+    "body": {
+      "data": {
+        "portfolio": [
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-1.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-2.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-3.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-4.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-5.jpg"
+        ],
+        "uploaded": [
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-3.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-4.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-5.jpg"
+        ]
+      },
+      "message": "3 image(s) uploaded",
+      "success": true
+    },
+    "status": 200
+  },
+  "picture removed": {
+    "body": {
+      "data": {
+        "portfolio": [
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-2.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-3.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-4.jpg",
+          "https://res.cloudinary.com/test/image/upload/v1/kaamsetu/portfolio/fake-5.jpg"
+        ]
+      },
+      "message": "Image removed from portfolio",
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by nobody signed in": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "Ten years of walls",
+        "category": "Mason",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "isOwn": false,
+        "location": {
+          "address": "Rohini",
+          "lat": 28.7,
+          "lng": 77.1
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "ratingBreakdown": [],
+        "reviews": [],
+        "skills": [
+          "bricks"
+        ],
+        "subCategory": "",
+        "updatedAt": "<time>",
+        "userId": {
+          "_id": "<id 2>",
+          "createdAt": "<time>",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi"
+          },
+          "name": "Test worker",
+          "profilePhoto": ""
+        },
+        "wage": {
+          "amount": 700,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen by the worker": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "Ten years of walls",
+        "category": "Mason",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "isOwn": true,
+        "location": {
+          "address": "Rohini",
+          "lat": 28.7,
+          "lng": 77.1
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "ratingBreakdown": [],
+        "reviews": [],
+        "skills": [
+          "bricks"
+        ],
+        "subCategory": "",
+        "updatedAt": "<time>",
+        "userId": {
+          "_id": "<id 2>",
+          "createdAt": "<time>",
+          "email": "TAG-worker-5@example.com",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi"
+          },
+          "name": "Test worker",
+          "phone": "9000000011",
+          "profilePhoto": ""
+        },
+        "wage": {
+          "amount": 700,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "seen after contact, with reviews": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "Ten years of walls",
+        "category": "Mason",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "isOwn": false,
+        "location": {
+          "address": "Rohini",
+          "lat": 28.7,
+          "lng": 77.1
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 4.7,
+          "count": 3
+        },
+        "ratingBreakdown": [
+          {
+            "_id": 4,
+            "count": 1
+          },
+          {
+            "_id": 5,
+            "count": 2
+          }
+        ],
+        "reviews": [
+          {
+            "_id": "<id 2>",
+            "comment": "Good",
+            "createdAt": "<time>",
+            "jobId": null,
+            "rating": 5,
+            "revieweeId": "<id 3>",
+            "reviewerId": {
+              "_id": "<id 4>",
+              "name": "Test hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          },
+          {
+            "_id": "<id 5>",
+            "comment": "Good",
+            "createdAt": "<time>",
+            "jobId": null,
+            "rating": 4,
+            "revieweeId": "<id 3>",
+            "reviewerId": {
+              "_id": "<id 4>",
+              "name": "Test hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          },
+          {
+            "_id": "<id 6>",
+            "comment": "Good",
+            "createdAt": "<time>",
+            "jobId": null,
+            "rating": 5,
+            "revieweeId": "<id 3>",
+            "reviewerId": {
+              "_id": "<id 4>",
+              "name": "Test hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          }
+        ],
+        "skills": [
+          "bricks"
+        ],
+        "subCategory": "",
+        "updatedAt": "<time>",
+        "userId": {
+          "_id": "<id 3>",
+          "createdAt": "<time>",
+          "email": "TAG-worker-5@example.com",
+          "location": {
+            "area": "Rohini",
+            "city": "Delhi"
+          },
+          "name": "Test worker",
+          "phone": "9000000011",
+          "profilePhoto": ""
+        },
+        "wage": {
+          "amount": 700,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      },
+      "success": true
+    },
+    "status": 200
+  }
+}

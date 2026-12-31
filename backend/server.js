@@ -1,5 +1,4 @@
 const express = require('express');
-const mongoose = require('mongoose');
 const cors = require('cors');
 const cookieParser = require('cookie-parser');
 const dotenv = require('dotenv');
@@ -21,7 +20,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { initSocket, handleSocketConnection } = require('./config/socket');
-const connectDB = require('./config/database');
+const { db, databaseName, checkDatabase } = require('./db');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -144,7 +143,8 @@ const PORT = process.env.PORT || 5001;
 
 const startServer = async () => {
   try {
-    await connectDB();
+    await checkDatabase();
+    console.log(`📁 Database: ${databaseName}`);
     server.listen(PORT, () => {
       console.log(`🚀 KaamSetu server running on port ${PORT}`);
       console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
@@ -162,7 +162,7 @@ startServer();
 
 process.on('SIGINT', async () => {
   console.log('🛑 Shutting down gracefully...');
-  await mongoose.connection.close();
+  await db.destroy();
   server.close(() => {
     console.log('✅ Server closed');
     process.exit(0);

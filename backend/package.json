@@ -5,7 +5,13 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "db:migrate": "node db/cli.js migrate",
+    "db:rollback": "node db/cli.js rollback",
+    "db:reset": "node db/cli.js reset",
+    "db:seed": "node db/cli.js seed",
+    "pretest": "node db/cli.js migrate --test",
+    "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -20,9 +26,10 @@
     "google-auth-library": "^10.6.2",
     "helmet": "^7.0.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^7.5.0",
+    "knex": "^3.3.0",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^8.0.4",
+    "pg": "^8.23.1",
     "razorpay": "^2.9.8",
     "socket.io": "^4.7.2"
   },

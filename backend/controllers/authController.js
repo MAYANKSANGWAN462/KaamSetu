@@ -1,10 +1,11 @@
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
-const bcrypt = require('bcryptjs');
 const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const { setTokenCookie, clearTokenCookie } = require('../utils/generateToken');
-const { sanitizeUserDoc } = require('../utils/sanitizeUser');
+const { hashPassword, passwordMatches } = require('../utils/password');
+const { readPosition } = require('../utils/place');
+const { sendError } = require('../utils/answers');
 
 /**
  * One-way hash used to store email-verification and password-reset tokens at
@@ -58,33 +59,23 @@ async function sendVerificationEmail(toEmail, token) {
 function normalizeLocationInput(location) {
   if (location == null || location === '') return undefined;
   if (typeof location === 'object' && !Array.isArray(location)) {
+    const { lat, lng } = location;
+    const known = typeof lat === 'number' && typeof lng === 'number';
     return {
-      lat: typeof location.lat === 'number' ? location.lat : undefined,
-      lng: typeof location.lng === 'number' ? location.lng : undefined,
+      ...(known ? readPosition(lat, lng) : readPosition()),
       city: String(location.city || '').trim().slice(0, 120),
       area: String(location.area || '').trim().slice(0, 120)
     };
   }
   const s = String(location).trim();
   if (!s) return undefined;
-  return { city: s.slice(0, 120), area: '', lat: undefined, lng: undefined };
+  return { ...readPosition(), city: s.slice(0, 120), area: '' };
 }
 
+/** The part of an account that its owner gets back after signing in or changing it. */
 function buildSafeUser(user) {
-  const plain = sanitizeUserDoc(user);
-  if (!plain) return null;
-  return {
-    _id: plain._id,
-    name: plain.name,
-    email: plain.email,
-    phone: plain.phone || '',
-    role: plain.role || 'user',
-    activeMode: plain.activeMode ?? null,
-    location: plain.location || {},
-    profilePhoto: plain.profilePhoto || '',
-    isVerified: Boolean(plain.isVerified),
-    createdAt: plain.createdAt
-  };
+  const { _id, name, email, phone, role, activeMode, location, profilePhoto, isVerified, createdAt } = user;
+  return { _id, name, email, phone, role, activeMode, location, profilePhoto, isVerified, createdAt };
 }
 
 const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{10,}$/;
@@ -121,49 +112,33 @@ const registerUser = async (req, res) => {
       }
     }
 
-    const phoneDigits =
-      phone != null && String(phone).trim() !== '' ? String(phone).trim() : '';
-    const duplicateQuery = [{ email: emailNormalized }];
-    if (phoneDigits && /^[0-9]{10}$/.test(phoneDigits)) {
-      duplicateQuery.push({ phone: phoneDigits });
-    }
+    const phoneText = String(phone ?? '').trim();
+    const phoneDigits = /^[0-9]{10}$/.test(phoneText) ? phoneText : '';
 
-    const existing = await User.findOne({ $or: duplicateQuery });
-    if (existing) {
+    if (await User.isEmailOrPhoneTaken(emailNormalized, phoneDigits)) {
       return res.status(409).json({
         success: false,
         message: 'An account with this email already exists'
       });
     }
 
-    const salt = await bcrypt.genSalt(12);
-    const passwordHash = await bcrypt.hash(String(password), salt);
-
-    const createPayload = {
+    const newUser = {
       name: String(name).trim(),
       email: emailNormalized,
-      passwordHash,
-      role: 'user',
-      isActive: true,
-      activeMode: null,
+      phone: phoneDigits,
+      passwordHash: await hashPassword(password),
+      location: normalizeLocationInput(location),
       isVerified: isDev
     };
 
     let rawVerificationToken = null;
     if (!isDev) {
       rawVerificationToken = crypto.randomBytes(32).toString('hex');
-      createPayload.verificationToken = hashToken(rawVerificationToken);
-      createPayload.verificationExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      newUser.verificationToken = hashToken(rawVerificationToken);
+      newUser.verificationExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
     }
 
-    if (phoneDigits && /^[0-9]{10}$/.test(phoneDigits)) {
-      createPayload.phone = phoneDigits;
-    }
-
-    const loc = normalizeLocationInput(location);
-    if (loc) createPayload.location = loc;
-
-    const user = await User.create(createPayload);
+    const user = await User.createUser(newUser);
     const userPayload = buildSafeUser(user);
     const token = setTokenCookie(res, user._id);
 
@@ -182,18 +157,7 @@ const registerUser = async (req, res) => {
       data: userPayload
     });
   } catch (error) {
-    console.error('[registerUser]', error.message);
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: 'An account with this email already exists'
-      });
-    }
-    if (error.name === 'ValidationError') {
-      const msg = Object.values(error.errors)[0]?.message || 'Validation failed';
-      return res.status(400).json({ success: false, message: msg });
-    }
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'registerUser', error);
   }
 };
 
@@ -210,10 +174,11 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email: emailNormalized }).select('+passwordHash');
-    if (!user) {
+    const login = await User.findLoginByEmail(emailNormalized);
+    if (!login) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
+    const { user, passwordHash } = login;
 
     if (user.isActive === false) {
       return res.status(401).json({
@@ -229,13 +194,11 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
+    if (!(await passwordMatches(password, passwordHash))) {
       return res.status(401).json({ success: false, message: 'Invalid email or password' });
     }
 
-    user.lastLogin = new Date();
-    await user.save();
+    await User.updateUser(user._id, { lastLogin: new Date() });
 
     const userPayload = buildSafeUser(user);
     const token = setTokenCookie(res, user._id);
@@ -247,8 +210,7 @@ const loginUser = async (req, res) => {
       data: userPayload
     });
   } catch (error) {
-    console.error('[loginUser]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'loginUser', error);
   }
 };
 
@@ -321,26 +283,24 @@ const googleLogin = async (req, res) => {
     const { sub: googleId, name, email, picture } = payload;
     const emailNormalized = email.toLowerCase().trim();
 
-    let user = await User.findOne({ $or: [{ googleId }, { email: emailNormalized }] });
+    let user = await User.findUserForGoogle(googleId, emailNormalized);
 
     if (!user) {
-      user = await User.create({
+      // No password: this account opens with Google, or after "Forgot password".
+      user = await User.createUser({
         name: name || emailNormalized.split('@')[0],
         email: emailNormalized,
         googleId,
         profilePhoto: picture || '',
-        passwordHash: `google_${googleId}_${Date.now()}`,
-        isVerified: true,
-        role: 'user',
-        isActive: true,
-        activeMode: null
+        isVerified: true
       });
     } else {
-      if (!user.googleId) user.googleId = googleId;
-      if (!user.profilePhoto && picture) user.profilePhoto = picture;
-      user.isVerified = true;
-      user.lastLogin = new Date();
-      await user.save();
+      user = await User.updateUser(user._id, {
+        googleId: user.googleId || googleId,
+        profilePhoto: user.profilePhoto || picture || '',
+        isVerified: true,
+        lastLogin: new Date()
+      });
     }
 
     const userPayload = buildSafeUser(user);
@@ -353,52 +313,41 @@ const googleLogin = async (req, res) => {
       data: userPayload
     });
   } catch (error) {
-    console.error('[googleLogin]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'googleLogin', error);
   }
 };
 
 const getUserProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id).select('-passwordHash');
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-    return res.json({ success: true, data: buildSafeUser(user) });
+    return res.json({ success: true, data: buildSafeUser(req.user) });
   } catch (error) {
-    console.error('[getUserProfile]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'getUserProfile', error);
   }
 };
 
 const updateUserProfile = async (req, res) => {
   try {
-    const user = await User.findById(req.user._id);
-    if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    if (req.body.name) user.name = String(req.body.name).trim();
-    if (req.body.phone !== undefined) user.phone = req.body.phone || '';
-
-    const loc = normalizeLocationInput(req.body.location);
-    if (loc) user.location = loc;
-
-    const photo = req.body.profilePhoto || req.body.profileImage;
-    if (photo) user.profilePhoto = photo;
-
     // NOTE: email and role are NOT updatable here
     // activeMode is updated via PATCH /api/auth/mode only
+    const changes = {
+      phone: req.body.phone,
+      location: normalizeLocationInput(req.body.location)
+    };
+    if (req.body.name) changes.name = String(req.body.name).trim();
+    const photo = req.body.profilePhoto || req.body.profileImage;
+    if (photo) changes.profilePhoto = String(photo);
 
-    const updatedUser = await user.save();
+    const updatedUser = await User.updateUser(req.user._id, changes);
+    if (!updatedUser) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
     return res.json({
       success: true,
       message: 'Profile updated successfully',
       data: buildSafeUser(updatedUser)
     });
   } catch (error) {
-    console.error('[updateUserProfile]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'updateUserProfile', error);
   }
 };
 
@@ -431,24 +380,20 @@ const changePassword = async (req, res) => {
       }
     }
 
-    const user = await User.findById(req.user._id).select('+passwordHash');
-    if (!user) {
+    const login = await User.findLoginById(req.user._id);
+    if (!login) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    const isMatch = await user.comparePassword(currentPassword);
-    if (!isMatch) {
+    if (!(await passwordMatches(currentPassword, login.passwordHash))) {
       return res.status(401).json({ success: false, message: 'Current password is incorrect' });
     }
 
-    const salt = await bcrypt.genSalt(12);
-    user.passwordHash = await bcrypt.hash(String(newPassword), salt);
-    await user.save();
+    await User.updateUser(req.user._id, { passwordHash: await hashPassword(newPassword) });
 
     return res.json({ success: true, message: 'Password changed successfully' });
   } catch (error) {
-    console.error('[changePassword]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'changePassword', error);
   }
 };
 
@@ -457,8 +402,7 @@ const logoutUser = async (req, res) => {
     clearTokenCookie(res);
     return res.json({ success: true, message: 'Logged out successfully' });
   } catch (error) {
-    console.error('[logoutUser]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'logoutUser', error);
   }
 };
 
@@ -472,26 +416,16 @@ const verifyEmail = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ verificationToken: hashToken(token) }).select(
-      '+verificationToken +verificationExpiry'
-    );
-
-    if (!user || !user.verificationExpiry || user.verificationExpiry < new Date()) {
+    if (!(await User.useVerificationLink(hashToken(token)))) {
       return res.status(400).json({
         success: false,
         message: 'Invalid or expired verification link. Please register again.'
       });
     }
 
-    user.isVerified = true;
-    user.verificationToken = '';
-    user.verificationExpiry = null;
-    await user.save();
-
     return res.json({ success: true, message: 'Email verified successfully. You can now log in.' });
   } catch (error) {
-    console.error('[verifyEmail]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'verifyEmail', error);
   }
 };
 
@@ -503,7 +437,7 @@ const forgotPassword = async (req, res) => {
     }
 
     const emailNormalized = String(email).toLowerCase().trim();
-    const user = await User.findOne({ email: emailNormalized });
+    const user = await User.findUserByEmail(emailNormalized);
 
     // Always respond with success to prevent email enumeration
     const successMsg = 'If that email is registered, a password reset link has been sent.';
@@ -517,9 +451,10 @@ const forgotPassword = async (req, res) => {
     }
 
     const rawToken = crypto.randomBytes(32).toString('hex');
-    user.resetPasswordToken = hashToken(rawToken);
-    user.resetPasswordExpiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
-    await user.save();
+    await User.updateUser(user._id, {
+      resetPasswordToken: hashToken(rawToken),
+      resetPasswordExpiry: new Date(Date.now() + 60 * 60 * 1000) // 1 hour
+    });
 
     const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim().replace(/\/$/, '');
     const link = `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
@@ -551,8 +486,7 @@ const forgotPassword = async (req, res) => {
 
     return res.json({ success: true, message: successMsg });
   } catch (error) {
-    console.error('[forgotPassword]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'forgotPassword', error);
   }
 };
 
@@ -578,22 +512,16 @@ const resetPassword = async (req, res) => {
       }
     }
 
-    const user = await User.findOne({ resetPasswordToken: hashToken(token) }).select('+resetPasswordToken +resetPasswordExpiry');
-
-    if (!user || !user.resetPasswordExpiry || user.resetPasswordExpiry < new Date()) {
+    // Checked first, because hashing is slow on purpose and unknown links should not cost that.
+    const link = hashToken(token);
+    const changed = (await User.hasResetLink(link)) && (await User.useResetLink(link, await hashPassword(password)));
+    if (!changed) {
       return res.status(400).json({ success: false, message: 'This reset link is invalid or has expired. Please request a new one.' });
     }
 
-    const salt = await bcrypt.genSalt(12);
-    user.passwordHash = await bcrypt.hash(String(password), salt);
-    user.resetPasswordToken = null;
-    user.resetPasswordExpiry = null;
-    await user.save();
-
     return res.json({ success: true, message: 'Password reset successful. You can now log in with your new password.' });
   } catch (error) {
-    console.error('[resetPassword]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'resetPassword', error);
   }
 };
 
@@ -604,20 +532,14 @@ const updateActiveMode = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Invalid mode. Must be "worker" or "hirer"' });
     }
 
-    const user = await User.findByIdAndUpdate(
-      req.user._id,
-      { $set: { activeMode: mode } },
-      { new: true }
-    ).select('-passwordHash');
-
+    const user = await User.updateUser(req.user._id, { activeMode: mode });
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
     return res.json({ success: true, data: buildSafeUser(user) });
   } catch (error) {
-    console.error('[updateActiveMode]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'updateActiveMode', error);
   }
 };
 

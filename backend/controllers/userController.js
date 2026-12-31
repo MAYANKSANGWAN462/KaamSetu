@@ -1,35 +1,26 @@
 const User = require('../models/User');
-const WorkerProfile = require('../models/WorkerProfile');
-const { sanitizeUserDoc, toPublicUser } = require('../utils/sanitizeUser');
+const { findProfile, countProfiles } = require('../models/WorkerProfile');
+const { removePerson, CLOSED_MESSAGE } = require('../models/closePerson');
+const { toPublicUser, toAdminUser } = require('../utils/sanitizeUser');
 const { hasInteraction } = require('../utils/interaction');
+const { readPosition } = require('../utils/place');
+const { readPage, totalPages } = require('../utils/paging');
+const { sendError } = require('../utils/answers');
 
 // GET /api/users — admin only
 const getAllUsers = async (req, res) => {
   try {
-    const page = parseInt(req.query.page, 10) || 1;
-    const limit = parseInt(req.query.limit, 10) || 20;
-    const skip = (page - 1) * limit;
-
-    const [users, total] = await Promise.all([
-      User.find({})
-        .select('-passwordHash')
-        .skip(skip)
-        .limit(limit)
-        .sort({ createdAt: -1 })
-        .lean(),
-      User.countDocuments()
-    ]);
-
+    const paging = readPage(req.query, { limit: 20 });
+    const { users, total } = await User.listUsers({}, paging);
     return res.json({
       success: true,
       data: users,
-      page,
-      totalPages: Math.ceil(total / limit),
+      page: paging.page,
+      totalPages: totalPages(total, paging.limit),
       total
     });
   } catch (error) {
-    console.error('[getAllUsers]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'getAllUsers', error);
   }
 };
 
@@ -37,115 +28,93 @@ const getAllUsers = async (req, res) => {
 // the account owner, an admin, or a user with an existing interaction.
 const getUserById = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id)
-      .select('-passwordHash')
-      .lean();
-
+    const user = await User.findUserById(req.params.id);
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
     const requester = req.user || null;
-    const isOwner = requester && requester._id.toString() === user._id.toString();
-    const isAdmin = requester && requester.role === 'admin';
     const includeContact =
-      isOwner ||
-      isAdmin ||
+      requester?._id === user._id ||
+      requester?.role === 'admin' ||
       (requester ? await hasInteraction(requester._id, user._id) : false);
-
-    const plain = toPublicUser(user, { includeContact });
-    const workerProfile = await WorkerProfile.findOne({ userId: user._id }).lean();
 
     return res.json({
       success: true,
       data: {
-        ...plain,
-        workerProfile: workerProfile || null
+        ...toPublicUser(user, { includeContact }),
+        workerProfile: await findProfile(user._id)
       }
     });
   } catch (error) {
-    console.error('[getUserById]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'getUserById', error);
   }
 };
+
+/** The fields an admin may change, out of whatever was sent. */
+function readChanges(body) {
+  const changes = {};
+  if (body.name) changes.name = String(body.name).trim();
+  if (body.phone !== undefined) changes.phone = body.phone;
+  if (body.location && typeof body.location === 'object') {
+    changes.location = {
+      ...readPosition(body.location.lat, body.location.lng),
+      city: String(body.location.city || '').trim().slice(0, 120),
+      area: String(body.location.area || '').trim().slice(0, 120)
+    };
+  }
+  if (typeof body.isActive === 'boolean') changes.isActive = body.isActive;
+  // Admin can change role but NOT activeMode via this route
+  if (['user', 'admin'].includes(body.role)) changes.role = body.role;
+  return changes;
+}
 
 // PUT /api/users/:id — admin only
 const updateUser = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
-    if (!user) {
+    const user = await User.findUserById(req.params.id);
+    const updated = user && (await User.updateUser(user._id, readChanges(req.body)));
+    if (!updated) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
-
-    if (req.body.name) user.name = req.body.name;
-    if (req.body.phone !== undefined) user.phone = req.body.phone || '';
-    if (req.body.location) user.location = req.body.location;
-    if (req.body.isActive !== undefined) user.isActive = req.body.isActive;
-
-    // Admin can change role but NOT activeMode via this route
-    if (req.body.role && ['user', 'admin'].includes(req.body.role)) {
-      user.role = req.body.role;
-    }
-
-    const updated = await user.save();
-    const plain = sanitizeUserDoc(updated);
-
-    return res.json({ success: true, data: plain });
+    return res.json({ success: true, data: toAdminUser(updated) });
   } catch (error) {
-    console.error('[updateUser]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'updateUser', error);
   }
 };
 
 // DELETE /api/users/:id — admin only
 const deleteUser = async (req, res) => {
   try {
-    const user = await User.findById(req.params.id);
-    if (!user) {
+    const removed = await removePerson(req.params.id);
+    if (!removed) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
-
-    // Delete worker profile if exists
-    await WorkerProfile.findOneAndDelete({ userId: user._id });
-    await user.deleteOne();
-
-    return res.json({ success: true, message: 'User deleted successfully' });
+    return res.json({
+      success: true,
+      message: removed.closed ? CLOSED_MESSAGE : 'User deleted successfully'
+    });
   } catch (error) {
-    console.error('[deleteUser]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'deleteUser', error);
   }
 };
 
 // GET /api/users/stats — admin only
 const getUserStats = async (req, res) => {
   try {
-    const [
-      totalUsers,
-      workersCount,
-      hirersCount,
-      activeUsers,
-      workerProfiles
-    ] = await Promise.all([
-      User.countDocuments(),
-      User.countDocuments({ activeMode: 'worker' }),
-      User.countDocuments({ activeMode: 'hirer' }),
-      User.countDocuments({ isActive: true }),
-      WorkerProfile.countDocuments()
-    ]);
-
+    const [people, workerProfilesCreated] = await Promise.all([User.countUsers(), countProfiles()]);
     return res.json({
       success: true,
       data: {
-        totalUsers,
-        workersCount,
-        hirersCount,
-        activeUsers,
-        workerProfilesCreated: workerProfiles
+        totalUsers: people.total,
+        workersCount: people.workers,
+        hirersCount: people.hirers,
+        activeUsers: people.active,
+        workerProfilesCreated
       }
     });
   } catch (error) {
-    console.error('[getUserStats]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'getUserStats', error);
   }
 };
 

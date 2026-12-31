@@ -1,0 +1,116 @@
+{
+  "sent": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "content": "Are you free tomorrow?",
+        "conversationId": "<id 2>_<id 3>",
+        "createdAt": "<time>",
+        "isRead": false,
+        "receiverId": {
+          "_id": "<id 3>",
+          "name": "Worker",
+          "profilePhoto": ""
+        },
+        "senderId": {
+          "_id": "<id 2>",
+          "name": "Hirer",
+          "profilePhoto": ""
+        },
+        "updatedAt": "<time>"
+      },
+      "success": true
+    },
+    "status": 201
+  },
+  "newest page": {
+    "body": {
+      "data": {
+        "hasMore": true,
+        "messages": [
+          {
+            "_id": "<id 1>",
+            "content": "Message 4",
+            "conversationId": "<id 2>_<id 3>",
+            "createdAt": "<time>",
+            "isRead": false,
+            "receiverId": {
+              "_id": "<id 3>",
+              "name": "Reader",
+              "profilePhoto": ""
+            },
+            "senderId": {
+              "_id": "<id 2>",
+              "name": "Hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          },
+          {
+            "_id": "<id 4>",
+            "content": "Message 5",
+            "conversationId": "<id 2>_<id 3>",
+            "createdAt": "<time>",
+            "isRead": false,
+            "receiverId": {
+              "_id": "<id 3>",
+              "name": "Reader",
+              "profilePhoto": ""
+            },
+            "senderId": {
+              "_id": "<id 2>",
+              "name": "Hirer",
+              "profilePhoto": ""
+            },
+            "updatedAt": "<time>"
+          }
+        ],
+        "page": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "chats": {
+    "body": {
+      "data": [
+        {
+          "conversationId": "<id 1>_<id 2>",
+          "lastMessage": "Are you there?",
+          "lastMessageTime": "<time>",
+          "name": "Second",
+          "otherUserId": "<id 2>",
+          "profilePhoto": "",
+          "unreadCount": 0
+        },
+        {
+          "conversationId": "<id 1>_<id 3>",
+          "lastMessage": "Hello again",
+          "lastMessageTime": "<time>",
+          "name": "First",
+          "otherUserId": "<id 3>",
+          "profilePhoto": "",
+          "unreadCount": 2
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "unread number": {
+    "body": {
+      "data": {
+        "unreadCount": 2
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "deleted": {
+    "body": {
+      "message": "Message deleted",
+      "success": true
+    },
+    "status": 200
+  }
+}

@@ -1,31 +1,28 @@
-const mongoose = require('mongoose');
+const { db } = require('../db');
 const Review = require('../models/Review');
-const Job = require('../models/Job');
-const Application = require('../models/Application');
-const WorkerProfile = require('../models/WorkerProfile');
+const { findJobById } = require('../models/Job');
+const { findForJobAndWorker, findBetween } = require('../models/Application');
+const { lockProfile, refreshRating } = require('../models/WorkerProfile');
+const { isId } = require('../utils/ids');
+const { readPage, totalPages } = require('../utils/paging');
+const { Refusal, sendError } = require('../utils/answers');
 
-async function refreshWorkerRating(workerUserId) {
-  const oid =
-    typeof workerUserId === 'string'
-      ? new mongoose.Types.ObjectId(workerUserId)
-      : workerUserId;
-
-  const agg = await Review.aggregate([
-    { $match: { revieweeId: oid } },
-    { $group: { _id: null, avg: { $avg: '$rating' }, count: { $sum: 1 } } }
-  ]);
-
-  const row = agg[0];
-  await WorkerProfile.updateOne(
-    { userId: workerUserId },
-    {
-      $set: {
-        'rating.avg': row ? Math.round(row.avg * 10) / 10 : 0,
-        'rating.count': row ? row.count : 0
-      }
-    }
-  );
+/** 1 to 5 stars, or null when it is something else. */
+function readRating(value) {
+  const rating = Number(value);
+  return Number.isInteger(rating) && rating >= 1 && rating <= 5 ? rating : null;
 }
+
+const readComment = (value) => String(value).trim().slice(0, 2000);
+
+/** Saves a change to a worker's reviews and the new average together. */
+const withRating = (workerId, change) =>
+  db.transaction(async (tx) => {
+    await lockProfile(workerId, tx);
+    const result = await change(tx);
+    await refreshRating(workerId, tx);
+    return result;
+  });
 
 /* ─── POST /api/reviews ───────────────────────────────────── */
 
@@ -40,8 +37,8 @@ const createReview = async (req, res) => {
       });
     }
 
-    const ratingNum = Number(rating);
-    if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5) {
+    const stars = readRating(rating);
+    if (!stars) {
       return res.status(400).json({
         success: false,
         message: 'Rating must be an integer between 1 and 5'
@@ -50,11 +47,11 @@ const createReview = async (req, res) => {
 
     // If jobId provided, validate job ownership and completion
     if (jobId) {
-      const job = await Job.findById(jobId).lean();
+      const job = await findJobById(jobId);
       if (!job) {
         return res.status(404).json({ success: false, message: 'Job not found' });
       }
-      if (job.hirerId.toString() !== req.user._id.toString()) {
+      if (job.hirerId !== req.user._id) {
         return res.status(403).json({
           success: false,
           message: 'Not authorized to review this job'
@@ -67,62 +64,44 @@ const createReview = async (req, res) => {
         });
       }
 
-      const accepted = await Application.findOne({
-        jobId,
-        workerId,
-        status: 'accepted'
-      }).lean();
-      if (!accepted) {
+      const application = await findForJobAndWorker(jobId, workerId);
+      if (application?.status !== 'accepted') {
         return res.status(400).json({
           success: false,
           message: 'This worker was not accepted for the specified job'
         });
       }
 
-      const existing = await Review.findOne({
-        jobId,
-        reviewerId: req.user._id
-      }).lean();
-      if (existing) {
+      if (await Review.hasReviewed(jobId, req.user._id)) {
         return res.status(409).json({
           success: false,
           message: 'You have already reviewed this job'
         });
       }
-    } else {
+    } else if (!(await findBetween(req.user._id, workerId))) {
       // Direct review without job — check interaction exists
-      const interaction = await Application.findOne({
-        workerId,
-        hirerId: req.user._id
-      }).lean();
-      if (!interaction) {
-        return res.status(403).json({
-          success: false,
-          message: 'You can only review workers you have interacted with'
-        });
-      }
+      return res.status(403).json({
+        success: false,
+        message: 'You can only review workers you have interacted with'
+      });
     }
 
-    const review = await Review.create({
-      jobId: jobId || null,
-      reviewerId: req.user._id,
-      revieweeId: workerId,
-      rating: ratingNum,
-      comment: comment ? String(comment).trim().slice(0, 2000) : ''
-    });
-
-    await refreshWorkerRating(workerId);
+    const review = await withRating(workerId, (tx) =>
+      Review.createReview(
+        {
+          jobId: jobId || null,
+          reviewerId: req.user._id,
+          revieweeId: workerId,
+          rating: stars,
+          comment: comment ? readComment(comment) : ''
+        },
+        tx
+      )
+    );
 
     return res.status(201).json({ success: true, data: review });
   } catch (error) {
-    console.error('[createReview]', error.message);
-    if (error.code === 11000) {
-      return res.status(409).json({
-        success: false,
-        message: 'You have already reviewed this job'
-      });
-    }
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'createReview', error);
   }
 };
 
@@ -130,57 +109,32 @@ const createReview = async (req, res) => {
 
 const getWorkerReviews = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
-    if (!mongoose.isValidObjectId(req.params.workerId)) {
+    const { workerId } = req.params;
+    if (!isId(workerId)) {
       return res.status(400).json({ success: false, message: 'Invalid worker id' });
     }
-    const pageNum = Math.max(1, parseInt(page, 10));
-    const limitNum = Math.max(1, parseInt(limit, 10));
-    const skip = (pageNum - 1) * limitNum;
-    const workerOid = new mongoose.Types.ObjectId(req.params.workerId);
+    const paging = readPage(req.query, { limit: 10 });
 
-    const [reviews, total, stats] = await Promise.all([
-      Review.find({ revieweeId: req.params.workerId })
-        .populate('reviewerId', 'name profilePhoto')
-        .populate('jobId', 'title')
-        .skip(skip)
-        .limit(limitNum)
-        .sort({ createdAt: -1 })
-        .lean(),
-      Review.countDocuments({ revieweeId: req.params.workerId }),
-      Review.aggregate([
-        { $match: { revieweeId: workerOid } },
-        {
-          $group: {
-            _id: '$rating',
-            count: { $sum: 1 },
-            avg: { $avg: '$rating' }
-          }
-        },
-        { $sort: { _id: 1 } }
-      ])
+    const [reviews, stars] = await Promise.all([
+      Review.listReviewsOf(workerId, { ...paging, withJob: true }),
+      Review.countStars(workerId)
     ]);
-
-    const avgRating =
-      stats.length > 0
-        ? stats.reduce((sum, s) => sum + s.avg * s.count, 0) /
-          stats.reduce((sum, s) => sum + s.count, 0)
-        : 0;
+    const total = stars.reduce((sum, s) => sum + s.count, 0);
+    const average = total ? stars.reduce((sum, s) => sum + s.rating * s.count, 0) / total : 0;
 
     return res.json({
       success: true,
       data: {
         reviews,
-        averageRating: Math.round(avgRating * 10) / 10,
-        ratingBreakdown: stats.map((s) => ({ rating: s._id, count: s.count })),
-        page: pageNum,
-        totalPages: Math.ceil(total / limitNum),
+        averageRating: Math.round(average * 10) / 10,
+        ratingBreakdown: stars,
+        page: paging.page,
+        totalPages: totalPages(total, paging.limit),
         total
       }
     });
   } catch (error) {
-    console.error('[getWorkerReviews]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'getWorkerReviews', error);
   }
 };
 
@@ -188,38 +142,38 @@ const getWorkerReviews = async (req, res) => {
 
 const updateReview = async (req, res) => {
   try {
-    const review = await Review.findById(req.params.id);
+    const review = await Review.findReviewById(req.params.id);
     if (!review) {
       return res.status(404).json({ success: false, message: 'Review not found' });
     }
-    if (review.reviewerId.toString() !== req.user._id.toString()) {
+    if (review.reviewerId !== req.user._id) {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to update this review'
       });
     }
 
+    const changes = {};
     if (req.body.rating != null) {
-      const rating = Number(req.body.rating);
-      if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      changes.rating = readRating(req.body.rating);
+      if (!changes.rating) {
         return res.status(400).json({
           success: false,
           message: 'Rating must be an integer between 1 and 5'
         });
       }
-      review.rating = rating;
     }
-    if (req.body.comment !== undefined) {
-      review.comment = String(req.body.comment).trim().slice(0, 2000);
-    }
+    if (req.body.comment !== undefined) changes.comment = readComment(req.body.comment);
 
-    await review.save();
-    await refreshWorkerRating(review.revieweeId);
+    const updated = await withRating(review.revieweeId, async (tx) => {
+      const saved = await Review.updateReview(review._id, changes, tx);
+      if (!saved) throw new Refusal(404, 'Review not found');
+      return saved;
+    });
 
-    return res.json({ success: true, data: review });
+    return res.json({ success: true, data: updated });
   } catch (error) {
-    console.error('[updateReview]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'updateReview', error);
   }
 };
 
@@ -227,28 +181,22 @@ const updateReview = async (req, res) => {
 
 const deleteReview = async (req, res) => {
   try {
-    const review = await Review.findById(req.params.id);
+    const review = await Review.findReviewById(req.params.id);
     if (!review) {
       return res.status(404).json({ success: false, message: 'Review not found' });
     }
-    if (
-      review.reviewerId.toString() !== req.user._id.toString() &&
-      req.user.role !== 'admin'
-    ) {
+    if (review.reviewerId !== req.user._id && req.user.role !== 'admin') {
       return res.status(403).json({
         success: false,
         message: 'Not authorized to delete this review'
       });
     }
 
-    const revieweeId = review.revieweeId;
-    await review.deleteOne();
-    await refreshWorkerRating(revieweeId);
+    await withRating(review.revieweeId, (tx) => Review.deleteReview(review._id, tx));
 
     return res.json({ success: true, message: 'Review deleted successfully' });
   } catch (error) {
-    console.error('[deleteReview]', error.message);
-    return res.status(500).json({ success: false, message: 'Internal server error' });
+    return sendError(res, 'deleteReview', error);
   }
 };
 

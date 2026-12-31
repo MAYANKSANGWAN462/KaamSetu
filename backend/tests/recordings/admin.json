@@ -1,0 +1,263 @@
+{
+  "login": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": null,
+        "createdAt": "<time>",
+        "email": "TAG-admin-4@example.com",
+        "id": "<id 1>",
+        "isActive": true,
+        "isVerified": true,
+        "lastLogin": "<time>",
+        "location": {
+          "area": "",
+          "city": ""
+        },
+        "name": "Test Admin",
+        "phone": "",
+        "profilePhoto": "",
+        "role": "admin",
+        "updatedAt": "<time>"
+      },
+      "message": "Admin login successful",
+      "success": true,
+      "token": "<token>"
+    },
+    "status": 200
+  },
+  "newest person": {
+    "body": {
+      "_id": "<id 1>",
+      "activeMode": null,
+      "createdAt": "<time>",
+      "email": "TAG-admin-4@example.com",
+      "name": "Test Admin"
+    },
+    "status": 200
+  },
+  "one person": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "activeMode": "worker",
+          "createdAt": "<time>",
+          "email": "TAG-worker-3@example.com",
+          "isActive": true,
+          "isVerified": true,
+          "lastLogin": null,
+          "location": {
+            "area": "",
+            "city": ""
+          },
+          "name": "Worker TAG",
+          "phone": "9000000041",
+          "profilePhoto": "",
+          "role": "user",
+          "updatedAt": "<time>"
+        }
+      ],
+      "pagination": {
+        "limit": 100,
+        "page": 1,
+        "total": 1,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "one worker": {
+    "body": [
+      {
+        "_id": "<id 1>",
+        "availability": {
+          "days": [],
+          "note": ""
+        },
+        "bio": "Ten years of walls",
+        "category": "Mason",
+        "createdAt": "<time>",
+        "isAvailable": true,
+        "location": {
+          "address": "Rohini, Delhi"
+        },
+        "portfolio": [],
+        "rating": {
+          "avg": 0,
+          "count": 0
+        },
+        "skills": [
+          "bricks"
+        ],
+        "subCategory": "",
+        "updatedAt": "<time>",
+        "userId": {
+          "_id": "<id 2>",
+          "createdAt": "<time>",
+          "email": "TAG-worker-8@example.com",
+          "isActive": true,
+          "name": "Newest",
+          "phone": "9000000042"
+        },
+        "wage": {
+          "amount": 700,
+          "unit": "daily"
+        },
+        "yearsOfExperience": 0
+      }
+    ],
+    "status": 200
+  },
+  "one job": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "description": "A small garden wall",
+          "duration": "",
+          "hirerId": {
+            "_id": "<id 2>",
+            "email": "TAG-hirer-2@example.com",
+            "name": "Hirer TAG"
+          },
+          "location": {
+            "address": "Rohini, Delhi"
+          },
+          "requiredSkills": [],
+          "startDate": null,
+          "status": "open",
+          "title": "Roof TAG",
+          "updatedAt": "<time>",
+          "wage": {
+            "amount": 800,
+            "unit": "daily"
+          },
+          "workersRequired": 1
+        }
+      ],
+      "pagination": {
+        "limit": 25,
+        "page": 1,
+        "total": 1,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "one application": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "createdAt": "<time>",
+          "hirerId": {
+            "_id": "<id 2>",
+            "email": "TAG-hirer-2@example.com",
+            "name": "Hirer TAG"
+          },
+          "jobId": {
+            "_id": "<id 3>",
+            "status": "open",
+            "title": "Roof TAG"
+          },
+          "status": "pending",
+          "updatedAt": "<time>",
+          "workerId": {
+            "_id": "<id 4>",
+            "email": "TAG-worker-3@example.com",
+            "name": "Worker TAG"
+          }
+        }
+      ],
+      "pagination": {
+        "limit": 25,
+        "page": 1,
+        "total": 1,
+        "totalPages": 1
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "one chat": {
+    "body": {
+      "data": [
+        {
+          "conversationId": "<id 1>_<id 2>",
+          "lastMessageTime": "<time>",
+          "messageCount": 2,
+          "participants": [
+            "<id 1>"
+          ]
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "suspended": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": "worker",
+        "createdAt": "<time>",
+        "email": "TAG-worker-9@example.com",
+        "id": "<id 1>",
+        "isActive": false,
+        "isVerified": true,
+        "lastLogin": null,
+        "location": {
+          "area": "",
+          "city": ""
+        },
+        "name": "Test worker",
+        "phone": "",
+        "profilePhoto": "",
+        "role": "user",
+        "updatedAt": "<time>"
+      },
+      "message": "User suspended",
+      "success": true
+    },
+    "status": 200
+  },
+  "deleted": {
+    "body": {
+      "message": "User and all associated data deleted successfully",
+      "success": true
+    },
+    "status": 200
+  },
+  "job settled": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "status": "completed"
+      },
+      "message": "Job status set to completed",
+      "success": true
+    },
+    "status": 200
+  },
+  "application settled": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "createdAt": "<time>",
+        "hirerId": "<id 2>",
+        "jobId": "<id 3>",
+        "status": "abandoned",
+        "updatedAt": "<time>",
+        "workerId": "<id 4>"
+      },
+      "message": "Application status set to abandoned",
+      "success": true
+    },
+    "status": 200
+  }
+}

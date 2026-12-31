@@ -61,8 +61,35 @@ const deleteFromCloudinary = async (publicId) => {
   }
 };
 
+/**
+ * The public_id inside a stored picture address, which Cloudinary needs to delete it. Handles
+ * optional transformation parts and the version (v123456). Null for any other address, such as
+ * a Google photo or the "placeholder-..." names used when Cloudinary is not set up.
+ */
+function publicIdFromUrl(url) {
+  try {
+    const u = new URL(String(url));
+    if (!/(^|\.)res\.cloudinary\.com$/i.test(u.hostname)) return null;
+    const parts = u.pathname.split('/').filter(Boolean);
+    const uploadIdx = parts.indexOf('upload');
+    if (uploadIdx === -1) return null;
+    let rest = parts.slice(uploadIdx + 1);
+    const versionIdx = rest.findIndex((p) => /^v\d+$/.test(p));
+    if (versionIdx !== -1) rest = rest.slice(versionIdx + 1);
+    return rest.length ? rest.join('/').replace(/\.[^/.]+$/, '') : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Deletes pictures nobody needs any more. A failure is only logged: the database no longer uses them. */
+const deletePictures = async (urls) => {
+  for (const publicId of urls.map(publicIdFromUrl).filter(Boolean)) await deleteFromCloudinary(publicId);
+};
+
 module.exports = cloudinary;
 module.exports.uploadToCloudinary      = uploadToCloudinary;
 module.exports.uploadBufferToCloudinary = uploadBufferToCloudinary;
 module.exports.deleteFromCloudinary    = deleteFromCloudinary;
+module.exports.deletePictures          = deletePictures;
 module.exports.isConfigured            = isConfigured;

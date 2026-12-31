@@ -1,0 +1,281 @@
+{
+  "cash": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "amount": 800.5,
+        "applicationId": "<id 2>",
+        "createdAt": "<time>",
+        "hirerId": "<id 3>",
+        "jobId": "<id 4>",
+        "method": "cash",
+        "note": "Thank you",
+        "onlineMethod": null,
+        "paidAt": null,
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "razorpaySignature": null,
+        "status": "logged_by_hirer",
+        "updatedAt": "<time>",
+        "workerConfirmedAt": null,
+        "workerId": "<id 5>"
+      },
+      "message": "Cash payment logged successfully",
+      "success": true
+    },
+    "status": 201
+  },
+  "cash twice": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "amount": 800.5,
+        "applicationId": "<id 2>",
+        "createdAt": "<time>",
+        "hirerId": "<id 3>",
+        "jobId": "<id 4>",
+        "method": "cash",
+        "note": "Thank you",
+        "onlineMethod": null,
+        "paidAt": null,
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "razorpaySignature": null,
+        "status": "logged_by_hirer",
+        "updatedAt": "<time>",
+        "workerConfirmedAt": null,
+        "workerId": "<id 5>"
+      },
+      "message": "Payment already logged for this application",
+      "success": false
+    },
+    "status": 409
+  },
+  "confirmed": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "amount": 800.5,
+        "applicationId": "<id 2>",
+        "createdAt": "<time>",
+        "hirerId": "<id 3>",
+        "jobId": "<id 4>",
+        "method": "cash",
+        "note": "Thank you",
+        "onlineMethod": null,
+        "paidAt": null,
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "razorpaySignature": null,
+        "status": "confirmed_by_worker",
+        "updatedAt": "<time>",
+        "workerConfirmedAt": "<time>",
+        "workerId": "<id 5>"
+      },
+      "message": "Payment confirmed. Thank you!",
+      "success": true
+    },
+    "status": 200
+  },
+  "order": {
+    "body": {
+      "data": {
+        "amount": 75025,
+        "currency": "INR",
+        "key": "rzp_test_fake",
+        "orderId": "<order>",
+        "paymentId": "<id 1>"
+      },
+      "message": "Razorpay order created",
+      "success": true
+    },
+    "status": 201
+  },
+  "order again": {
+    "body": {
+      "data": {
+        "amount": 75025,
+        "currency": "INR",
+        "key": "rzp_test_fake",
+        "orderId": "<order>",
+        "paymentId": "<id 1>"
+      },
+      "message": "Existing pending order returned",
+      "success": true
+    },
+    "status": 200
+  },
+  "paid online": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "amount": 750.25,
+        "applicationId": "<id 2>",
+        "createdAt": "<time>",
+        "hirerId": "<id 3>",
+        "jobId": "<id 4>",
+        "method": "online",
+        "note": "UPI",
+        "onlineMethod": "upi",
+        "paidAt": "<time>",
+        "razorpayOrderId": "<order>",
+        "razorpayPaymentId": "pay_1",
+        "razorpaySignature": "signature",
+        "status": "paid_online",
+        "updatedAt": "<time>",
+        "workerConfirmedAt": null,
+        "workerId": "<id 5>"
+      },
+      "message": "Payment verified and confirmed",
+      "success": true
+    },
+    "status": 200
+  },
+  "paid, told by Razorpay": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "amount": 600,
+        "applicationId": "<id 2>",
+        "createdAt": "<time>",
+        "hirerId": {
+          "_id": "<id 3>",
+          "name": "Hirer"
+        },
+        "jobId": "<id 4>",
+        "method": "online",
+        "note": "",
+        "onlineMethod": "card",
+        "paidAt": "<time>",
+        "razorpayOrderId": "<order>",
+        "razorpayPaymentId": "pay_2",
+        "razorpaySignature": null,
+        "status": "paid_online",
+        "updatedAt": "<time>",
+        "workerConfirmedAt": null,
+        "workerId": {
+          "_id": "<id 5>",
+          "name": "Worker"
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "no payment yet": {
+    "body": {
+      "data": null,
+      "success": true
+    },
+    "status": 200
+  },
+  "one payment": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "amount": 500,
+        "applicationId": "<id 2>",
+        "createdAt": "<time>",
+        "hirerId": {
+          "_id": "<id 3>",
+          "name": "Boss"
+        },
+        "jobId": "<id 4>",
+        "method": "cash",
+        "note": "",
+        "onlineMethod": null,
+        "paidAt": null,
+        "razorpayOrderId": null,
+        "razorpayPaymentId": null,
+        "razorpaySignature": null,
+        "status": "logged_by_hirer",
+        "updatedAt": "<time>",
+        "workerConfirmedAt": null,
+        "workerId": {
+          "_id": "<id 5>",
+          "name": "Helper"
+        }
+      },
+      "success": true
+    },
+    "status": 200
+  },
+  "mine as a hirer": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "amount": 500,
+          "applicationId": "<id 2>",
+          "createdAt": "<time>",
+          "hirerId": {
+            "_id": "<id 3>",
+            "name": "Boss",
+            "profilePhoto": ""
+          },
+          "jobId": {
+            "_id": "<id 4>",
+            "location": {
+              "address": "Rohini",
+              "lat": 28.7,
+              "lng": 77.1
+            },
+            "title": "Build a wall",
+            "wage": {
+              "amount": 800,
+              "unit": "daily"
+            }
+          },
+          "method": "cash",
+          "note": "",
+          "onlineMethod": null,
+          "paidAt": null,
+          "razorpayOrderId": null,
+          "razorpayPaymentId": null,
+          "razorpaySignature": null,
+          "status": "logged_by_hirer",
+          "updatedAt": "<time>",
+          "workerConfirmedAt": null,
+          "workerId": {
+            "_id": "<id 5>",
+            "name": "Helper",
+            "profilePhoto": ""
+          }
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  },
+  "payments of a job": {
+    "body": {
+      "data": [
+        {
+          "_id": "<id 1>",
+          "amount": 500,
+          "applicationId": "<id 2>",
+          "createdAt": "<time>",
+          "hirerId": "<id 3>",
+          "jobId": "<id 4>",
+          "method": "cash",
+          "note": "",
+          "onlineMethod": null,
+          "paidAt": null,
+          "razorpayOrderId": null,
+          "razorpayPaymentId": null,
+          "razorpaySignature": null,
+          "status": "logged_by_hirer",
+          "updatedAt": "<time>",
+          "workerConfirmedAt": null,
+          "workerId": {
+            "_id": "<id 5>",
+            "name": "Helper",
+            "profilePhoto": ""
+          }
+        }
+      ],
+      "success": true
+    },
+    "status": 200
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "register": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": null,
+        "createdAt": "<time>",
+        "email": "TAG-person-2@example.com",
+        "isVerified": false,
+        "location": {
+          "area": "",
+          "city": ""
+        },
+        "name": "Ramesh",
+        "phone": "",
+        "profilePhoto": "",
+        "role": "user"
+      },
+      "message": "Registration successful. Please verify your email before logging in.",
+      "success": true,
+      "token": "<token>"
+    },
+    "status": 201
+  },
+  "login": {
+    "body": {
+      "data": {
+        "_id": "<id 1>",
+        "activeMode": null,
+        "createdAt": "<time>",
+        "email": "TAG-person-2@example.com",
+        "isVerified": true,
+        "location": {
+          "area": "",
+          "city": ""
+        },
+        "name": "Ramesh",
+        "phone": "",
+        "profilePhoto": "",
+        "role": "user"
+      },
+      "message": "Login successful",
+      "success": true,
+      "token": "<token>"
+    },
+    "status": 200
+  }
+}
