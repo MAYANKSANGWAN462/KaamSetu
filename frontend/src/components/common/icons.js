@@ -19,7 +19,7 @@ import {
   FaRightFromBracket, FaRightToBracket, FaRotateRight, FaScrewdriverWrench, FaSeedling,
   FaShieldHalved, FaSnowflake, FaSprayCan, FaStar, FaSun, FaTableCellsLarge, FaTag,
   FaTrashCan, FaTree, FaTriangleExclamation, FaTrophy, FaTrowelBricks, FaUser, FaUserCheck,
-  FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaVideo, FaWheatAwn, FaWrench, FaXmark,
+  FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaVideo, FaVolumeHigh, FaCircleStop, FaMinus, FaLocationCrosshairs, FaWheatAwn, FaWrench, FaXmark,
 } from 'react-icons/fa6'
 
 // There is always a word beside an icon, so screen readers skip the picture.
@@ -57,6 +57,10 @@ export const FilterIcon = icon(FaFilter)
 export const StartIcon = icon(FaCirclePlay)
 export const PauseIcon = icon(FaCirclePause)
 export const ReopenIcon = icon(FaRotateRight)
+export const LessIcon = icon(FaMinus)
+export const ListenIcon = icon(FaVolumeHigh)
+export const StopIcon = icon(FaCircleStop)
+export const FindMeIcon = icon(FaLocationCrosshairs)
 export const DayIcon = icon(FaSun)
 export const NightIcon = icon(FaMoon)
 

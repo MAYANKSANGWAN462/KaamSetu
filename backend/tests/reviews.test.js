@@ -28,7 +28,7 @@ test('review after a job', async () => {
   t.expect(res, 201);
   t.recorded('job review', res);
   assert.deepEqual(await average(worker), { avg: 4, count: 1 });
-  t.expect(await post({ workerId: worker.id, jobId: job._id, rating: 1 }), 409, 'You have already reviewed this job');
+  t.expect(await post({ workerId: worker.id, jobId: job._id, rating: 1 }), 409, 'You have already rated this worker for this job');
 
   t.expect(await post({ rating: 4 }), 400, 'workerId and rating are required');
   t.expect(await post({ workerId: worker.id }), 400, 'workerId and rating are required');

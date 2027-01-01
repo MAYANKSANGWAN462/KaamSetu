@@ -144,9 +144,10 @@ const workers = (query = {}, as) => search('/api/workers', { skill: t.tag, limit
 const names = (data) => data.workers.map((w) => w.location.address);
 const numbers = { perspective: 'hirer', wages: Object.values(RATES), rating: (w) => w.rating.avg };
 
-test('workers: first registered first, found by skill', async () => {
+// "far" is not free, so that person comes last in every order.
+test('workers: free people first, then first registered first, found by skill', async () => {
   const data = await workers();
-  assert.deepEqual(names(data), ['near', 'middle', 'far', 'nowhere', 'close']);
+  assert.deepEqual(names(data), ['near', 'middle', 'nowhere', 'close', 'far']);
   checkNumbers(data.workers, { ...numbers, from: null });
   t.recorded('workers', { status: 200, body: data });
   assert.equal(names(await workers({ skill: `SKILL-${t.tag}` })).length, 5);
@@ -159,9 +160,9 @@ test('workers: filters', async () => {
   t.expect(await t.call('GET', '/api/workers?category=Astronaut'), 400, BAD_CATEGORY);
   assert.deepEqual(names(await workers({ isAvailable: 'false' })), ['far']);
   assert.equal(names(await workers({ isAvailable: 'true' })).length, 4);
-  assert.deepEqual(names(await workers({ minRating: 4 })), ['far', 'close']);
+  assert.deepEqual(names(await workers({ minRating: 4 })), ['close', 'far']);
   assert.equal(names(await workers({ minRating: 0 })).length, 5);
-  assert.deepEqual(names(await workers({ minWage: 700 })), ['middle', 'far', 'close']);
+  assert.deepEqual(names(await workers({ minWage: 700 })), ['middle', 'close', 'far']);
   assert.deepEqual(names(await workers({ maxWage: 500 })), ['near', 'nowhere']);
 });
 
@@ -170,27 +171,27 @@ test('workers: distance', async () => {
   assert.deepEqual(names(near), ['near', 'close', 'middle', 'nowhere']);
   checkNumbers(near.workers, numbers);
   const wide = await workers({ ...HERE, radiusKm: 200 });
-  assert.deepEqual(names(wide), ['near', 'close', 'middle', 'far', 'nowhere']);
+  assert.deepEqual(names(wide), ['near', 'close', 'middle', 'nowhere', 'far']);
   checkNumbers(wide.workers, { ...numbers, radius: 200 });
 });
 
 test('workers: orders and pages', async () => {
-  assert.deepEqual(names(await workers({ sort: 'wage' })), ['middle', 'far', 'close', 'near', 'nowhere']);
-  assert.deepEqual(names(await workers({ sort: 'rating' })), ['far', 'close', 'near', 'middle', 'nowhere']);
-  assert.deepEqual(names(await workers({ sort: 'recent' })), ['close', 'nowhere', 'far', 'middle', 'near']);
+  assert.deepEqual(names(await workers({ sort: 'wage' })), ['middle', 'close', 'near', 'nowhere', 'far']);
+  assert.deepEqual(names(await workers({ sort: 'rating' })), ['close', 'near', 'middle', 'nowhere', 'far']);
+  assert.deepEqual(names(await workers({ sort: 'recent' })), ['close', 'nowhere', 'middle', 'near', 'far']);
 
   // Any other word means the mixed score.
   const best = await workers({ ...HERE, radiusKm: 200, sort: 'best' });
-  const scores = best.workers.map((w) => w.smartScore);
+  const scores = best.workers.filter((w) => w.isAvailable).map((w) => w.smartScore);
   assert.deepEqual(scores, [...scores].sort((a, b) => b - a));
-  assert.deepEqual(names(best), ['near', 'close', 'nowhere', 'far', 'middle']);
+  assert.deepEqual(names(best), ['near', 'close', 'nowhere', 'middle', 'far']);
   checkNumbers(best.workers, { ...numbers, radius: 200 });
 
   const page = await workers({ limit: 2, page: 3 });
-  assert.deepEqual(names(page), ['close']);
+  assert.deepEqual(names(page), ['far']);
   assert.deepEqual(page.pagination, { page: 3, limit: 2, total: 5, totalPages: 3 });
 });
 
 test('workers: my own profile is not in the list', async () => {
-  assert.deepEqual(names(await workers({}, people.near)), ['middle', 'far', 'nowhere', 'close']);
+  assert.deepEqual(names(await workers({}, people.near)), ['middle', 'nowhere', 'close', 'far']);
 });

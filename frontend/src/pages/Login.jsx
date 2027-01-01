@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
+import { rememberPage, takePage } from '../utils/afterLogin'
 import LoginForm from '../components/auth/LoginForm'
 import Page, { PageWidth } from '../components/common/Page'
 import { ErrorIcon, LoadingIcon, LocationIcon, MessageIcon, SafeIcon } from '../components/common/icons'
@@ -18,7 +19,13 @@ const Login = () => {
   // Handle Google redirect callback — Google sends ?code= back to this page
   useEffect(() => {
     const code = searchParams.get('code')
-    if (!code) return
+    if (!code) {
+      // Kept for the way through Google. Coming here without a page forgets an older one.
+      const wanted = searchParams.get('redirect')
+      if (wanted) rememberPage(wanted)
+      else takePage()
+      return
+    }
 
     setSearchParams({}, { replace: true }) // remove ?code= from URL immediately
     setGoogleLoading(true)
@@ -26,12 +33,12 @@ const Login = () => {
     googleLogin(code, window.location.origin + '/login')
       .then((result) => {
         if (result?.success) {
-          navigate('/dashboard', { replace: true })
+          navigate(takePage(), { replace: true })
         } else {
-          setError(result?.message || 'Google login failed')
+          setError(result?.message || 'Signing in with Google did not work')
         }
       })
-      .catch(() => setError('Google login failed. Please try again.'))
+      .catch(() => setError('Signing in with Google did not work. Please try again.'))
       .finally(() => setGoogleLoading(false))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -39,13 +46,7 @@ const Login = () => {
     setError('')
     const result = await login(email, password)
     if (result.success) {
-      const redirect = searchParams.get('redirect')
-      const safe =
-        redirect && redirect.startsWith('/') && !redirect.startsWith('//')
-          ? redirect : '/dashboard'
-      navigate(safe)
-    } else {
-      setError(result.message || 'Invalid credentials')
+      navigate(takePage(), { replace: true })
     }
     return result
   }
@@ -67,19 +68,18 @@ const Login = () => {
           >
             <h2 className="text-3xl font-black scene-title leading-tight mb-3">
               Welcome back to<br />
-              <span className="scene-accent">India's trusted</span><br />
-              job marketplace
+              <span className="scene-accent">KaamSetu</span>
             </h2>
             <p className="scene-text text-base leading-relaxed">
-              Connecting daily-wage workers and hirers across India — locally, quickly, reliably.
+              Work and workers near you.
             </p>
           </motion.div>
 
           {/* Feature highlights */}
           {[
-            { Icon: SafeIcon, text: 'Verified accounts — no fake profiles' },
-            { Icon: LocationIcon, text: 'Find work or hire workers near you' },
-            { Icon: MessageIcon, text: 'In-app messaging after a connection' },
+            { Icon: SafeIcon, text: 'One account to work and to hire' },
+            { Icon: LocationIcon, text: 'Find work or workers near you' },
+            { Icon: MessageIcon, text: 'Talk here before you meet' },
           ].map(({ Icon, text }, i) => (
             <motion.div
               key={text}
@@ -88,7 +88,7 @@ const Login = () => {
               transition={{ delay: 0.3 + i * 0.1, duration: 0.5 }}
               className="flex items-center gap-4 bg-white dark:bg-[#0d1525] rounded-2xl border border-white dark:border-white/15 px-5 py-4"
             >
-              <Icon className="w-5 h-5 flex-shrink-0 text-[#a8601f] dark:text-[#e0a458]" />
+              <Icon className="w-5 h-5 flex-shrink-0 text-brand" />
               <p className="text-gray-800 dark:text-gray-100 text-sm leading-snug">{text}</p>
             </motion.div>
           ))}
@@ -96,7 +96,7 @@ const Login = () => {
 
         {/* Bottom note */}
         <div className="relative">
-          <p className="inline-block rounded-lg bg-black/70 px-3 py-1.5 text-sm text-white">© 2025 KaamSetu. All rights reserved.</p>
+          <p className="inline-block rounded-lg bg-black/70 px-3 py-1.5 text-sm text-white">© KaamSetu. All rights reserved.</p>
         </div>
       </div>
 
@@ -112,9 +112,9 @@ const Login = () => {
           {/* Header */}
           <div className="mb-5">
             <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">Sign in</h1>
-            <p className="text-sm text-[#6b7280] dark:text-gray-500">
+            <p className="text-sm text-gray-600 dark:text-gray-400">
               Don't have an account?{' '}
-              <Link to="/register" className="text-[#c8933a] font-semibold hover:text-[#a8732a] transition-colors duration-200">
+              <Link to={`/register${searchParams.size ? `?${searchParams}` : ''}`} className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4">
                 Create one free
               </Link>
             </p>
@@ -127,7 +127,7 @@ const Login = () => {
                 initial={{ opacity: 0, y: -6, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0 }}
-                className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-6"
+                className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-700 dark:text-red-400 px-4 py-3 rounded-2xl text-base font-semibold mb-6"
               >
                 <ErrorIcon className="w-4 h-4 flex-shrink-0" />
                 {error}
@@ -140,7 +140,7 @@ const Login = () => {
             {googleLoading ? (
               <div className="flex flex-col items-center justify-center py-10 gap-3">
                 <LoadingIcon className="animate-spin w-8 h-8 text-amber-500" />
-                <p className="text-sm text-gray-500 dark:text-gray-400">Signing you in with Google...</p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Signing you in with Google...</p>
               </div>
             ) : (
               <LoginForm onSubmit={handleSubmit} />
@@ -148,11 +148,11 @@ const Login = () => {
           </div>
 
           {/* Footer */}
-          <p className="text-center mt-4 text-xs text-[#94a3b8] dark:text-gray-600">
+          <p className="text-center mt-4 text-xs text-gray-600 dark:text-gray-400">
             By signing in you agree to our{' '}
-            <span className="text-[#c8933a] cursor-pointer hover:underline">Terms</span>
+            <span className="text-brand cursor-pointer hover:underline">Terms</span>
             {' '}and{' '}
-            <span className="text-[#c8933a] cursor-pointer hover:underline">Privacy Policy</span>
+            <span className="text-brand cursor-pointer hover:underline">Privacy Policy</span>
           </p>
         </motion.div>
         </PageWidth>

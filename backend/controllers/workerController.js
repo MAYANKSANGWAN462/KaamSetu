@@ -3,7 +3,7 @@ const { listReviewsOf, countStars } = require('../models/Review');
 const { CATEGORY_SLUGS, isValidCategory } = require('../constants/categories');
 const { hasInteraction } = require('../utils/interaction');
 const { toPublicUser } = require('../utils/sanitizeUser');
-const { readPlace, readPosition } = require('../utils/place');
+const { readPlace, readPosition, readCity } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
 const { sendError } = require('../utils/answers');
 const { uploadBufferToCloudinary, deletePictures, isConfigured } = require('../config/cloudinary');
@@ -36,7 +36,7 @@ function readFilter(value) {
 const getWorkers = async (req, res) => {
   try {
     const { category, skill, isAvailable, minRating, minWage, maxWage, sort = 'distance' } = req.query;
-    const { lat, lng, latitude, longitude, radiusKm } = req.query;
+    const { city, lat, lng, latitude, longitude, radiusKm } = req.query;
 
     if (category && category !== 'all' && !isValidCategory(category)) {
       return res.status(400).json({
@@ -51,6 +51,7 @@ const getWorkers = async (req, res) => {
       {
         category: category && category !== 'all' ? category : undefined,
         isAvailable: ['true', 'false'].includes(isAvailable) ? isAvailable === 'true' : undefined,
+        city: readCity(city),
         // Role rule: never surface the requester's own worker profile in browse.
         notUserId: req.user?._id,
         skill: String(skill || '').trim(),
@@ -139,7 +140,8 @@ const createWorkerProfile = async (req, res) => {
         note: String(availabilityNote || '').trim().slice(0, 200)
       }
     };
-    // Empty ones leave an existing profile as it is.
+    // An existing profile changes only what was sent. Skills and words about the person can be
+    // emptied, the kind of work cannot.
     const texts = {
       skills: Array.isArray(skills) ? skills.map((s) => String(s).trim()).filter(Boolean).slice(0, 30) : [],
       category: cat,
@@ -165,7 +167,8 @@ const createWorkerProfile = async (req, res) => {
       // A second tap created it a moment ago: change that one.
     }
 
-    const filled = Object.fromEntries(Object.entries(texts).filter(([, value]) => value.length));
+    const sent = { skills: Array.isArray(skills), bio: bio != null || description != null };
+    const filled = Object.fromEntries(Object.entries(texts).filter(([name, value]) => value.length || sent[name]));
     return res.json({
       success: true,
       message: 'Profile updated successfully',

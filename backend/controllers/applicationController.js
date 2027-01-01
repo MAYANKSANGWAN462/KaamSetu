@@ -205,6 +205,10 @@ const updateApplicationStatus = async (req, res) => {
         return { application: await Application.setApplicationStatus(current._id, status, tx), filledJob: null };
       }
 
+      if (current.status === 'withdrawn') throw new Refusal(400, 'This worker took the application back');
+      if (['completed', 'cancelled'].includes(job.status)) {
+        throw new Refusal(400, 'This job is over, so nobody can be accepted any more');
+      }
       if ((await Application.countAccepted(job._id, tx)) >= job.workersRequired) {
         throw new Refusal(
           400,
@@ -212,7 +216,8 @@ const updateApplicationStatus = async (req, res) => {
         );
       }
       const accepted = await Application.setApplicationStatus(current._id, 'accepted', tx);
-      if ((await Application.countAccepted(job._id, tx)) < job.workersRequired) {
+      // Work that started with fewer people goes on. Only an open job becomes "filled".
+      if (job.status !== 'open' || (await Application.countAccepted(job._id, tx)) < job.workersRequired) {
         return { application: accepted, filledJob: null };
       }
       await setJobStatus(job._id, 'filled', tx);
@@ -255,10 +260,16 @@ const withdrawApplication = async (req, res) => {
     }
 
     const { application, wasAccepted } = await db.transaction(async (tx) => {
+      // Held, so the hirer cannot finish the job in between.
+      const job = found.jobId ? await lockJob(found.jobId, tx, 'share') : null;
       const current = await Application.lockApplication(found._id, tx);
       if (!current) throw new Refusal(404, 'Application not found');
       if (!['pending', 'accepted'].includes(current.status)) {
         throw new Refusal(400, `Cannot withdraw an application with status '${current.status}'`);
+      }
+      // Leaving finished work would also take away the way to be paid for it.
+      if (current.status === 'accepted' && job?.status === 'completed') {
+        throw new Refusal(400, 'This work is finished, so you cannot leave it any more');
       }
       return {
         application: await Application.setApplicationStatus(current._id, 'withdrawn', tx),

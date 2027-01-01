@@ -123,6 +123,15 @@ async function listPaymentsOf(userId, side) {
   return rows.map(toPayment);
 }
 
+/** Rupees that really changed hands: cash the worker confirmed, and paid online. */
+async function sumConfirmed(userId, side) {
+  const [{ total }] = await db('payments')
+    .where(side === 'hirer' ? { hirer_id: userId } : { worker_id: userId })
+    .whereIn('status', ['confirmed_by_worker', 'paid_online'])
+    .select(db.raw('coalesce(sum(amount_paise), 0) AS total'));
+  return toRupees(total);
+}
+
 async function listPaymentsOfJob(jobId) {
   const rows = await db('payments')
     .join('users as worker', 'worker.id', 'payments.worker_id')
@@ -152,6 +161,7 @@ module.exports = {
   markPaidOnline,
   markOrderPaid,
   listPaymentsOf,
+  sumConfirmed,
   listPaymentsOfJob,
   findPaymentWithPeople
 };

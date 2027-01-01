@@ -83,7 +83,10 @@ async function listOfWorker(workerId) {
     .where('applications.worker_id', workerId)
     .select(
       ...own,
-      ...joined('job', ['id', 'title', 'description', 'wage_paise', 'wage_unit', 'lat', 'lng', 'address', 'status', 'hirer_id']),
+      ...joined('job', [
+        'id', 'title', 'description', 'category', 'wage_paise', 'wage_unit', 'lat', 'lng', 'address', 'status', 'hirer_id',
+        'start_date', 'duration'
+      ]),
       ...joined('hirer', ['id', 'name', 'profile_photo'])
     )
     .orderBy(newestFirst);
@@ -99,7 +102,7 @@ async function listOfWorkerWithWholeJobs(workerId) {
   return rows.map(toApplication);
 }
 
-/** Everyone who applied for a job, with a short form of their worker profile. */
+/** Everyone who applied for a job, with a short form of their worker profile and whether the hirer rated them. */
 async function listOfJob(jobId) {
   const rows = await applications()
     .join('users as worker', 'worker.id', 'applications.worker_id')
@@ -108,10 +111,20 @@ async function listOfJob(jobId) {
     .select(
       ...own,
       ...joined('worker', ['id', 'name', 'email', 'phone', 'profile_photo']),
-      ...joined('profile', ['id', 'category', 'skills', 'wage_paise', 'wage_unit', 'rating_avg', 'rating_count', 'is_available'])
+      ...joined('profile', ['id', 'category', 'skills', 'wage_paise', 'wage_unit', 'rating_avg', 'rating_count', 'is_available']),
+      db.raw(`EXISTS (
+        SELECT 1 FROM reviews
+        WHERE reviews.job_id = applications.job_id
+          AND reviews.reviewer_id = applications.hirer_id
+          AND reviews.reviewee_id = applications.worker_id
+      ) AS is_rated`)
     )
     .orderBy(newestFirst);
-  return rows.map((row) => ({ ...toApplication(row), workerProfile: toProfile(part(row, 'profile')) }));
+  return rows.map((row) => ({
+    ...toApplication(row),
+    workerProfile: toProfile(part(row, 'profile')),
+    isRated: row.is_rated
+  }));
 }
 
 const countOfJob = async (jobId) => (await applications().where({ job_id: jobId }).count())[0].count;

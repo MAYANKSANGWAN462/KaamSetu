@@ -8,6 +8,7 @@ const { Refusal, sendError } = require('../utils/answers');
 const { describeForLog } = require('../utils/dbErrors');
 const { sendLive } = require('../utils/live');
 const { toPaise } = require('../utils/money');
+const { readSide } = require('../utils/side');
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
@@ -193,6 +194,9 @@ const verifyPayment = async (req, res) => {
     if (!found) {
       return res.status(404).json({ success: false, message: 'Payment record not found' });
     }
+    if (found.hirerId !== req.user._id && req.user.role !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Not authorized' });
+    }
 
     const alreadyVerified = (payment) =>
       res.json({ success: true, message: 'Payment already verified', data: payment });
@@ -293,12 +297,17 @@ const confirmPayment = async (req, res) => {
   }
 };
 
-/* ─── GET /api/payments/mine ──────────────────────────────── */
+/* ─── GET /api/payments/mine?as=worker|hirer ──────────────── */
+// confirmedTotal: what really changed hands, in rupees. Cash counts after the worker said yes.
 
 const getMyPayments = async (req, res) => {
   try {
-    const side = req.user.activeMode === 'hirer' ? 'hirer' : 'worker';
-    return res.json({ success: true, data: await Payment.listPaymentsOf(req.user._id, side) });
+    const side = readSide(req.query.as);
+    const [data, confirmedTotal] = await Promise.all([
+      Payment.listPaymentsOf(req.user._id, side),
+      Payment.sumConfirmed(req.user._id, side)
+    ]);
+    return res.json({ success: true, data, confirmedTotal });
   } catch (error) {
     return sendError(res, 'getMyPayments', error);
   }

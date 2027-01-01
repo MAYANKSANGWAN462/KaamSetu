@@ -12,7 +12,7 @@ export const JOB_CATEGORY_GROUPS = [
     group: 'Construction',
     options: [
       { value: 'Mason', label: 'Mason' },
-      { value: 'Helper', label: 'Helper' },
+      { value: 'Helper', label: 'Building helper' },
       { value: 'Plumber', label: 'Plumber' },
       { value: 'Electrician', label: 'Electrician' },
       { value: 'Painter', label: 'Painter' },
@@ -23,21 +23,21 @@ export const JOB_CATEGORY_GROUPS = [
   {
     group: 'Agriculture',
     options: [
-      { value: 'Field Worker', label: 'Field Worker' },
-      { value: 'Irrigation', label: 'Irrigation' },
-      { value: 'Harvester', label: 'Harvester' },
-      { value: 'Livestock Handler', label: 'Livestock Handler' },
-      { value: 'Pesticide Sprayer', label: 'Pesticide Sprayer' },
+      { value: 'Field Worker', label: 'Farm worker' },
+      { value: 'Irrigation', label: 'Watering fields' },
+      { value: 'Harvester', label: 'Harvesting' },
+      { value: 'Livestock Handler', label: 'Animal care' },
+      { value: 'Pesticide Sprayer', label: 'Crop spraying' },
     ]
   },
   {
     group: 'Household',
     options: [
-      { value: 'Maid', label: 'House Help' },
+      { value: 'Maid', label: 'House help' },
       { value: 'Cook', label: 'Cook' },
-      { value: 'Nanny', label: 'Nanny' },
+      { value: 'Nanny', label: 'Child care' },
       { value: 'Driver', label: 'Driver' },
-      { value: 'Security Guard', label: 'Security Guard' },
+      { value: 'Security Guard', label: 'Security guard' },
       { value: 'Gardener', label: 'Gardener' },
     ]
   },
@@ -45,18 +45,18 @@ export const JOB_CATEGORY_GROUPS = [
     group: 'Technical',
     options: [
       { value: 'Mechanic', label: 'Mechanic' },
-      { value: 'AC Repair', label: 'AC Repair' },
-      { value: 'IT Support', label: 'IT Support' },
-      { value: 'Appliance Repair', label: 'Appliance Repair' },
-      { value: 'CCTV Installer', label: 'CCTV Installer' },
+      { value: 'AC Repair', label: 'AC repair' },
+      { value: 'IT Support', label: 'Computer repair' },
+      { value: 'Appliance Repair', label: 'Machine repair' },
+      { value: 'CCTV Installer', label: 'Camera fitting' },
     ]
   },
   {
     group: 'Other',
     options: [
-      { value: 'General Labour', label: 'General Labour' },
+      { value: 'General Labour', label: 'General labour' },
       { value: 'Loader', label: 'Loader' },
-      { value: 'Other', label: 'Other' },
+      { value: 'Other', label: 'Other work' },
     ]
   }
 ]
@@ -64,20 +64,6 @@ export const JOB_CATEGORY_GROUPS = [
 export const JOB_CATEGORIES = JOB_CATEGORY_GROUPS.flatMap((categoryGroup) => categoryGroup.options)
 
 export const PRICE_PRESETS = [300, 500, 800, 1000]
-
-export const AVAILABILITY_STATUS = [
-  { value: 'available', label: 'Available Today' },
-  { value: 'tomorrow', label: 'Available Tomorrow' },
-  { value: 'busy', label: 'Busy' }
-]
-
-export const JOB_STATUS = {
-  OPEN: 'open',
-  FILLED: 'filled',
-  IN_PROGRESS: 'in-progress',
-  COMPLETED: 'completed',
-  CANCELLED: 'cancelled'
-}
 
 export const SKILL_LIST = [
   'Masonry', 'Plastering', 'Tiling', 'Welding', 'Carpentry', 'Plumbing',
@@ -90,28 +76,36 @@ export const SKILL_LIST = [
   'Event Setup', 'Photography Assistant', 'Packaging', 'Data Entry'
 ]
 
-export const WAGE_UNITS = ['hourly', 'daily', 'per job']
+// The values the server knows, with the words people read
+export const WAGE_UNITS = [
+  { value: 'daily', label: 'for one day' },
+  { value: 'hourly', label: 'for one hour' },
+  { value: 'job', label: 'for all the work' },
+]
 
-// Common blue-collar work types offered as quick-pick suggestion chips.
+// The common kinds of work, shown first. The rest is behind "More kinds of work".
 // `value` must be a backend-valid category (see JOB_CATEGORY_GROUPS); `label`
-// is the friendly text shown on the chip.
+// is the word people read.
 export const WORK_TYPES = [
-  { value: 'Helper', label: 'Construction Helper' },
+  { value: 'Helper', label: 'Building helper' },
   { value: 'Driver', label: 'Driver' },
   { value: 'Electrician', label: 'Electrician' },
-  { value: 'Maid', label: 'House Help' },
-  { value: 'Field Worker', label: 'Agriculture Worker' },
+  { value: 'Maid', label: 'House help' },
+  { value: 'Field Worker', label: 'Farm worker' },
   { value: 'Plumber', label: 'Plumber' },
   { value: 'Painter', label: 'Painter' },
   { value: 'Mason', label: 'Mason' },
   { value: 'Cook', label: 'Cook' },
-  { value: 'Security Guard', label: 'Security Guard' },
+  { value: 'Security Guard', label: 'Security guard' },
   { value: 'Carpenter', label: 'Carpenter' },
   { value: 'Welder', label: 'Welder' },
   { value: 'Mechanic', label: 'Mechanic' },
   { value: 'Loader', label: 'Loader' },
-  { value: 'Other', label: 'Other' },
+  { value: 'Other', label: 'Other work' },
 ]
+
+// Shown before anything is typed
+export const BIG_CITIES = ['Delhi', 'Mumbai', 'Bangalore', 'Hyderabad', 'Chennai', 'Kolkata', 'Pune', 'Ahmedabad', 'Jaipur', 'Lucknow']
 
 // Indian cities used for the location autocomplete suggestions.
 // Covers all states/UTs — Tier 1, Tier 2, and key Tier 3 cities, sorted alphabetically.
@@ -194,9 +188,9 @@ export const INDIAN_CITIES = [
 
 export const SORT_OPTIONS = [
   { value: 'distance', label: 'Nearest' },
-  { value: 'wage', label: 'Highest Pay' },
-  { value: 'rating', label: 'Best Rated' },
-  { value: 'recent', label: 'Most Recent' },
+  { value: 'wage', label: 'Most pay' },
+  { value: 'rating', label: 'Best stars' },
+  { value: 'recent', label: 'Newest' },
 ]
 
 export const DISTANCE_OPTIONS = [5, 10, 25, 50, 100]

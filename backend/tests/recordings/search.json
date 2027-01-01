@@ -285,49 +285,6 @@
           "category": "Mason",
           "createdAt": "<time>",
           "distanceKm": null,
-          "isAvailable": false,
-          "location": {
-            "address": "far",
-            "lat": -43.65101848104681,
-            "lng": -130
-          },
-          "portfolio": [],
-          "rating": {
-            "avg": 5,
-            "count": 1
-          },
-          "skills": [
-            "bricks",
-            "skill-TAG"
-          ],
-          "smartScore": "<number>",
-          "subCategory": "",
-          "updatedAt": "<time>",
-          "userId": {
-            "_id": "<id 6>",
-            "location": {
-              "area": "",
-              "city": "far"
-            },
-            "name": "Test worker",
-            "profilePhoto": ""
-          },
-          "wage": {
-            "amount": 700,
-            "unit": "daily"
-          },
-          "yearsOfExperience": 0
-        },
-        {
-          "_id": "<id 7>",
-          "availability": {
-            "days": [],
-            "note": ""
-          },
-          "bio": "Ten years of walls",
-          "category": "Mason",
-          "createdAt": "<time>",
-          "distanceKm": null,
           "isAvailable": true,
           "location": {
             "address": "nowhere"
@@ -345,7 +302,7 @@
           "subCategory": "",
           "updatedAt": "<time>",
           "userId": {
-            "_id": "<id 8>",
+            "_id": "<id 6>",
             "location": {
               "area": "",
               "city": "nowhere"
@@ -360,7 +317,7 @@
           "yearsOfExperience": 0
         },
         {
-          "_id": "<id 9>",
+          "_id": "<id 7>",
           "availability": {
             "days": [],
             "note": ""
@@ -388,10 +345,53 @@
           "subCategory": "",
           "updatedAt": "<time>",
           "userId": {
-            "_id": "<id 10>",
+            "_id": "<id 8>",
             "location": {
               "area": "",
               "city": "close"
+            },
+            "name": "Test worker",
+            "profilePhoto": ""
+          },
+          "wage": {
+            "amount": 700,
+            "unit": "daily"
+          },
+          "yearsOfExperience": 0
+        },
+        {
+          "_id": "<id 9>",
+          "availability": {
+            "days": [],
+            "note": ""
+          },
+          "bio": "Ten years of walls",
+          "category": "Mason",
+          "createdAt": "<time>",
+          "distanceKm": null,
+          "isAvailable": false,
+          "location": {
+            "address": "far",
+            "lat": -43.65101848104681,
+            "lng": -130
+          },
+          "portfolio": [],
+          "rating": {
+            "avg": 5,
+            "count": 1
+          },
+          "skills": [
+            "bricks",
+            "skill-TAG"
+          ],
+          "smartScore": "<number>",
+          "subCategory": "",
+          "updatedAt": "<time>",
+          "userId": {
+            "_id": "<id 10>",
+            "location": {
+              "area": "",
+              "city": "far"
             },
             "name": "Test worker",
             "profilePhoto": ""

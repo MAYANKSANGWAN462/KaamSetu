@@ -28,7 +28,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
             transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.2 }}
           />
         ))}
-        {text && <span className={`${s.text} text-gray-500 dark:text-gray-400 font-medium ml-1`}>{text}</span>}
+        {text && <span className={`${s.text} text-gray-600 dark:text-gray-400 font-medium ml-1`}>{text}</span>}
       </div>
     )
   }
@@ -45,7 +45,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
           {/* Animated bridge logo */}
           <div className="relative w-16 h-16">
             <motion.div
-              className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] shadow-xl shadow-amber-500/30"
+              className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#a8601f] to-[#8a4b16] shadow-xl shadow-amber-500/30"
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -77,7 +77,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
           </div>
 
           {text && (
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400 animate-pulse">
+            <p className="text-sm font-medium text-gray-600 dark:text-gray-400 animate-pulse">
               {text || 'Loading...'}
             </p>
           )}
@@ -91,7 +91,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
     return (
       <span className="inline-flex items-center gap-2">
         <LoadingIcon className="animate-spin w-4 h-4 text-amber-500" />
-        {text && <span className={`${s.text} text-gray-500 dark:text-gray-400`}>{text}</span>}
+        {text && <span className={`${s.text} text-gray-600 dark:text-gray-400`}>{text}</span>}
       </span>
     )
   }
@@ -114,7 +114,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
         </div>
       </div>
       {text && (
-        <p className={`${s.text} text-gray-400 dark:text-gray-500 font-medium`}>{text}</p>
+        <p className={`${s.text} text-gray-600 dark:text-gray-400 font-medium`}>{text}</p>
       )}
     </div>
   )

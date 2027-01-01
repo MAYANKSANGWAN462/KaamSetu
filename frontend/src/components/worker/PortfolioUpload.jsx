@@ -127,7 +127,7 @@ const PortfolioUpload = ({ onUpload }) => {
               <div className="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/20 flex items-center justify-center">
                 <UploadIcon className="w-7 h-7 text-amber-500" />
               </div>
-              <p className="text-amber-600 dark:text-amber-400 font-semibold text-sm">Drop images here!</p>
+              <p className="text-[#95541a] dark:text-amber-400 font-semibold text-sm">Drop images here!</p>
             </motion.div>
           ) : (
             <motion.div
@@ -141,7 +141,7 @@ const PortfolioUpload = ({ onUpload }) => {
                 {uploading ? (
                   <LoadingIcon className="animate-spin w-6 h-6 text-amber-500" />
                 ) : (
-                  <PhotoIcon className="w-6 h-6 text-gray-400 group-hover:text-amber-500 transition-colors duration-200" />
+                  <PhotoIcon className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-amber-500 transition-colors duration-200" />
                 )}
               </div>
 
@@ -152,7 +152,7 @@ const PortfolioUpload = ({ onUpload }) => {
                     : 'Click to upload or drag & drop'
                   }
                 </p>
-                <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">
+                <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">
                   PNG, JPG, WEBP up to 10MB each
                 </p>
               </div>
@@ -162,7 +162,7 @@ const PortfolioUpload = ({ onUpload }) => {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-white
-                    bg-gradient-to-r from-[#d4963e] to-[#b86e2a]
+                    bg-gradient-to-r from-[#a8601f] to-[#8a4b16]
                     shadow-md shadow-amber-500/20 hover:shadow-amber-500/35
                     transition-shadow duration-200 pointer-events-none"
                 >
@@ -210,7 +210,7 @@ const PortfolioUpload = ({ onUpload }) => {
                 </div>
 
                 {/* Index badge */}
-                <div className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-[10px] font-bold text-white">
+                <div className="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-xs font-bold text-white">
                   {idx + 1}
                 </div>
               </motion.div>
@@ -224,11 +224,11 @@ const PortfolioUpload = ({ onUpload }) => {
               className="aspect-square rounded-xl border-2 border-dashed border-gray-200 dark:border-white/15
                 hover:border-amber-400 dark:hover:border-amber-500/50
                 flex flex-col items-center justify-center gap-1
-                text-gray-400 hover:text-amber-500
+                text-gray-600 dark:text-gray-400 hover:text-amber-500
                 transition-all duration-200"
             >
               <AddIcon className="w-5 h-5" />
-              <span className="text-[10px] font-semibold">Add more</span>
+              <span className="text-xs font-semibold">Add more</span>
             </motion.button>
           </motion.div>
         )}
@@ -236,7 +236,7 @@ const PortfolioUpload = ({ onUpload }) => {
 
       {/* Count info */}
       {images.length > 0 && (
-        <p className="text-xs text-gray-400 dark:text-gray-500 text-center">
+        <p className="text-xs text-gray-600 dark:text-gray-400 text-center">
           {images.length} image{images.length > 1 ? 's' : ''} uploaded · Hover to remove
         </p>
       )}

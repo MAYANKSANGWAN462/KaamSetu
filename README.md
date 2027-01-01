@@ -41,10 +41,10 @@
 
 **KaamSetu** (काम सेतु — "Bridge of Work" in Hindi) is a full-stack web platform that bridges the gap between skilled daily-wage workers — electricians, plumbers, carpenters, masons, domestic help, and more — and the people who need to hire them.
 
-A single account can operate in two modes:
+The first screen asks one question, and everyone can do both at any time with one account:
 
-- **Worker mode** — build a profile, list your skills and daily/hourly wage, set your availability, showcase a photo portfolio, and apply to nearby jobs.
-- **Hirer mode** — post jobs, browse and search for workers near you, review applicants, and reach out directly.
+- **I want work** — say what work you do, where and for how much, find work near you, and ask for it with one tap.
+- **I want a worker** — post a job in three short steps, or find a worker near you and talk to them.
 
 Both sides connect and chat in **real time**, complete work, and leave reviews. The whole flow — discovery, hiring, messaging, and ratings — lives in one place.
 
@@ -52,7 +52,8 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 
 ## Features
 
-- 🔁 **Dual-role accounts** — one login, switch between **Worker** and **Hirer** mode on the fly.
+- 🔁 **One account for both sides** — a simple first choice decides only which home screen appears.
+- 👆 **Made for people new to phones** — large buttons, short words, a picture for every kind of work, and a button that reads a job aloud.
 - 👷 **Worker profiles** — skills/categories, experience, wage (hourly/daily/per-job), availability, location, and a **Cloudinary-backed photo portfolio**.
 - 📋 **Job board** — hirers post jobs; workers browse, filter, and apply.
 - ✅ **Application workflow** — workers apply, hirers accept/reject, and hirers can also reach out to workers directly.
@@ -130,7 +131,8 @@ KaamSetu/
 │   │   ├── components/           # Reusable UI components
 │   │   │   ├── auth/             # Login / Register forms
 │   │   │   ├── common/           # Page, Header, Footer, MobileTabBar, Loader…
-│   │   │   ├── hirer/            # Job cards, job form
+│   │   │   ├── form/             # Forms in steps
+│   │   │   ├── job/              # Job cards and the job page
 │   │   │   ├── reviews/          # Rating & review UI
 │   │   │   └── worker/           # Worker cards
 │   │   ├── config.js             # App config (API URL, app name)
@@ -138,7 +140,7 @@ KaamSetu/
 │   │   ├── context/              # AuthContext, SocketContext, ThemeContext,
 │   │   │                         #   LanguageContext, AdminAuthContext
 │   │   ├── hooks/                # useAuth, useSocket, useTheme,
-│   │   │                         #   useGeolocation, useLocalStorage…
+│   │   │                         #   usePlace, useLocalStorage…
 │   │   ├── pages/                # Route-level pages
 │   │   │   ├── admin/            # AdminLogin, AdminDashboard, ManageUsers, ManageJobs
 │   │   │   └── …                 # Home, Search, Dashboard, Messenger, PostJob…
@@ -334,7 +336,7 @@ All routes are prefixed with `/api`. Utility endpoints: `GET /` and `GET /health
 | POST | `/logout` | Log out |
 | GET | `/me` | Get the current user (protected) |
 | PUT | `/profile` | Update profile (protected) |
-| PATCH | `/mode` | Switch Worker / Hirer mode (protected) |
+| PATCH | `/mode` | Save the choice made on the home screen (protected) |
 | PUT | `/change-password` | Change password (protected) |
 
 ### Users — `/api/users`

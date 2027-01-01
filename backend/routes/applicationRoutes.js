@@ -9,29 +9,28 @@ const {
   updateApplicationStatus,
   withdrawApplication
 } = require('../controllers/applicationController');
-const { protect, requireMode } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 
-// All application routes require authentication
+// Everyone signed in may call these. The controllers check whose job or application it is.
 router.use(protect);
 
-// Worker routes
-router.post('/',        requireMode('worker'), applyToJob);
-router.get('/mine',     requireMode('worker'), getMyApplications);
+// As a worker
+router.post('/',        applyToJob);
+router.get('/mine',     getMyApplications);
 
-// Hirer routes
-router.post('/contact', requireMode('hirer'), contactWorker);
-router.get('/job/:jobId', requireMode('hirer'), getJobApplicants);
+// As a hirer
+router.post('/contact', contactWorker);
+router.get('/job/:jobId', getJobApplicants);
 
-// Shared — works for both modes
 // checkInteraction used by frontend to decide whether to show Message button
 router.get('/check', checkInteraction);
 
-// Update status — hirer only (admin bypass handled in requireMode)
-router.put('/:id', requireMode('hirer'), updateApplicationStatus);
+// Accept, refuse or mark as left: the hirer of the application, or an admin
+router.put('/:id', updateApplicationStatus);
 // Alias — frontend jobService calls /:id/status for accept/reject
-router.put('/:id/status', requireMode('hirer'), updateApplicationStatus);
+router.put('/:id/status', updateApplicationStatus);
 
 // Worker withdraws their own pending or accepted application
-router.patch('/:id/withdraw', requireMode('worker'), withdrawApplication);
+router.patch('/:id/withdraw', withdrawApplication);
 
 module.exports = router;

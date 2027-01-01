@@ -1,45 +1,21 @@
-// Purpose: Protects routes by authentication and user action capabilities.
-// frontend/src/routes/ProtectedRoute.jsx
-// Route guard that checks authentication and user roles
+// Purpose: Pages that need a signed-in person. Anyone else signs in first and then gets the
+// page they wanted. What a person chose at home plays no part here.
+import { Navigate, Outlet, useLocation } from 'react-router-dom'
+import { useIsPresent } from 'framer-motion'
+import { useAuth } from '../context/AuthContext'
+import { loginPath } from '../utils/afterLogin'
+import Page from '../components/common/Page'
+import { Waiting } from '../components/common/Notice'
 
-import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import Page from "../components/common/Page";
+const ProtectedRoute = () => {
+  const { isAuthenticated, loading } = useAuth()
+  const { pathname, search } = useLocation()
+  const isPresent = useIsPresent() // false while the page fades out, for example after signing out
 
-const ProtectedRoute = ({ children, allowedRoles }) => {
-  const { user, isAuthenticated, loading } = useAuth();
+  if (loading && !isAuthenticated) return <Page width="md" center><Waiting /></Page>
+  if (!isAuthenticated && !isPresent) return null
+  if (!isAuthenticated) return <Navigate to={loginPath(pathname + search)} replace />
+  return <Outlet />
+}
 
-  if (loading) {
-    return (
-      <Page width="md" center>
-        <div className="mx-auto animate-spin rounded-full h-12 w-12 border-b-2 border-amber-500"></div>
-      </Page>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (allowedRoles?.length) {
-    const canAccess = allowedRoles.some((role) => {
-      if (role === "worker") return user?.activeMode === "worker";
-      if (role === "hirer") return user?.activeMode === "hirer";
-      return user?.role === role;
-    });
-
-    if (!canAccess) {
-      return <Navigate to="/dashboard" replace />;
-    }
-  }
-
-  // If children is a function, call it with user data
-  if (typeof children === "function") {
-    return children({ user });
-  }
-
-  return children || <Outlet />;
-};
-
-export default ProtectedRoute;
+export default ProtectedRoute

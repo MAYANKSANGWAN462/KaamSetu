@@ -26,8 +26,9 @@ class PaymentService {
     return response.data;
   }
 
-  async getMyPayments() {
-    const response = await api.get('/payments/mine');
+  // as: 'worker' (money for my work) or 'hirer' (money I paid)
+  async getMyPayments(as) {
+    const response = await api.get('/payments/mine', { params: { as } });
     return response.data;
   }
 

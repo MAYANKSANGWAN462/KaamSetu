@@ -43,7 +43,7 @@
      components/common/Page.jsx. Do not repeat these sizes anywhere else. */
   --app-height: 100vh;             /* replaced by 100dvh below where the phone knows it */
   --header-h: calc(4rem + var(--safe-top));
-  --tabbar-h: 3.75rem;
+  --tabbar-h: 4rem;
   --tabbar-space: calc(var(--tabbar-h) + var(--safe-bottom));
   --page-gap: 1.5rem;
 
@@ -278,40 +278,37 @@
     .scene, .scene-photo { transition: none; }
   }
 
-  /* Button Styles */
-  .btn-primary {
-    @apply bg-[#c8933a] text-white px-4 py-2 rounded-lg hover:bg-[#b86e2a] transition;
+  /* ===== SHARED PARTS =====
+     Buttons are at least 48px high, and white words on them are easy to read in sunlight.
+     btn-main is the one main action of a screen. */
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-2 text-base font-bold text-center disabled:opacity-60 disabled:cursor-not-allowed;
   }
+  .btn-main { @apply bg-gradient-to-br from-[#a8601f] to-[#8a4b16] text-white shadow-md shadow-black/10; }
+  .btn-plain {
+    @apply bg-white dark:bg-white/[0.06] border border-gray-300 dark:border-white/20 text-gray-800 dark:text-gray-100 hover:border-[#a8601f] dark:hover:border-[#e0a458];
+  }
+  .btn-danger { @apply bg-red-700 text-white hover:bg-red-800; }
+  .btn-big { @apply w-full min-h-14 text-lg; }
 
-  .btn-secondary {
-    @apply bg-[#eef0f3] dark:bg-white/10 text-gray-800 dark:text-gray-200 px-4 py-2 rounded-lg hover:bg-[#e6e8ec] dark:hover:bg-white/15 transition;
+  /* Something that can be chosen. aria-pressed says whether it is. */
+  .choice {
+    @apply flex min-h-14 items-center gap-3 rounded-2xl border-2 border-gray-200 dark:border-white/15 bg-white dark:bg-white/[0.04] px-3 py-2 text-left text-base font-semibold text-gray-800 dark:text-gray-100;
   }
+  .choice[aria-pressed='true'] { @apply border-[#a8601f] dark:border-[#e0a458] bg-[#a8601f]/10 dark:bg-[#e0a458]/15; }
 
-  .btn-gradient {
-    @apply px-6 py-2.5 bg-gradient-to-r from-[#d4963e] to-[#b86e2a] text-white font-semibold rounded-lg hover:shadow-lg hover:scale-[1.02] transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  .panel {
+    @apply rounded-3xl border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/[0.04] p-4 sm:p-6 shadow-sm;
   }
+  .field {
+    @apply w-full min-h-14 rounded-2xl border-2 border-gray-200 dark:border-white/15 bg-white dark:bg-white/[0.06] px-4 py-3 text-base text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 outline-none focus:border-[#a8601f] dark:focus:border-[#e0a458];
+  }
+  .field-label { @apply mb-2 block text-base font-bold text-gray-900 dark:text-white; }
 
-  /* Input Styles */
-  .input-field {
-    @apply w-full px-3 py-2 border border-[#e6e8ec] dark:border-white/10 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#c8933a]/40;
-  }
-
-  .input-primary {
-    @apply w-full px-4 py-2.5 border border-[#e6e8ec] dark:border-white/10 rounded-lg bg-white dark:bg-white/[0.06] text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#c8933a]/40 focus:border-transparent transition-all duration-200;
-  }
-
-  /* Card Styles */
-  .card {
-    @apply bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/[0.08] shadow-soft hover:shadow-medium transition-all duration-300;
-  }
-
-  /* Badge Styles */
-  .badge {
-    @apply px-2.5 py-0.5 rounded-full text-xs font-semibold;
-  }
-  .badge-success { @apply bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200; }
-  .badge-warning { @apply bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200; }
-  .badge-danger  { @apply bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200; }
+  .text-title { @apply text-gray-900 dark:text-white; }
+  .text-soft { @apply text-gray-600 dark:text-gray-300; }
+  /* Words in the brand colour. #c8933a is too light to read, so it is only for pictures and lines. */
+  .text-brand { @apply text-[#95541a] dark:text-[#e0a458]; }
 }
 
 /* ===== UTILITY CLASSES ===== */

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import axios from 'axios'
 import { validateEmail } from '../utils/validators'
 import Page from '../components/common/Page'
-import { EmailIcon, ErrorIcon, LoadingIcon } from '../components/common/icons'
+import { Field, FormError, SendButton } from '../components/auth/parts'
+import { EmailIcon } from '../components/common/icons'
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('')
@@ -16,7 +17,7 @@ const ForgotPassword = () => {
     e.preventDefault()
     setError('')
     if (!validateEmail(email)) {
-      setError('Please enter a valid email address')
+      setError('Please write your full email address.')
       return
     }
     setLoading(true)
@@ -40,17 +41,17 @@ const ForgotPassword = () => {
       >
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center">
+          <Link to="/" className="inline-flex min-h-12 items-center gap-2">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#a8601f] to-[#8a4b16] flex items-center justify-center">
               <span className="text-white font-black text-sm">K</span>
             </div>
             <span className="text-gray-900 dark:text-white font-black text-xl tracking-tight">
-              Kaam<span className="text-[#c8933a]">Setu</span>
+              Kaam<span className="text-brand">Setu</span>
             </span>
           </Link>
         </div>
 
-        <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/[0.08] p-8 shadow-sm">
+        <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/[0.08] p-5 sm:p-8 shadow-sm">
           {sent ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -61,14 +62,14 @@ const ForgotPassword = () => {
                 <EmailIcon className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
               <h2 className="text-xl font-black text-gray-900 dark:text-white">Check your email</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-                If <strong>{email}</strong> is registered with KaamSetu, you'll receive a password reset link shortly.
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                If <strong>{email}</strong> is registered with KaamSetu, you get an email with a link in a few minutes.
               </p>
-              <p className="text-xs text-gray-400 dark:text-gray-500">
-                Didn't receive it? Check your spam folder or{' '}
+              <p className="text-base text-soft">
+                Nothing came? Look in the spam folder, or{' '}
                 <button
                   onClick={() => { setSent(false); setEmail('') }}
-                  className="text-[#c8933a] font-semibold hover:underline"
+                  className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4"
                 >
                   try again
                 </button>
@@ -78,67 +79,23 @@ const ForgotPassword = () => {
             <>
               <div className="mb-6">
                 <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">Forgot password?</h1>
-                <p className="text-sm text-[#6b7280] dark:text-gray-500">
-                  Enter your email and we'll send you a reset link.
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Write your email. We send you a link to make a new one.
                 </p>
               </div>
 
-              <AnimatePresence>
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-sm font-medium mb-4"
-                  >
-                    <ErrorIcon className="w-4 h-4 flex-shrink-0" />
-                    {error}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">
-                    Email Address
-                  </label>
-                  <div className="relative">
-                    <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <EmailIcon className="w-4 h-4 text-gray-400" />
-                    </div>
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full rounded-xl pl-10 pr-4 py-3.5 text-base font-medium bg-white/60 dark:bg-white/5 border-2 border-gray-200 dark:border-white/10 hover:border-gray-300 dark:hover:border-white/20 focus:border-amber-400 dark:focus:border-amber-400 focus:shadow-[0_0_0_4px_rgba(251,191,36,0.12)] outline-none transition-all duration-300 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500"
-                      placeholder="you@example.com"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <motion.button
-                  whileHover={{ scale: 1.01, y: -1 }}
-                  whileTap={{ scale: 0.98 }}
-                  type="submit"
-                  disabled={loading}
-                  className="w-full rounded-xl py-3.5 font-semibold text-sm tracking-wide text-white bg-gradient-to-r from-[#d4963e] to-[#b86e2a] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-amber-500/25 transition-all duration-300"
-                >
-                  {loading ? (
-                    <span className="flex items-center justify-center gap-2">
-                      <LoadingIcon className="animate-spin w-4 h-4" />
-                      Sending...
-                    </span>
-                  ) : 'Send Reset Link'}
-                </motion.button>
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <Field id="email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
+                <FormError>{error}</FormError>
+                <SendButton busy={loading} busyWords="Sending…">Send me the link</SendButton>
               </form>
             </>
           )}
         </div>
 
-        <p className="text-center mt-6 text-sm text-[#6b7280] dark:text-gray-500">
+        <p className="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
           Remember your password?{' '}
-          <Link to="/login" className="text-[#c8933a] font-semibold hover:text-[#a8732a] transition-colors duration-200">
+          <Link to="/login" className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4">
             Sign in
           </Link>
         </p>

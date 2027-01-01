@@ -103,9 +103,6 @@ async function updateOpenJob(id, fields) {
   return toJob(saved);
 }
 
-/** Moves a job from one status to another. False when someone else moved it first. */
-const moveJob = async (id, from, to) => (await jobs().where({ id, status: from }).update({ status: to })) === 1;
-
 const setJobStatus = (id, status, conn) => jobs(conn).where({ id }).update({ status });
 
 const deleteJob = (id, tx) => jobs(tx).where({ id }).delete();
@@ -119,15 +116,16 @@ const ORDERS = {
 };
 
 /**
- * Filters: text (title or description), category, status, notHirerId, here ({ lat, lng }),
+ * Filters: text (title or description), category, status, city (part of the address), notHirerId, here ({ lat, lng }),
  * radiusKm, minWage, maxWage. `sort` is a name from ORDERS; any other word means "recent".
  */
 async function searchJobs(filters, sort, { limit, offset }) {
-  const { text, category, status, notHirerId, here, radiusKm, minWage, maxWage } = filters;
+  const { text, category, status, city, notHirerId, here, radiusKm, minWage, maxWage } = filters;
 
   const matching = () => {
     const q = db('jobs').where({ status });
     if (category) q.where({ category });
+    if (city) q.whereILike('address', likePattern(city));
     if (notHirerId) q.whereNot({ hirer_id: notHirerId });
     if (text) q.where((w) => w.whereILike('title', likePattern(text)).orWhereILike('description', likePattern(text)));
     return q;
@@ -204,7 +202,6 @@ module.exports = {
   lockJob,
   listJobsOfHirer,
   updateOpenJob,
-  moveJob,
   setJobStatus,
   deleteJob,
   searchJobs,

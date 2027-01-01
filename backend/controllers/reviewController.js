@@ -57,7 +57,7 @@ const createReview = async (req, res) => {
           message: 'Not authorized to review this job'
         });
       }
-      if (job.status !== 'filled') {
+      if (!['filled', 'in_progress', 'completed'].includes(job.status)) {
         return res.status(400).json({
           success: false,
           message: 'Reviews are only allowed after the job is filled'
@@ -72,10 +72,10 @@ const createReview = async (req, res) => {
         });
       }
 
-      if (await Review.hasReviewed(jobId, req.user._id)) {
+      if (await Review.hasReviewed(jobId, req.user._id, workerId)) {
         return res.status(409).json({
           success: false,
-          message: 'You have already reviewed this job'
+          message: 'You have already rated this worker for this job'
         });
       }
     } else if (!(await findBetween(req.user._id, workerId))) {

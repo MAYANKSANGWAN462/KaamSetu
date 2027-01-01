@@ -61,7 +61,7 @@ const Avatar = ({ photo, name, size = 'md' }) => {
   return photo ? (
     <img src={photo} alt={name} className={`${s} rounded-2xl object-cover border-2 border-[#e6e8ec] dark:border-white/10`} />
   ) : (
-    <div className={`${s} rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-white font-black shadow-sm shadow-[#c8833a]/20`}>
+    <div className={`${s} rounded-2xl bg-gradient-to-br from-[#a8601f] to-[#8a4b16] flex items-center justify-center text-white font-black shadow-sm shadow-[#c8833a]/20`}>
       {initial}
     </div>
   )
@@ -268,7 +268,7 @@ const Messenger = () => {
       fetchConversations()
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m._id !== optimistic._id))
-      toast.error(typeof err === 'string' ? err : 'Failed to send message')
+      toast.error(typeof err === 'string' ? err : 'The message was not sent. Please try again.')
     } finally {
       setSending(false)
     }
@@ -312,18 +312,18 @@ const Messenger = () => {
           <div className="flex items-center justify-between mb-3">
             <h1 className="text-2xl font-black text-gray-900 dark:text-white">Messages</h1>
             {conversations.some((c) => c.unreadCount > 0) && (
-              <span className="px-3 py-1 rounded-full bg-[#c8933a]/10 border border-[#c8933a]/20 text-[#c8933a] text-sm font-bold">
-                {conversations.filter((c) => c.unreadCount > 0).length} unread
+              <span className="px-3 py-1 rounded-full bg-[#c8933a]/10 border border-[#c8933a]/20 text-brand text-sm font-bold">
+                {conversations.filter((c) => c.unreadCount > 0).length} new
               </span>
             )}
           </div>
           <div className="relative">
-            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94a3b8] pointer-events-none" />
+            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-600 dark:text-gray-400 pointer-events-none" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search conversations…"
-              className="w-full rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-10 pr-4 py-2.5 text-base text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/60 transition-all duration-300"
+              placeholder="Search a name"
+              className="w-full rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-10 pr-4 min-h-12 py-2.5 text-base text-gray-800 dark:text-gray-200 placeholder:text-gray-500 outline-none focus:border-[#c8933a]/60 transition-all duration-300"
             />
           </div>
         </div>
@@ -343,10 +343,10 @@ const Messenger = () => {
             </div>
           ) : filteredConvs.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center px-8">
-              <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-[#c8933a]" /></div>
+              <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-brand" /></div>
               <p className="font-bold text-gray-900 dark:text-white mb-1">{search ? 'No results' : 'No messages yet'}</p>
-              <p className="text-sm text-[#6b7280] dark:text-gray-400 leading-relaxed">
-                {search ? 'No conversations match your search.' : 'Conversations appear here after you apply to a job or contact a worker.'}
+              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                {search ? 'Nobody with this name.' : 'You can talk after you ask for work, or after you choose a worker.'}
               </p>
             </div>
           ) : (
@@ -371,14 +371,14 @@ const Messenger = () => {
                         <p className={`text-base truncate ${conv.unreadCount > 0 ? 'font-black text-gray-900 dark:text-white' : 'font-bold text-gray-800 dark:text-gray-200'}`}>
                           {conv.name || 'Unknown'}
                         </p>
-                        <span className="text-sm text-[#6b7280] dark:text-gray-400 flex-shrink-0 ml-2">{formatListTime(conv.lastMessageTime)}</span>
+                        <span className="text-sm text-gray-600 dark:text-gray-400 flex-shrink-0 ml-2">{formatListTime(conv.lastMessageTime)}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
-                        <p className={`text-sm truncate ${conv.unreadCount > 0 ? 'text-gray-700 dark:text-gray-300 font-semibold' : 'text-[#6b7280] dark:text-gray-400'}`}>
+                        <p className={`text-sm truncate ${conv.unreadCount > 0 ? 'text-gray-700 dark:text-gray-300 font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
                           {conv.lastMessage || 'No messages yet'}
                         </p>
                         {conv.unreadCount > 0 && (
-                          <span className="flex-shrink-0 min-w-[24px] h-6 rounded-full bg-[#c8933a] text-white text-sm font-black flex items-center justify-center px-1.5">
+                          <span className="flex-shrink-0 min-w-[24px] h-6 rounded-full bg-[#a8601f] text-white text-sm font-black flex items-center justify-center px-1.5">
                             {conv.unreadCount > 9 ? '9+' : conv.unreadCount}
                           </span>
                         )}
@@ -396,9 +396,9 @@ const Messenger = () => {
       <section className={`flex-1 flex-col min-w-0 min-h-0 ${conversationId ? 'flex' : 'hidden md:flex'}`}>
         {!conversationId ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
-            <div className="w-24 h-24 rounded-[2rem] bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-5"><MessageIcon className="w-10 h-10 text-[#c8933a]" /></div>
+            <div className="w-24 h-24 rounded-[2rem] bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-5"><MessageIcon className="w-10 h-10 text-brand" /></div>
             <p className="font-black text-xl text-gray-900 dark:text-white mb-1">Your messages</p>
-            <p className="text-sm text-[#6b7280] max-w-xs">Select a conversation to start chatting.</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-xs">Choose a person on the left.</p>
           </div>
         ) : (
           <>
@@ -418,8 +418,8 @@ const Messenger = () => {
                 <Avatar photo={otherPhoto} name={otherName} size="lg" />
                 <div className="min-w-0 text-left">
                   <p className="font-bold text-base leading-tight text-gray-900 dark:text-white truncate">{otherName}</p>
-                  <p className="text-sm text-[#6b7280] dark:text-gray-400">
-                    {peerTyping ? <span className="text-[#c8933a] font-medium">typing…</span> : 'View profile'}
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    {peerTyping ? <span className="text-brand font-medium">typing…</span> : 'See details'}
                   </p>
                 </div>
               </button>
@@ -442,16 +442,16 @@ const Messenger = () => {
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-[#c8933a]" /></div>
+                  <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-brand" /></div>
                   <p className="font-bold text-gray-900 dark:text-white mb-1">Say hello</p>
-                  <p className="text-sm text-[#6b7280]">Send a message to start the conversation.</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">Write the first message below.</p>
                 </div>
               ) : (
                 grouped.map(([date, msgs]) => (
                   <div key={date}>
                     <div className="flex items-center gap-3 my-4">
                       <div className="flex-1 h-px bg-[#e6e8ec] dark:bg-white/8" />
-                      <span className="text-sm font-semibold text-[#6b7280] dark:text-gray-400 px-3 py-1 rounded-full bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/8">{date}</span>
+                      <span className="text-sm font-semibold text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/8">{date}</span>
                       <div className="flex-1 h-px bg-[#e6e8ec] dark:bg-white/8" />
                     </div>
                     <div className="space-y-1.5">
@@ -468,12 +468,12 @@ const Messenger = () => {
                             <div className="max-w-[80%] min-w-0">
                               <div className={`px-4 py-2.5 rounded-2xl text-base leading-normal whitespace-pre-wrap [overflow-wrap:anywhere] ${
                                 isMe
-                                  ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white rounded-br-sm shadow-sm'
+                                  ? 'bg-gradient-to-br from-[#a8601f] to-[#8a4b16] text-white rounded-br-sm shadow-sm'
                                   : 'bg-white dark:bg-white/[0.07] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-200 rounded-bl-sm shadow-sm'
                               } ${msg.optimistic ? 'opacity-70' : ''}`}>
                                 {contentOf(msg)}
                               </div>
-                              <p className={`text-sm text-[#6b7280] dark:text-gray-400 mt-1 ${isMe ? 'text-right' : 'text-left'}`}>
+                              <p className={`text-sm text-gray-600 dark:text-gray-400 mt-1 ${isMe ? 'text-right' : 'text-left'}`}>
                                 {formatTime(msg.createdAt)}
                               </p>
                             </div>
@@ -505,7 +505,7 @@ const Messenger = () => {
               <button
                 type="button"
                 onClick={() => showNewest('smooth')}
-                className="absolute bottom-3 left-1/2 -translate-x-1/2 flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#d4963e] to-[#b86e2a] px-5 text-base font-bold text-white shadow-lg shadow-black/20"
+                className="absolute bottom-3 left-1/2 -translate-x-1/2 flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#a8601f] to-[#8a4b16] px-5 text-base font-bold text-white shadow-lg shadow-black/20"
               >
                 <ScrollDownIcon className="w-5 h-5" />
                 New message
@@ -523,7 +523,7 @@ const Messenger = () => {
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
                   placeholder="Type a message…"
-                  className="flex-1 min-w-0 rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 px-4 py-3 text-base text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/50 resize-none"
+                  className="flex-1 min-w-0 rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 px-4 py-3 text-base text-gray-800 dark:text-gray-200 placeholder:text-gray-500 outline-none focus:border-[#c8933a]/50 resize-none"
                   style={{ lineHeight: `${LINE_PX}px` }}
                 />
                 <motion.button
@@ -531,7 +531,7 @@ const Messenger = () => {
                   onMouseDown={(e) => e.preventDefault()} // keeps the keyboard open
                   onClick={handleSend}
                   disabled={!input.trim() || sending}
-                  className="h-[50px] px-4 gap-2 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-base font-bold text-white shadow-lg shadow-[#c8833a]/25 disabled:opacity-40 flex-shrink-0"
+                  className="h-[50px] px-4 gap-2 rounded-2xl bg-gradient-to-br from-[#a8601f] to-[#8a4b16] flex items-center justify-center text-base font-bold text-white shadow-lg shadow-[#c8833a]/25 disabled:opacity-40 flex-shrink-0"
                 >
                   {sending ? (
                     <LoadingIcon className="animate-spin w-4 h-4" />

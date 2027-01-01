@@ -127,6 +127,7 @@ const refreshRating = (userId, tx) =>
 const LISTED_PERSON = ['id', 'name', 'lat', 'lng', 'city', 'area', 'profile_photo'];
 
 const oldestFirst = [{ column: 'created_at' }, { column: 'id' }];
+const freeFirst = { column: 'is_available', order: 'desc' };
 const ORDERS = {
   distance: [{ column: 'distance_km', nulls: 'last' }, ...oldestFirst],
   wage: [{ column: 'wage_paise', order: 'desc' }, ...oldestFirst],
@@ -136,16 +137,18 @@ const ORDERS = {
 };
 
 /**
- * Filters: category, isAvailable, notUserId, skill, here ({ lat, lng }), radiusKm, minRating,
+ * People who are free come first, busy ones after them.
+ * Filters: category, isAvailable, city (part of the address), notUserId, skill, here ({ lat, lng }), radiusKm, minRating,
  * minWage, maxWage. `sort` is a name from ORDERS; any other word means "best".
  */
 async function searchProfiles(filters, sort, { limit, offset }) {
-  const { category, isAvailable, notUserId, skill, here, radiusKm, minRating, minWage, maxWage } = filters;
+  const { category, isAvailable, city, notUserId, skill, here, radiusKm, minRating, minWage, maxWage } = filters;
 
   const matching = () => {
     const q = db('worker_profiles');
     if (category) q.where({ category });
     if (isAvailable !== undefined) q.where({ is_available: isAvailable });
+    if (city) q.whereILike('address', likePattern(city));
     if (notUserId) q.whereNot({ user_id: notUserId });
     if (skill) q.whereRaw('EXISTS (SELECT 1 FROM unnest(skills) AS skill WHERE skill ILIKE ?)', [likePattern(skill)]);
     return q;
@@ -167,7 +170,7 @@ async function searchProfiles(filters, sort, { limit, offset }) {
   const page = db
     .select('*')
     .from(scored.as('scored'))
-    .orderBy(Object.hasOwn(ORDERS, sort) ? ORDERS[sort] : ORDERS.best)
+    .orderBy([freeFirst, ...(Object.hasOwn(ORDERS, sort) ? ORDERS[sort] : ORDERS.best)])
     .limit(limit)
     .offset(offset);
 

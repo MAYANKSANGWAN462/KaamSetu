@@ -81,6 +81,17 @@ test('online: order, check, and the same check twice', async () => {
   t.expect(await verify({ applicationId: undefined }), 400, 'razorpay_order_id, razorpay_payment_id, razorpay_signature, and applicationId are required');
   t.expect(await verify({ razorpay_signature: 'wrong' }), 400, 'Payment verification failed — invalid signature');
   t.expect(await verify({ applicationId: t.missingId() }), 404, 'Payment record not found');
+  const stranger = await t.person('hirer');
+  const byStranger = await t.call('POST', '/api/payments/verify', {
+    as: stranger,
+    body: {
+      razorpay_order_id: orderId,
+      razorpay_payment_id: 'pay_1',
+      razorpay_signature: sign(t.SECRETS.RAZORPAY_KEY_SECRET, `${orderId}|pay_1`),
+      applicationId
+    }
+  });
+  t.expect(byStranger, 403, 'Not authorized');
   const paid = await verify();
   t.expect(paid, 200, 'Payment verified and confirmed');
   assert.equal(paid.body.data.razorpaySignature.length, 64);
@@ -137,10 +148,13 @@ test('reading payments', async () => {
   t.expect(await one(await t.person('worker')), 403, 'Not authorized');
   t.expect(await one(boss, t.missingId()), 404, 'Application not found');
 
-  const mine = (as) => t.call('GET', '/api/payments/mine', { as });
-  t.recorded('mine as a hirer', await mine(boss));
-  assert.equal((await mine(helper)).body.data.length, 1);
-  assert.deepEqual((await mine(await t.person('worker'))).body.data, []);
+  const mine = (as, side) => t.call('GET', `/api/payments/mine${side ? `?as=${side}` : ''}`, { as });
+  t.recorded('mine as a hirer', await mine(boss, 'hirer'));
+  assert.equal((await mine(helper, 'worker')).body.data.length, 1);
+  assert.deepEqual((await mine(await t.person('worker'), 'worker')).body.data, []);
+  // The address decides, not what the person chose at home.
+  assert.deepEqual((await mine(boss, 'worker')).body.data, []);
+  for (const wrong of [undefined, 'boss']) t.expect(await mine(boss, wrong), 400, 'Add ?as=worker or ?as=hirer');
 
   const ofJob = (as, id = job._id) => t.call('GET', `/api/payments/job/${id}`, { as });
   t.recorded('payments of a job', await ofJob(boss));

@@ -9,7 +9,7 @@ const {
   deletePortfolioImage,
   updateAvailability
 } = require('../controllers/workerController');
-const { protect, requireMode, optionalAuth } = require('../middleware/authMiddleware');
+const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { uploadMultipleImages } = require('../middleware/uploadMiddleware');
 
 // Public routes — declared before dynamic /:id.
@@ -17,13 +17,13 @@ const { uploadMultipleImages } = require('../middleware/uploadMiddleware');
 router.get('/', optionalAuth, getWorkers);
 router.get('/profile/me', protect, getMyProfile);
 
-// Worker-mode-only routes
-router.post('/profile',      protect, requireMode('worker'), createWorkerProfile);
-router.put('/profile',       protect, requireMode('worker'), createWorkerProfile);
-router.patch('/availability',protect, requireMode('worker'), updateAvailability);
-router.put('/availability',  protect, requireMode('worker'), updateAvailability);
-router.post('/portfolio',    protect, requireMode('worker'), uploadMultipleImages, uploadPortfolio);
-router.delete('/portfolio',  protect, requireMode('worker'), deletePortfolioImage);
+// A person's own worker details
+router.post('/profile',      protect, createWorkerProfile);
+router.put('/profile',       protect, createWorkerProfile);
+router.patch('/availability',protect, updateAvailability);
+router.put('/availability',  protect, updateAvailability);
+router.post('/portfolio',    protect, uploadMultipleImages, uploadPortfolio);
+router.delete('/portfolio',  protect, deletePortfolioImage);
 
 // Dynamic public route — must be last
 router.get('/:id', optionalAuth, getWorkerById);

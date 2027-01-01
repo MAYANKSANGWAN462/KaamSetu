@@ -6,7 +6,7 @@ const { jobHasReview } = require('../models/Review');
 const { isValidCategory, CATEGORY_SLUGS } = require('../constants/categories');
 const { hasInteraction } = require('../utils/interaction');
 const { toPublicUser } = require('../utils/sanitizeUser');
-const { readPlace, readPosition } = require('../utils/place');
+const { readPlace, readPosition, readCity } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
 const { Refusal, sendError } = require('../utils/answers');
 const { sendLive } = require('../utils/live');
@@ -93,7 +93,7 @@ const createJob = async (req, res) => {
 
 const getJobs = async (req, res) => {
   try {
-    const { q, category, status, sort, lat, lng, latitude, longitude, radiusKm, minWage, maxWage } = req.query;
+    const { q, category, status, sort, city, lat, lng, latitude, longitude, radiusKm, minWage, maxWage } = req.query;
 
     if (category && category !== 'all' && !isValidCategory(category)) {
       return res.status(400).json({
@@ -110,6 +110,7 @@ const getJobs = async (req, res) => {
         category: category && category !== 'all' ? category : undefined,
         // Default to open jobs only unless explicitly requested
         status: status && status !== 'all' ? String(status) : 'open',
+        city: readCity(city),
         // Role rule: never surface the requester's own jobs in browse.
         notHirerId: req.user?._id,
         here: here.lat === null ? null : here,
@@ -292,7 +293,7 @@ const deleteJob = async (req, res) => {
 
 // Allowed transitions: from → [to...]
 const ALLOWED_TRANSITIONS = {
-  open:        ['cancelled'],
+  open:        ['in_progress', 'cancelled'], // in_progress: with fewer workers than asked for
   filled:      ['in_progress', 'cancelled'],
   in_progress: ['completed', 'cancelled'],  // cancelled: worker abandoned mid-job
   completed:   [],
@@ -309,23 +310,22 @@ const updateJobStatus = async (req, res) => {
         message: `Invalid status. Valid values: ${validStatuses.join(', ')}`
       });
     }
-    const job = await Job.findJobById(req.params.id);
-    if (!job) return res.status(404).json({ success: false, message: 'Job not found' });
-    if (!isOwnerOrAdmin(job, req.user)) {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
-    }
+    const jobId = await db.transaction(async (tx) => {
+      // Held until the end, so no worker is accepted or leaves while the status changes.
+      const job = await Job.lockJob(req.params.id, tx);
+      if (!job) throw new Refusal(404, 'Job not found');
+      if (!isOwnerOrAdmin(job, req.user)) throw new Refusal(403, 'Not authorized');
+      if (!ALLOWED_TRANSITIONS[job.status].includes(status)) {
+        throw new Refusal(400, `Cannot move job from '${job.status}' to '${status}'`);
+      }
+      if (job.status === 'open' && status === 'in_progress' && !(await countAccepted(job._id, tx))) {
+        throw new Refusal(400, 'Accept at least one worker before the work starts');
+      }
+      await Job.setJobStatus(job._id, status, tx);
+      return job._id;
+    });
 
-    // moveJob is false when another tap or the last accept changed the status just now.
-    const moved =
-      ALLOWED_TRANSITIONS[job.status].includes(status) && (await Job.moveJob(job._id, job.status, status));
-    if (!moved) {
-      return res.status(400).json({
-        success: false,
-        message: `Cannot move job from '${job.status}' to '${status}'`
-      });
-    }
-
-    return res.json({ success: true, message: `Job marked as ${status}`, data: { _id: job._id, status } });
+    return res.json({ success: true, message: `Job marked as ${status}`, data: { _id: jobId, status } });
   } catch (error) {
     return sendError(res, 'updateJobStatus', error);
   }

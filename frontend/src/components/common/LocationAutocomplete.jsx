@@ -6,11 +6,11 @@ import { INDIAN_CITIES } from '../../utils/constants'
 import { LocationIcon } from './icons'
 
 const LocationAutocomplete = ({
+  id,
   value = '',
   onChange,
   placeholder = 'City or area…',
   className = '',
-  inputClassName,
   cities = INDIAN_CITIES,
   maxSuggestions = 6,
   icon = true,
@@ -57,8 +57,6 @@ const LocationAutocomplete = ({
     }
   }
 
-  const defaultInput = `w-full rounded-2xl px-4 ${icon ? 'pl-11' : ''} py-3.5 text-base font-medium bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] dark:placeholder:text-gray-600 outline-none focus:border-[#c8933a] focus:shadow-[0_0_0_3px_rgba(200,147,58,0.15)] transition-all duration-200`
-
   return (
     <div ref={wrapRef} className={`relative ${className}`}>
       {icon && (
@@ -67,6 +65,7 @@ const LocationAutocomplete = ({
         </span>
       )}
       <input
+        id={id}
         type="text"
         value={value}
         onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(-1) }}
@@ -77,7 +76,7 @@ const LocationAutocomplete = ({
         role="combobox"
         aria-expanded={open && suggestions.length > 0}
         aria-autocomplete="list"
-        className={inputClassName || defaultInput}
+        className={`field ${icon ? 'pl-11' : ''}`}
       />
 
       <AnimatePresence>
@@ -95,10 +94,10 @@ const LocationAutocomplete = ({
                   type="button"
                   onMouseDown={(e) => { e.preventDefault(); pick(city) }}
                   onMouseEnter={() => setActive(i)}
-                  className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm font-medium transition-colors duration-150 ${
+                  className={`w-full flex items-center gap-3 min-h-12 px-4 py-2 text-left text-base font-medium transition-colors duration-150 ${
                     i === active
-                      ? 'bg-[#c8933a]/10 text-[#c8933a]'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-[#f6f7f9] dark:hover:bg-white/[0.04]'
+                      ? 'bg-[#a8601f]/10 text-brand'
+                      : 'text-gray-800 dark:text-gray-200 hover:bg-[#f6f7f9] dark:hover:bg-white/[0.04]'
                   }`}
                 >
                   <LocationIcon className="w-3.5 h-3.5 flex-shrink-0 text-[#c8933a]" />

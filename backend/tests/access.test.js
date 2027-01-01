@@ -1,4 +1,4 @@
-/** Who may use which address: no login, wrong mode, not an admin. Also the health addresses. */
+/** Who may use which address: no login, not theirs, not an admin. Also the health addresses. */
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { useServer } = require('./helpers');
@@ -20,11 +20,13 @@ const LOGIN_ONLY = [
   ['GET', '/api/messages/unread/count'],
   ['GET', '/api/messages/:id'],
   ['DELETE', '/api/messages/:id'],
+  ['GET', '/api/home'],
   ['GET', '/api/payments/mine'],
   ['GET', '/api/payments/application/:id']
 ];
 
-const WORKER_ONLY = [
+// Used by people looking for work, and by people who hire. Everyone may use both.
+const AS_WORKER = [
   ['POST', '/api/workers/profile'],
   ['PUT', '/api/workers/profile'],
   ['PATCH', '/api/workers/availability'],
@@ -38,7 +40,7 @@ const WORKER_ONLY = [
   ['PUT', '/api/payments/:id/confirm']
 ];
 
-const HIRER_ONLY = [
+const AS_HIRER = [
   ['GET', '/api/jobs/mine'],
   ['GET', '/api/jobs/my-jobs'],
   ['POST', '/api/jobs'],
@@ -84,25 +86,21 @@ test('health addresses answer', async () => {
 });
 
 test('every protected address refuses a person who is not signed in', async () => {
-  for (const [method, path] of [...LOGIN_ONLY, ...WORKER_ONLY, ...HIRER_ONLY, ...ADMIN_ONLY]) {
+  for (const [method, path] of [...LOGIN_ONLY, ...AS_WORKER, ...AS_HIRER, ...ADMIN_ONLY]) {
     const res = await send(method, path);
     assert.equal(res.status, 401, `${method} ${path}`);
     assert.equal(res.body.message, 'Not authorized, no token provided', `${method} ${path}`);
   }
 });
 
-test('mode-only addresses refuse the other mode', async () => {
-  const hirer = await t.person('hirer');
-  const worker = await t.person('worker');
-  for (const [method, path] of WORKER_ONLY) {
-    const res = await send(method, path, { as: hirer });
-    assert.equal(res.status, 403, `${method} ${path}`);
-    assert.equal(res.body.message, 'This action requires worker mode', `${method} ${path}`);
-  }
-  for (const [method, path] of HIRER_ONLY) {
-    const res = await send(method, path, { as: worker });
-    assert.equal(res.status, 403, `${method} ${path}`);
-    assert.equal(res.body.message, 'This action requires hirer mode', `${method} ${path}`);
+test('the choice on the home screen never decides what a person may do', async () => {
+  for (const choice of ['hirer', 'worker', null]) {
+    const person = await t.person(choice);
+    for (const [method, path] of [...AS_WORKER, ...AS_HIRER]) {
+      const res = await send(method, path, { as: person });
+      // Nothing was sent and the ID is unknown, so most of these are 400 or 404. Never 403.
+      assert.ok([200, 400, 404].includes(res.status), `${method} ${path} as ${choice}: ${res.status}`);
+    }
   }
 });
 

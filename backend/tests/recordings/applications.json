@@ -66,13 +66,16 @@
           },
           "jobId": {
             "_id": "<id 3>",
+            "category": "Mason",
             "description": "A small garden wall",
+            "duration": "",
             "hirerId": "<id 2>",
             "location": {
               "address": "Rohini",
               "lat": 28.7,
               "lng": 77.1
             },
+            "startDate": null,
             "status": "open",
             "title": "Build a wall",
             "wage": {
@@ -109,6 +112,7 @@
           "_id": "<id 1>",
           "createdAt": "<time>",
           "hirerId": "<id 2>",
+          "isRated": false,
           "jobId": "<id 3>",
           "status": "pending",
           "updatedAt": "<time>",
@@ -140,6 +144,7 @@
           "_id": "<id 6>",
           "createdAt": "<time>",
           "hirerId": "<id 2>",
+          "isRated": false,
           "jobId": "<id 3>",
           "status": "pending",
           "updatedAt": "<time>",

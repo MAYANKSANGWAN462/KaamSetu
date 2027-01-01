@@ -1,53 +1,19 @@
-// frontend/src/components/common/ThemeToggle.jsx
-import React from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+// Purpose: Changes between the light and the dark look. The word says what a tap gives.
 import { useTheme } from '../../context/ThemeContext'
 import { DayIcon, NightIcon } from './icons'
 
+/** Picture above, word below. The bell next to it uses the same look. */
+export const headerButton =
+  'relative flex h-12 min-w-12 flex-col items-center justify-center gap-1 rounded-xl px-1.5 text-xs font-semibold leading-none text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/10'
+
 const ThemeToggle = () => {
   const { toggleTheme, isDark } = useTheme()
-
+  const Icon = isDark ? DayIcon : NightIcon
   return (
-    <motion.button
-      onClick={toggleTheme}
-      whileTap={{ scale: 0.90 }}
-      aria-label="Toggle theme"
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="relative w-9 h-9 rounded-xl flex items-center justify-center
-        bg-gray-100 dark:bg-white/8
-        border border-gray-200 dark:border-white/10
-        hover:border-amber-300 dark:hover:border-amber-500/40
-        hover:bg-amber-50 dark:hover:bg-amber-500/10
-        transition-all duration-200 group overflow-hidden"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        {isDark ? (
-          /* Sun — shown when dark mode is active */
-          <motion.span
-            key="sun"
-            initial={{ opacity: 0, rotate: -90, scale: 0.5 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: 90, scale: 0.5 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="flex text-amber-400"
-          >
-            <DayIcon className="w-[18px] h-[18px]" />
-          </motion.span>
-        ) : (
-          /* Moon — shown when light mode is active */
-          <motion.span
-            key="moon"
-            initial={{ opacity: 0, rotate: 90, scale: 0.5 }}
-            animate={{ opacity: 1, rotate: 0, scale: 1 }}
-            exit={{ opacity: 0, rotate: -90, scale: 0.5 }}
-            transition={{ duration: 0.25, ease: 'easeOut' }}
-            className="flex text-gray-600 group-hover:text-amber-600 transition-colors duration-200"
-          >
-            <NightIcon className="w-[17px] h-[17px]" />
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.button>
+    <button type="button" onClick={toggleTheme} className={headerButton}>
+      <Icon className="h-5 w-5" />
+      {isDark ? 'Light' : 'Dark'}
+    </button>
   )
 }
 

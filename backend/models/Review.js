@@ -36,8 +36,8 @@ async function createReview({ jobId, reviewerId, revieweeId, rating, comment }, 
 
 const findReviewById = async (id) => (isId(id) ? toReview(await db('reviews').where({ id }).first(ALL)) : null);
 
-const hasReviewed = async (jobId, reviewerId) =>
-  Boolean(await db('reviews').where({ job_id: jobId, reviewer_id: reviewerId }).first('id'));
+const hasReviewed = async (jobId, reviewerId, workerId) =>
+  Boolean(await db('reviews').where({ job_id: jobId, reviewer_id: reviewerId, reviewee_id: workerId }).first('id'));
 
 const jobHasReview = async (jobId, tx) => Boolean(await tx('reviews').where({ job_id: jobId }).first('id'));
 

@@ -55,9 +55,9 @@ const AdminHeader = () => {
         <div className="flex items-center h-14 gap-3">
 
           {/* Logo (5a + 5b) */}
-          <Link to="/admin" className="flex items-center gap-2 shrink-0">
+          <Link to="/admin" className="flex min-h-12 items-center gap-2 shrink-0">
             <KaamSetuWordmark size="xs" />
-            <span className="text-xs font-bold text-[#c8933a] bg-[#c8933a]/15 border border-[#c8933a]/25 px-1.5 py-0.5 rounded-full">
+            <span className="text-xs font-bold text-brand bg-[#c8933a]/15 border border-[#c8933a]/25 px-1.5 py-0.5 rounded-full">
               Admin
             </span>
           </Link>
@@ -68,10 +68,10 @@ const AdminHeader = () => {
               <Link
                 key={link.path}
                 to={link.path}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all duration-200 ${
+                className={`flex items-center gap-1.5 px-3 min-h-12 rounded-lg text-sm font-bold transition-all duration-200 ${
                   isActive(link)
-                    ? 'bg-[#c8933a]/15 text-[#c8933a] border border-[#c8933a]/20'
-                    : 'text-gray-500 dark:text-gray-500 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5'
+                    ? 'bg-[#c8933a]/15 text-brand border border-[#c8933a]/20'
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5'
                 }`}
               >
                 {link.icon}
@@ -86,15 +86,15 @@ const AdminHeader = () => {
 
             {/* Admin info chip — desktop */}
             {admin && (
-              <div className="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-gray-100 dark:bg-white/[0.05] border border-gray-200 dark:border-white/[0.08]">
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-white text-[10px] font-black shrink-0">
+              <div className="hidden lg:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-gray-100 dark:bg-white/[0.05] border border-gray-200 dark:border-white/[0.08]">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#a8601f] to-[#8a4b16] flex items-center justify-center text-white text-xs font-black shrink-0">
                   {initial}
                 </div>
-                <div className="hidden md:block">
-                  <p className="text-[11px] font-bold text-gray-900 dark:text-white leading-tight max-w-[110px] truncate">
+                <div>
+                  <p className="text-xs font-bold text-gray-900 dark:text-white leading-tight max-w-[220px] truncate">
                     {admin.name || 'Admin'}
                   </p>
-                  <p className="text-[10px] text-gray-500 leading-tight max-w-[110px] truncate">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 leading-tight max-w-[220px] truncate">
                     {admin.email}
                   </p>
                 </div>
@@ -104,11 +104,10 @@ const AdminHeader = () => {
             {/* Sign out */}
             <button
               onClick={handleLogout}
-              title="Sign out"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 border border-gray-200 dark:border-white/[0.08] hover:border-red-300 dark:hover:border-red-500/20 transition-all duration-200"
+              className="flex items-center gap-1.5 px-3 min-h-12 rounded-xl text-sm font-bold text-gray-600 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 border border-gray-200 dark:border-white/[0.08] hover:border-red-300 dark:hover:border-red-500/20 transition-all duration-200"
             >
               <SignOutIcon className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">Sign out</span>
+              <span className="whitespace-nowrap">Sign out</span>
             </button>
           </div>
         </div>
@@ -122,8 +121,8 @@ const AdminHeader = () => {
             to={link.path}
             className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-sm font-bold transition-colors duration-200 ${
               isActive(link)
-                ? 'text-[#c8933a] border-t-2 border-[#c8933a] -mt-px'
-                : 'text-gray-500 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300'
+                ? 'text-brand border-t-2 border-[#c8933a] -mt-px'
+                : 'text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300'
             }`}
           >
             {link.icon}

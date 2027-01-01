@@ -25,7 +25,7 @@ const StatCard = ({ label, value, Icon, color, delay }) => (
   >
     <Icon className={`w-6 h-6 mb-2 sm:mb-3 ${color}`} />
     <p className={`text-2xl sm:text-3xl font-black ${color}`}>{value ?? '—'}</p>
-    <p className="text-sm font-bold text-[#6b7280] mt-1 leading-tight">{label}</p>
+    <p className="text-sm font-bold text-gray-600 dark:text-gray-400 mt-1 leading-tight">{label}</p>
   </motion.div>
 )
 
@@ -51,13 +51,13 @@ const AdminDashboard = () => {
   }, [])
 
   const statItems = [
-    { label: 'Total Users',   value: stats?.totalUsers,       Icon: PeopleIcon, color: 'text-[#c8933a]' },
-    { label: 'Workers',       value: stats?.totalWorkers,     Icon: WorkerIcon, color: 'text-emerald-600 dark:text-emerald-400' },
+    { label: 'Total Users',   value: stats?.totalUsers,       Icon: PeopleIcon, color: 'text-brand' },
+    { label: 'Workers',       value: stats?.totalWorkers,     Icon: WorkerIcon, color: 'text-emerald-800 dark:text-emerald-400' },
     { label: 'Hirers',        value: stats?.totalHirers,      Icon: HirerIcon, color: 'text-blue-600 dark:text-blue-400' },
-    { label: 'Active Users',  value: stats?.activeUsers,      Icon: ActivePersonIcon, color: 'text-emerald-600 dark:text-emerald-400' },
+    { label: 'Active Users',  value: stats?.activeUsers,      Icon: ActivePersonIcon, color: 'text-emerald-800 dark:text-emerald-400' },
     { label: 'Total Jobs',    value: stats?.totalJobs,        Icon: JobIcon, color: 'text-violet-600 dark:text-violet-400' },
-    { label: 'Open Jobs',     value: stats?.activeJobs,       Icon: DoneIcon, color: 'text-emerald-600 dark:text-emerald-400' },
-    { label: 'Worker Posts',  value: stats?.totalWorkerPosts, Icon: ApplicationIcon, color: 'text-[#c8933a]' },
+    { label: 'Open Jobs',     value: stats?.activeJobs,       Icon: DoneIcon, color: 'text-emerald-800 dark:text-emerald-400' },
+    { label: 'Worker Posts',  value: stats?.totalWorkerPosts, Icon: ApplicationIcon, color: 'text-brand' },
     { label: 'New (7 days)',  value: stats?.recentRegistrations, Icon: NewPersonIcon, color: 'text-blue-600 dark:text-blue-400' },
   ]
 
@@ -66,13 +66,13 @@ const AdminDashboard = () => {
 
       <motion.div {...stagger(0)} className="mb-8">
         <h1 className="text-3xl font-black text-gray-900 dark:text-white">Dashboard</h1>
-        <p className="text-sm text-[#6b7280] mt-1">Welcome back, {admin?.name || admin?.email}.</p>
+        <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">Welcome back, {admin?.name || admin?.email}.</p>
       </motion.div>
 
       <AnimatePresence>
         {error && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-6">
+            className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-700 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-6">
             {error}
           </motion.div>
         )}
@@ -99,7 +99,7 @@ const AdminDashboard = () => {
       {/* System health */}
       {stats?.health && (
         <motion.div {...stagger(1)} className="mb-8 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-5">
-          <p className="text-sm font-bold text-[#6b7280] mb-3">System Health</p>
+          <p className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-3">System Health</p>
           <div className="flex flex-wrap gap-6 text-sm">
             <div className="flex items-center gap-2">
               <span className={`w-2 h-2 rounded-full ${stats.health.db === 'connected' ? 'bg-emerald-500' : 'bg-red-500'}`} />
@@ -114,15 +114,15 @@ const AdminDashboard = () => {
       {/* Recent registrations */}
       {stats?.recentUsers?.length > 0 && (
         <motion.div {...stagger(2)} className="mb-8 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-5">
-          <p className="text-sm font-bold text-[#6b7280] mb-3">Recent Registrations</p>
+          <p className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-3">Recent Registrations</p>
           <div className="divide-y divide-[#e6e8ec] dark:divide-white/8">
             {stats.recentUsers.map((u) => (
               <div key={u._id} className="flex items-center justify-between py-2.5">
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-gray-900 dark:text-white truncate">{u.name}</p>
-                  <p className="text-xs text-[#6b7280] truncate">{u.email}</p>
+                  <p className="text-xs text-gray-600 dark:text-gray-400 truncate">{u.email}</p>
                 </div>
-                <span className="text-[10px] text-[#94a3b8] flex-shrink-0 ml-3">
+                <span className="text-xs text-gray-600 dark:text-gray-400 flex-shrink-0 ml-3">
                   {new Date(u.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
                 </span>
               </div>
@@ -133,11 +133,11 @@ const AdminDashboard = () => {
 
       {/* Management links */}
       <motion.div {...stagger(3)}>
-        <p className="text-sm font-bold text-[#6b7280] mb-4">Management</p>
+        <p className="text-sm font-bold text-gray-600 dark:text-gray-400 mb-4">Management</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[
             { to: '/admin/users', Icon: PeopleIcon, title: 'Manage Users', desc: 'View, suspend, activate, and delete accounts', color: 'text-blue-600 dark:text-blue-400' },
-            { to: '/admin/jobs',  Icon: JobIcon, title: 'Manage Jobs',  desc: 'View and moderate all job listings', color: 'text-emerald-600 dark:text-emerald-400' },
+            { to: '/admin/jobs',  Icon: JobIcon, title: 'Manage Jobs',  desc: 'View and moderate all job listings', color: 'text-emerald-800 dark:text-emerald-400' },
           ].map(({ to, Icon, title, desc, color }) => (
             <Link key={to} to={to}>
               <motion.div whileHover={{ scale: 1.02, y: -2 }} whileTap={{ scale: 0.98 }}
@@ -146,7 +146,7 @@ const AdminDashboard = () => {
                   <Icon className={`w-7 h-7 flex-shrink-0 ${color}`} />
                   <div>
                     <h2 className="font-black text-gray-900 dark:text-white mb-1">{title}</h2>
-                    <p className="text-xs text-[#6b7280] leading-relaxed">{desc}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">{desc}</p>
                   </div>
                 </div>
               </motion.div>

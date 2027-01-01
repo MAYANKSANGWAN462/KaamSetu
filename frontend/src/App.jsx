@@ -2,7 +2,7 @@
 // frontend/src/App.jsx
 // Main app component with all providers and route configuration
 
-import React, { lazy, Suspense } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import {
   BrowserRouter as Router,
   Routes,
@@ -11,13 +11,14 @@ import {
   useLocation,
   useNavigationType,
 } from "react-router-dom";
-import { Toaster } from "react-hot-toast";
+import toast, { Toaster, useToasterStore } from "react-hot-toast";
 import { AnimatePresence, motion } from "framer-motion";
 import { AuthProvider } from "./context/AuthContext";
 import { SocketProvider } from "./context/SocketContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider } from "./context/LanguageContext";
+import { ChoiceProvider, useChoice } from "./context/ChoiceContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminProtectedRoute from "./routes/AdminProtectedRoute";
 import Header from "./components/common/Header";
@@ -31,8 +32,8 @@ const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const Search = lazy(() => import("./pages/Search"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
 const WorkerSetup = lazy(() => import("./pages/WorkerSetup"));
+const WorkerMore = lazy(() => import("./pages/WorkerMore"));
 const WorkerProfile = lazy(() => import("./pages/WorkerProfile"));
 const JobDetails = lazy(() => import("./pages/JobDetails"));
 const MyApplications = lazy(() => import("./pages/MyApplications"));
@@ -57,6 +58,12 @@ const Layout = () => {
   const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password'].some(
     (p) => location.pathname === p || location.pathname.startsWith(p + '/')
   );
+
+  // One message at a time. Several of them cover half of a phone.
+  const { toasts } = useToasterStore();
+  useEffect(() => {
+    toasts.filter((t) => t.visible).slice(1).forEach((t) => toast.dismiss(t.id));
+  }, [toasts]);
 
   const toaster = (
     <Toaster
@@ -119,6 +126,18 @@ const Layout = () => {
   );
 };
 
+// Keeps what follows the "?", so an old link still opens the right list
+const GoTo = ({ path }) => {
+  const { search } = useLocation();
+  return <Navigate to={path + search} replace />;
+};
+
+// /search is an old address. It shows what the person came for.
+const OldSearch = () => {
+  const { wantsWorker } = useChoice();
+  return <GoTo path={wantsWorker ? "/workers" : "/jobs"} />;
+};
+
 // All chats are one page, so switching between them does not load the messenger again.
 const pageKey = (pathname) =>
   pathname.startsWith("/messages") ? "/messages" : pathname;
@@ -151,126 +170,32 @@ const AnimatedRoutes = () => {
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/search" element={<Search />} />
-          <Route path="/jobs" element={<Search />} />
+          <Route path="/jobs" element={<Search key="jobs" kind="jobs" />} />
+          <Route path="/workers" element={<Search key="workers" kind="workers" />} />
           <Route path="/jobs/:id" element={<JobDetails />} />
           <Route path="/worker/:id" element={<WorkerProfile />} />
 
-          {/* Protected Routes */}
+          {/* Everyone signed in may open these, whatever they chose at home */}
           <Route element={<ProtectedRoute />}>
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/worker-dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['worker']}>
-                  <WorkerSetup />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/worker/dashboard"
-              element={
-                <ProtectedRoute allowedRoles={['worker']}>
-                  <WorkerSetup />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/worker-profile"
-              element={
-                <ProtectedRoute allowedRoles={['worker']}>
-                  <WorkerSetup />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/hirer-dashboard"
-              element={
-                <ProtectedRoute>
-                  <Navigate to="/dashboard" replace />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/hirer/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Navigate to="/dashboard" replace />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/post-job"
-              element={
-                <ProtectedRoute allowedRoles={['hirer']}>
-                  <PostJob />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/hirer/post-job"
-              element={
-                <ProtectedRoute allowedRoles={['hirer']}>
-                  <PostJob />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/jobs/:id/edit"
-              element={
-                <ProtectedRoute allowedRoles={['hirer']}>
-                  <PostJob />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/worker/setup"
-              element={
-                <ProtectedRoute allowedRoles={['worker']}>
-                  <WorkerSetup />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/my-jobs"
-              element={
-                <ProtectedRoute allowedRoles={['hirer']}>
-                  <MyJobs />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/my-applications"
-              element={
-                <ProtectedRoute allowedRoles={['worker']}>
-                  <MyApplications />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/messages/:conversationId?"
-              element={
-                <ProtectedRoute>
-                  <Messenger />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <Profile />
-                </ProtectedRoute>
-              }
-            />
+            <Route path="/worker/setup" element={<WorkerSetup />} />
+            <Route path="/worker/more" element={<WorkerMore />} />
+            <Route path="/post-job" element={<PostJob />} />
+            <Route path="/jobs/:id/edit" element={<PostJob />} />
+            <Route path="/my-jobs" element={<MyJobs />} />
+            <Route path="/my-applications" element={<MyApplications />} />
+            <Route path="/messages/:conversationId?" element={<Messenger />} />
+            <Route path="/profile" element={<Profile />} />
           </Route>
+
+          {/* Old addresses, so saved links keep working */}
+          <Route path="/search" element={<OldSearch />} />
+          {["/dashboard", "/hirer-dashboard", "/hirer/dashboard"].map((path) => (
+            <Route key={path} path={path} element={<Navigate to="/" replace />} />
+          ))}
+          {["/worker-dashboard", "/worker/dashboard", "/worker-profile"].map((path) => (
+            <Route key={path} path={path} element={<Navigate to="/worker/setup" replace />} />
+          ))}
+          <Route path="/hirer/post-job" element={<Navigate to="/post-job" replace />} />
 
           {/* Admin — separate auth (AdminAuthContext), not the marketplace guard */}
           <Route path="/admin/login" element={<AdminLogin />} />
@@ -313,11 +238,13 @@ function App() {
       <ThemeProvider>
         <LanguageProvider>
           <AuthProvider>
-            <SocketProvider>
-              <AdminAuthProvider>
-                <Layout />
-              </AdminAuthProvider>
-            </SocketProvider>
+            <ChoiceProvider>
+              <SocketProvider>
+                <AdminAuthProvider>
+                  <Layout />
+                </AdminAuthProvider>
+              </SocketProvider>
+            </ChoiceProvider>
           </AuthProvider>
         </LanguageProvider>
       </ThemeProvider>

@@ -7,7 +7,7 @@ const DUPLICATE = {
   users_google_unique: 'This Google account is already in use',
   worker_profiles_user_unique: 'You already have a worker profile',
   applications_job_worker_unique: 'You have already applied for this job',
-  reviews_job_reviewer_unique: 'You have already reviewed this job',
+  reviews_job_people_unique: 'You have already rated this worker for this job',
   payments_application_unique: 'Payment already logged for this application'
 };
 

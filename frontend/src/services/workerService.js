@@ -41,6 +41,17 @@ class WorkerService {
     }
   }
 
+  // My own work details. Null when there are none yet.
+  async getMyProfile() {
+    try {
+      const response = await api.get('/workers/profile/me');
+      return response.data.data;
+    } catch (error) {
+      if (error.response?.status === 404) return null;
+      throw this.handleError(error);
+    }
+  }
+
   // Create or update worker profile
   async createWorkerProfile(profileData) {
     try {

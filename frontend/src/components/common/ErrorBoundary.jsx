@@ -26,7 +26,7 @@ class ErrorBoundary extends Component {
             <div className="relative w-24 h-24 mx-auto mb-8">
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-red-100 to-orange-100 dark:from-red-500/10 dark:to-orange-500/10 rotate-6" />
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-500/5 dark:to-orange-500/5 flex items-center justify-center">
-                <WarningIcon className="w-10 h-10 text-red-500" />
+                <WarningIcon className="w-10 h-10 text-red-700 dark:text-red-300" />
               </div>
             </div>
 
@@ -34,14 +34,14 @@ class ErrorBoundary extends Component {
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
               Something went wrong
             </h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mb-8">
+            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-8">
               We ran into an unexpected issue. Don't worry — your data is safe. Try refreshing the page or going back to continue.
             </p>
 
             {/* Error details (dev-friendly) */}
             {this.state.error && process.env.NODE_ENV === 'development' && (
               <div className="mb-6 text-left p-4 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20">
-                <p className="text-xs font-mono text-red-600 dark:text-red-400 break-all">
+                <p className="text-xs font-mono text-red-700 dark:text-red-400 break-all">
                   {this.state.error.message}
                 </p>
               </div>
@@ -62,7 +62,7 @@ class ErrorBoundary extends Component {
               <button
                 onClick={() => window.location.reload()}
                 className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white
-                  bg-gradient-to-r from-[#d4963e] to-[#b86e2a]
+                  bg-gradient-to-r from-[#a8601f] to-[#8a4b16]
                  
                   shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35
                   transition-all duration-200"
@@ -72,7 +72,7 @@ class ErrorBoundary extends Component {
             </div>
 
             {/* Support link */}
-            <p className="mt-6 text-xs text-gray-400 dark:text-gray-500">
+            <p className="mt-6 text-xs text-gray-600 dark:text-gray-400">
               Problem persists?{' '}
               <a
                 href="mailto:support@kaamsetu.com"

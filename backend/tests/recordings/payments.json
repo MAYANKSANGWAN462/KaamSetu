@@ -202,6 +202,7 @@
   },
   "mine as a hirer": {
     "body": {
+      "confirmedTotal": 0,
       "data": [
         {
           "_id": "<id 1>",

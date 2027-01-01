@@ -1,16 +1,3 @@
-// /** @type {import('tailwindcss').Config} */
-// export default {
-//   content: [
-//     "./index.html",
-//     "./src/**/*.{js,ts,jsx,tsx}",
-//   ],
-//   theme: {
-//     extend: {},
-//   },
-//   plugins: [],
-// }
-
-
 // frontend/tailwind.config.js
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -24,6 +11,12 @@ export default {
       fontFamily: {
         // The phone's own font. Same list as --sans in src/styles/index.css.
         sans: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Noto Sans"', 'sans-serif'],
+      },
+      // Nothing on the website is smaller than 14px. text-xs is for minor notes, everything
+      // a person must read is text-sm (16px) or larger.
+      fontSize: {
+        xs: ['0.875rem', { lineHeight: '1.25rem' }],
+        sm: ['1rem', { lineHeight: '1.5rem' }],
       },
       // Steps Tailwind does not have. Without them border-white/8 does nothing.
       opacity: {

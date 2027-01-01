@@ -9,8 +9,8 @@ const Footer = () => {
   const currentYear = new Date().getFullYear()
 
   const links = [
-    { label: 'Find Work', href: '/search' },
-    { label: 'Hire Workers', href: '/post-job' },
+    { label: 'Find work', href: '/jobs' },
+    { label: 'Find a worker', href: '/workers' },
     { label: 'Messages', href: '/messages' },
     { label: 'About', href: '#' },
     { label: 'Privacy', href: '#' },
@@ -23,7 +23,7 @@ const Footer = () => {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
 
           {/* Brand (5a font + 5b bridge) */}
-          <Link to="/" className="w-fit">
+          <Link to="/" className="inline-flex min-h-12 w-fit items-center">
             <KaamSetuWordmark size="sm" />
           </Link>
 
@@ -33,7 +33,7 @@ const Footer = () => {
               <Link
                 key={link.label}
                 to={link.href}
-                className="text-sm text-gray-500 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors duration-200"
+                className="inline-flex min-h-12 items-center text-sm text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors duration-200"
               >
                 {link.label}
               </Link>
@@ -43,12 +43,12 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="mt-6 pt-5 border-t border-gray-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2">
-          <p className="text-xs text-gray-400 dark:text-gray-500">
-            © {currentYear} {config.appName}. Made with <HeartIcon className="inline w-3 h-3 text-red-500" /> for India's workforce.
+          <p className="text-xs text-gray-600 dark:text-gray-400">
+            © {currentYear} {config.appName}. Made with <HeartIcon className="inline w-3 h-3 text-red-700 dark:text-red-300" /> for India's workforce.
           </p>
           <a
             href="mailto:support@kaamsetu.com"
-            className="text-xs text-gray-400 dark:text-gray-500 hover:text-amber-600 dark:hover:text-amber-400 transition-colors duration-200"
+            className="inline-flex min-h-12 items-center text-xs text-gray-600 dark:text-gray-400 hover:text-amber-600 dark:hover:text-amber-400 transition-colors duration-200"
           >
             support@kaamsetu.com
           </a>

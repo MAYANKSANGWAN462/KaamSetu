@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import adminService from '../../services/adminService'
 import Page from '../../components/common/Page'
+import AskBox from '../../components/common/AskBox'
 import { JobIcon, SearchIcon } from '../../components/common/icons'
 
 const stagger = (i) => ({
@@ -12,7 +13,7 @@ const stagger = (i) => ({
   transition: { delay: i * 0.07, duration: 0.45, ease: [0.16, 1, 0.3, 1] }
 })
 
-const JOB_STATUSES = ['all', 'open', 'filled', 'in_progress', 'completed', 'cancelled']
+const STATUS_WORDS = { all: 'All', open: 'Open', filled: 'Workers found', in_progress: 'Work going on', completed: 'Work finished', cancelled: 'Closed' }
 
 const ManageJobs = () => {
   const [jobs, setJobs] = useState([])
@@ -20,6 +21,7 @@ const ManageJobs = () => {
   const [filter, setFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [busyId, setBusyId] = useState(null)
+  const [askId, setAskId] = useState(null) // the job that is about to be closed
   const [error, setError] = useState('')
 
   const fetchJobs = useCallback(async () => {
@@ -44,11 +46,11 @@ const ManageJobs = () => {
   }, [fetchJobs])
 
   const handleModerate = async (job, status) => {
-    if (status === 'cancelled' && !window.confirm('Cancel this job post?')) return
     setBusyId(job._id)
     try {
       await adminService.moderateJob(job._id, status)
-      toast.success(`Job ${status}`)
+      toast.success(`Job: ${STATUS_WORDS[status]}`)
+      setAskId(null)
       setJobs((prev) => prev.map((j) => (j._id === job._id ? { ...j, status } : j)))
     } catch (err) {
       toast.error(typeof err === 'string' ? err : 'Failed to moderate job')
@@ -58,12 +60,12 @@ const ManageJobs = () => {
   }
 
   const statusColor = (s) => ({
-    open:        'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400',
+    open:        'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400',
     filled:      'bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400',
     in_progress: 'bg-violet-100 dark:bg-violet-500/15 text-violet-700 dark:text-violet-400',
-    completed:   'bg-[#c8933a]/15 text-[#c8933a]',
+    completed:   'bg-[#c8933a]/15 text-brand',
     cancelled:   'bg-red-100 dark:bg-red-500/15 text-red-700 dark:text-red-400',
-  }[s] || 'bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400')
+  }[s] || 'bg-amber-100 dark:bg-amber-500/15 text-amber-900 dark:text-amber-400')
 
   return (
     <Page width="5xl">
@@ -74,20 +76,20 @@ const ManageJobs = () => {
       <motion.div {...stagger(1)} className="flex flex-col sm:flex-row flex-wrap gap-3 mb-5">
         <div className="relative flex-1 min-w-0 sm:min-w-48">
           <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <SearchIcon className="w-4 h-4 text-[#94a3b8]" />
+            <SearchIcon className="w-4 h-4 text-gray-600 dark:text-gray-400" />
           </div>
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Search jobs…"
-            className="w-full rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-11 pr-4 py-3 text-base text-gray-800 dark:text-gray-200 placeholder:text-[#94a3b8] outline-none focus:border-[#c8933a]/60 transition-all duration-300" />
+            className="w-full rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-11 pr-4 py-3 text-base text-gray-800 dark:text-gray-200 placeholder:text-gray-500 outline-none focus:border-[#c8933a]/60 transition-all duration-300" />
         </div>
         <div className="flex gap-1.5 flex-wrap">
-          {JOB_STATUSES.map((s) => (
+          {Object.keys(STATUS_WORDS).map((s) => (
             <button key={s} onClick={() => setFilter(s)}
-              className={`px-3 py-2 rounded-xl text-xs font-bold capitalize transition-all duration-200 ${
+              className={`min-h-12 px-4 rounded-xl text-sm font-bold transition-all duration-200 ${
                 filter === s
-                  ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white shadow-sm'
-                  : 'bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/50 hover:text-[#c8933a]'
-              }`}>{s}</button>
+                  ? 'bg-gradient-to-br from-[#a8601f] to-[#8a4b16] text-white shadow-sm'
+                  : 'bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-gray-600 dark:text-gray-400 hover:border-[#c8933a]/50 hover:text-[#95541a]'
+              }`}>{STATUS_WORDS[s]}</button>
           ))}
         </div>
       </motion.div>
@@ -95,8 +97,8 @@ const ManageJobs = () => {
       <AnimatePresence>
         {error && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-5">
-            {error} <button onClick={fetchJobs} className="ml-auto underline">Retry</button>
+            className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-700 dark:text-red-400 px-4 py-3 rounded-2xl text-sm font-semibold mb-5">
+            {error} <button onClick={fetchJobs} className="ml-auto min-h-12 px-3 underline">Try again</button>
           </motion.div>
         )}
       </AnimatePresence>
@@ -113,8 +115,8 @@ const ManageJobs = () => {
       ) : jobs.length === 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           className="text-center py-16 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8">
-          <JobIcon className="w-10 h-10 mx-auto mb-3 text-[#c8933a]" />
-          <p className="font-bold text-[#6b7280]">No jobs found</p>
+          <JobIcon className="w-10 h-10 mx-auto mb-3 text-brand" />
+          <p className="font-bold text-gray-600 dark:text-gray-400">No jobs found</p>
         </motion.div>
       ) : (
         <div className="space-y-3">
@@ -127,53 +129,63 @@ const ManageJobs = () => {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex-1 min-w-0 basis-60">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-bold capitalize ${statusColor(job.status)}`}>
-                      {job.status?.replace('_', ' ')}
+                    <span className={`px-2 py-0.5 rounded-full text-sm font-bold ${statusColor(job.status)}`}>
+                      {STATUS_WORDS[job.status] || job.status}
                     </span>
                     {job.category && (
-                      <span className="text-[10px] text-[#6b7280] font-semibold">{job.category}</span>
+                      <span className="text-xs text-gray-600 dark:text-gray-400 font-semibold">{job.category}</span>
                     )}
                   </div>
                   <h3 className="font-bold text-sm text-gray-900 dark:text-white">{job.title}</h3>
                   {job.description && (
-                    <p className="text-xs text-[#6b7280] mt-0.5 line-clamp-1">{job.description}</p>
+                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 line-clamp-1">{job.description}</p>
                   )}
-                  <p className="text-xs text-[#94a3b8] mt-1 flex flex-wrap items-center gap-2">
+                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 flex flex-wrap items-center gap-2">
                     {job.hirerId?.name && <span>by {job.hirerId.name}</span>}
-                    {job.wage?.amount != null && <><span className="text-gray-300 dark:text-white/20">·</span><span>₹{job.wage.amount} {job.wage.unit}</span></>}
-                    {job.location?.address && <><span className="text-gray-300 dark:text-white/20">·</span><span>{job.location.address}</span></>}
-                    {job.createdAt && <><span className="text-gray-300 dark:text-white/20">·</span><span>{new Date(job.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></>}
+                    {job.wage?.amount != null && <><span aria-hidden="true">·</span><span>₹{job.wage.amount} {job.wage.unit}</span></>}
+                    {job.location?.address && <><span aria-hidden="true">·</span><span>{job.location.address}</span></>}
+                    {job.createdAt && <><span aria-hidden="true">·</span><span>{new Date(job.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</span></>}
                   </p>
                 </div>
                 <div className="flex w-full items-center gap-2 sm:w-auto">
                   {job.status !== 'completed' && job.status !== 'cancelled' && (
                     <button
-                      onClick={() => handleModerate(job, 'cancelled')}
+                      onClick={() => setAskId(job._id)}
                       disabled={busyId === job._id}
-                      className="flex-1 sm:flex-none min-h-12 px-4 rounded-xl border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm whitespace-nowrap font-bold hover:bg-red-50 dark:hover:bg-red-500/10 transition-all disabled:opacity-50"
+                      className="flex-1 sm:flex-none min-h-12 px-4 rounded-xl border border-red-200/70 dark:border-red-500/20 text-red-700 dark:text-red-400 text-sm whitespace-nowrap font-bold hover:bg-red-50 dark:hover:bg-red-500/10 transition-all disabled:opacity-50"
                     >
-                      Cancel
+                      Close
                     </button>
                   )}
                   {(job.status === 'cancelled' || job.status === 'completed') && (
                     <button
                       onClick={() => handleModerate(job, 'open')}
                       disabled={busyId === job._id}
-                      className="flex-1 sm:flex-none min-h-12 px-4 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm whitespace-nowrap font-bold hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-all disabled:opacity-50"
+                      className="flex-1 sm:flex-none min-h-12 px-4 rounded-xl border border-emerald-200/70 dark:border-emerald-500/20 text-emerald-800 dark:text-emerald-400 text-sm whitespace-nowrap font-bold hover:bg-emerald-50 dark:hover:bg-emerald-500/10 transition-all disabled:opacity-50"
                     >
-                      Reopen
+                      Open again
                     </button>
                   )}
                   {job.status === 'in_progress' && (
                     <button
                       onClick={() => handleModerate(job, 'completed')}
                       disabled={busyId === job._id}
-                      className="flex-1 sm:flex-none min-h-12 px-4 rounded-xl border border-[#c8933a]/40 text-[#c8933a] text-sm whitespace-nowrap font-bold hover:bg-[#c8933a]/5 transition-all disabled:opacity-50"
+                      className="flex-1 sm:flex-none min-h-12 px-4 rounded-xl border border-[#c8933a]/40 text-brand text-sm whitespace-nowrap font-bold hover:bg-[#c8933a]/5 transition-all disabled:opacity-50"
                     >
-                      Mark Complete
+                      Work finished
                     </button>
                   )}
                 </div>
+                {askId === job._id && (
+                  <AskBox
+                    question={`Close "${job.title}"?`}
+                    note="You can open it again later."
+                    yes="Yes, close it"
+                    busy={busyId === job._id}
+                    onNo={() => setAskId(null)}
+                    onYes={() => handleModerate(job, 'cancelled')}
+                  />
+                )}
               </div>
             </motion.div>
           ))}

@@ -10,7 +10,7 @@ const {
   getJobPayments,
   getApplicationPayment
 } = require('../controllers/paymentController');
-const { protect, requireMode } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 
 // ── Razorpay webhook — no auth; rawBody is saved by express.json verify in server.js ──
 router.post('/webhook', handleWebhook);
@@ -19,17 +19,17 @@ router.post('/webhook', handleWebhook);
 router.use(protect);
 
 router.get('/mine', getMyPayments);
-router.get('/job/:jobId', requireMode('hirer'), getJobPayments);
+router.get('/job/:jobId', getJobPayments);
 router.get('/application/:applicationId', getApplicationPayment);
 
 // Cash payment
-router.post('/', requireMode('hirer'), logPayment);
+router.post('/', logPayment);
 
 // Online payment (Razorpay)
-router.post('/create-order', requireMode('hirer'), createOrder);
-router.post('/verify', requireMode('hirer'), verifyPayment);
+router.post('/create-order', createOrder);
+router.post('/verify', verifyPayment);
 
 // Worker confirms cash receipt
-router.put('/:id/confirm', requireMode('worker'), confirmPayment);
+router.put('/:id/confirm', confirmPayment);
 
 module.exports = router;

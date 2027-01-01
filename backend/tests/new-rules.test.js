@@ -76,7 +76,7 @@ test('reviews at once: one for each job, and every star is counted', async () =>
   const review = (as, body) => t.call('POST', '/api/reviews', { as, body: { workerId: rated.id, ...body } });
   const answers = await Promise.all([5, 5, 5].map((rating) => review(hirer, { jobId: job._id, rating })));
   assert.deepEqual(statuses(answers), [201, 409, 409]);
-  t.expect(answers.find((a) => a.status === 409), 409, 'You have already reviewed this job');
+  t.expect(answers.find((a) => a.status === 409), 409, 'You have already rated this worker for this job');
 
   const hirers = await Promise.all([t.person('hirer'), t.person('hirer'), t.person('hirer')]);
   await Promise.all(hirers.map((h) => t.contact(h, rated)));

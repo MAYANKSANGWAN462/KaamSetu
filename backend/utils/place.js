@@ -23,4 +23,7 @@ function readPlace(place) {
   };
 }
 
-module.exports = { readPosition, readPlace };
+/** The city typed into a search. Undefined, so no filter, for nothing and for a list. */
+const readCity = (value) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 120) : undefined);
+
+module.exports = { readPosition, readPlace, readCity };

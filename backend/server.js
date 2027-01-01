@@ -18,6 +18,7 @@ const messageRoutes = require('./routes/messageRoutes');
 const applicationRoutes = require('./routes/applicationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const homeRoutes = require('./routes/homeRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { initSocket, handleSocketConnection } = require('./config/socket');
 const { db, databaseName, checkDatabase } = require('./db');
@@ -119,6 +120,7 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/home', homeRoutes);
 
 /* ===================== ERROR HANDLING ===================== */
 

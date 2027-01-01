@@ -11,3 +11,4 @@ export { default as reviewService } from './reviewService';
 export { default as messageService } from './messageService';
 export { default as applicationService } from './applicationService';
 export { default as paymentService } from './paymentService';
+export { default as homeService } from './homeService';

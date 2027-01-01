@@ -3,6 +3,7 @@ import React, { createContext, useState, useEffect, useContext } from "react";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { authService } from "../services";
+import { errorText } from "../utils/errors";
 
 export const AuthContext = createContext();
 
@@ -85,24 +86,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const switchActiveMode = async (mode) => {
-    if (!["worker", "hirer"].includes(mode)) {
-      return { success: false, message: "Invalid mode" };
-    }
-    try {
-      await authService.updateActiveMode(mode);
-      await loadUser();
-      return { success: true };
-    } catch (error) {
-      const message =
-        error?.response?.data?.message ||
-        (typeof error === "string" ? error : error?.message) ||
-        "Could not update mode";
-      toast.error(message);
-      return { success: false, message };
-    }
-  };
-
   const login = async (email, password) => {
     try {
       const responseData = await authService.login({ email, password });
@@ -118,10 +101,10 @@ export const AuthProvider = ({ children }) => {
 
       await loadUser();
 
-      toast.success("Login successful!");
+      toast.success("You are signed in");
       return { success: true, role: userData.role };
     } catch (error) {
-      const message = error?.response?.data?.message || error || "Login failed";
+      const message = errorText(error, "You could not be signed in. Please try again.");
       toast.error(message);
       return { success: false, message };
     }
@@ -152,13 +135,11 @@ export const AuthProvider = ({ children }) => {
 
       await loadUser();
 
-      toast.success("Google login successful!");
+      toast.success("You are signed in");
       return { success: true, role: userData.role };
     } catch (error) {
       const message =
-        error?.response?.data?.message ||
-        error?.message ||
-        "Google login failed";
+        errorText(error, "Signing in with Google did not work. Please try again.");
 
       toast.error(message);
       return { success: false, message };
@@ -182,11 +163,11 @@ export const AuthProvider = ({ children }) => {
 
       await loadUser();
 
-      toast.success("Registration successful!");
+      toast.success("Your account is ready");
       return { success: true, role: newUser.role };
     } catch (error) {
       const message =
-        error?.response?.data?.message || error || "Registration failed";
+        errorText(error, "Your account was not made. Please try again.");
       toast.error(message);
       return { success: false, message };
     }
@@ -200,7 +181,7 @@ export const AuthProvider = ({ children }) => {
     }
     delete axios.defaults.headers.common["Authorization"];
     setUser(null);
-    toast.success("Logged out successfully");
+    toast.success("You are signed out");
   };
 
   const refreshUser = async () => {
@@ -211,11 +192,11 @@ export const AuthProvider = ({ children }) => {
     try {
       await authService.updateProfile(profileData);
       await loadUser();
-      toast.success("Profile updated");
+      toast.success("Your details are saved");
       return { success: true };
     } catch (error) {
       const message =
-        error?.response?.data?.message || error || "Profile update failed";
+        errorText(error, "Your details were not saved. Please try again.");
       toast.error(message);
       return { success: false, message };
     }
@@ -229,7 +210,6 @@ export const AuthProvider = ({ children }) => {
     logout,
     refreshUser,
     updateProfile,
-    switchActiveMode,
     googleLogin,
     isAuthenticated: !!user,
   };

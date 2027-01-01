@@ -6,13 +6,13 @@ const {
   updateReview,
   deleteReview
 } = require('../controllers/reviewController');
-const { protect, requireMode } = require('../middleware/authMiddleware');
+const { protect } = require('../middleware/authMiddleware');
 
 // Public routes
 router.get('/worker/:workerId', getWorkerReviews);
 
 // Protected routes
-router.post('/',    protect, requireMode('hirer'), createReview);
+router.post('/',    protect, createReview);
 router.put('/:id',  protect, updateReview);
 router.delete('/:id', protect, deleteReview);
 

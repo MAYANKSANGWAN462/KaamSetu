@@ -2,6 +2,7 @@
 // Axios instance with interceptors - Industry standard pattern
 
 import axios from 'axios';
+import { loginPath } from '../utils/afterLogin';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5001') + '/api';
 
@@ -38,7 +39,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && !isAuthRequest) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
-      window.location.href = '/login';
+      window.location.href = loginPath(window.location.pathname + window.location.search);
     }
     return Promise.reject(error);
   }

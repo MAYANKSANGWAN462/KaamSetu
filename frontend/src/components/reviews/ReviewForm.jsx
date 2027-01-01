@@ -1,134 +1,44 @@
-// frontend/src/components/reviews/ReviewForm.jsx
+// Purpose: How was this worker? Stars are enough, words are optional.
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import toast from 'react-hot-toast'
+import { reviewService } from '../../services'
+import { errorText } from '../../utils/errors'
+import { LoadingIcon } from '../common/icons'
 import RatingStars from './RatingStars'
-import { CheckIcon, LoadingIcon } from '../common/icons'
 
-const QUICK_PROMPTS = [
-  'Great work ethic!',
-  'Very punctual',
-  'Skilled & professional',
-  'Would hire again',
-  'Good communication',
-]
-
-const ReviewForm = ({ onSubmit, loading }) => {
+const ReviewForm = ({ workerId, workerName, jobId, onDone }) => {
   const [rating, setRating] = useState(0)
   const [comment, setComment] = useState('')
+  const [saving, setSaving] = useState(false)
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    if (rating === 0) return
-    onSubmit({ rating, comment })
+  const save = async (event) => {
+    event.preventDefault()
+    setSaving(true)
+    try {
+      await reviewService.createReview({ workerId, jobId, rating, comment: comment.trim() })
+      toast.success('Thank you. Your stars are saved.')
+      onDone()
+    } catch (error) {
+      toast.error(errorText(error))
+      setSaving(false)
+    }
   }
-
-  const appendPrompt = (prompt) => {
-    setComment(prev =>
-      prev ? `${prev.trim()} ${prompt}` : prompt
-    )
-  }
-
-  const ratingBg = [
-    '',
-    'from-red-50 to-rose-50 dark:from-red-900/10 dark:to-rose-900/10',
-    'from-orange-50 to-amber-50 dark:from-orange-900/10 dark:to-amber-900/10',
-    'from-yellow-50 to-amber-50 dark:from-yellow-900/10 dark:to-amber-900/10',
-    'from-lime-50 to-green-50 dark:from-lime-900/10 dark:to-green-900/10',
-    'from-emerald-50 to-teal-50 dark:from-emerald-900/10 dark:to-teal-900/10',
-  ]
 
   return (
-    <motion.form
-      onSubmit={handleSubmit}
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="space-y-5"
-    >
-      {/* Rating section */}
-      <motion.div
-        animate={{
-          background: rating > 0 ? undefined : undefined,
-        }}
-        className={`p-5 rounded-2xl border transition-all duration-500 bg-gradient-to-br ${
-          rating > 0
-            ? ratingBg[rating]
-            : 'from-gray-50 to-gray-50 dark:from-gray-800/40 dark:to-gray-800/40'
-        } border-gray-100 dark:border-gray-700`}
-      >
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-3">
-          How would you rate this worker?
-        </label>
-        <RatingStars rating={rating} interactive onChange={setRating} size="lg" />
-        {rating === 0 && (
-          <p className="text-xs text-gray-400 dark:text-gray-500 mt-2">
-            Tap a star to rate
-          </p>
-        )}
-      </motion.div>
-
-      {/* Comment */}
-      <div>
-        <label className="block text-sm font-bold text-gray-700 dark:text-gray-300 mb-2">
-          Your Review
-        </label>
-
-        {/* Quick prompts */}
-        <div className="flex flex-wrap gap-1.5 mb-2.5">
-          {QUICK_PROMPTS.map((prompt) => (
-            <motion.button
-              key={prompt}
-              type="button"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.97 }}
-              onClick={() => appendPrompt(prompt)}
-              className="px-3 py-1.5 text-xs font-medium rounded-full border border-orange-200 dark:border-orange-700/50 text-orange-600 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 hover:bg-orange-100 dark:hover:bg-orange-900/40 transition-all duration-150"
-            >
-              + {prompt}
-            </motion.button>
-          ))}
-        </div>
-
-        <textarea
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          rows={4}
-          placeholder="Share your experience working with this person…"
-          className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 text-base placeholder-gray-400 dark:placeholder-gray-600 resize-none focus:outline-none focus:ring-2 focus:ring-orange-400/50 focus:border-orange-400 transition-all duration-200 leading-relaxed"
-          required
-        />
-
-        {/* Character count */}
-        <div className="flex justify-end mt-1">
-          <span className={`text-xs ${comment.length > 400 ? 'text-orange-500' : 'text-gray-400'}`}>
-            {comment.length} chars
-          </span>
-        </div>
-      </div>
-
-      {/* Submit */}
-      <motion.button
-        type="submit"
-        disabled={loading || rating === 0}
-        whileHover={{ scale: loading || rating === 0 ? 1 : 1.01 }}
-        whileTap={{ scale: loading || rating === 0 ? 1 : 0.98 }}
-        className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-base font-bold shadow-lg shadow-orange-200 dark:shadow-orange-900/40 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {loading ? (
-          <span className="flex items-center justify-center gap-2">
-            <LoadingIcon className="animate-spin w-5 h-5" />
-            Submitting…
-          </span>
-        ) : rating === 0 ? (
-          'Select a rating first'
-        ) : (
-          <span className="flex items-center justify-center gap-2">
-            <CheckIcon className="w-5 h-5" />
-            Submit Review
-          </span>
-        )}
-      </motion.button>
-    </motion.form>
+    <form onSubmit={save} className="space-y-3 border-t border-gray-200 pt-4 dark:border-white/10">
+      <p className="text-base font-bold text-title">How was the work of {workerName}?</p>
+      <RatingStars rating={rating} onChange={setRating} />
+      {rating > 0 && (
+        <>
+          <label htmlFor={`comment-${workerId}`} className="field-label">A few words. You can leave this empty.</label>
+          <textarea id={`comment-${workerId}`} rows={2} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} className="field resize-none" />
+          <button type="submit" disabled={saving} className="btn btn-main w-full">
+            {saving && <LoadingIcon className="h-5 w-5 animate-spin" />}
+            {saving ? 'Saving…' : 'Give stars'}
+          </button>
+        </>
+      )}
+    </form>
   )
 }
 

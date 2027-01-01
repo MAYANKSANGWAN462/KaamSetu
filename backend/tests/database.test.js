@@ -131,7 +131,7 @@ test('one of each, and as many as allowed where there is no job', async () => {
   await refused(profile({}), 'worker_profiles_user_unique');
 
   await review({ job_id: job })();
-  await refused(() => review({ job_id: job })(), 'reviews_job_reviewer_unique');
+  await refused(() => review({ job_id: job })(), 'reviews_job_people_unique');
   await review({})();
   await review({})();
 
@@ -179,7 +179,7 @@ test('every table change can be taken back and applied again, and the server wai
   const count = require('fs').readdirSync(require('path').join(__dirname, '../db/migrations')).length;
   try {
     const one = await runScript('db/cli.js', ['rollback']);
-    assert.match(one.output, /Taken back: 008_payments/);
+    assert.match(one.output, /Taken back: 009_review_each_worker/);
 
     const start = await runScript('server.js');
     assert.equal(start.code, 1);
