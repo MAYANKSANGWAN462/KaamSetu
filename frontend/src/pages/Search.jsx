@@ -11,6 +11,10 @@ import { JOB_CATEGORIES, SKILL_LIST } from '../utils/constants'
 import useGeolocation from '../hooks/useGeolocation'
 import api from '../services/api'
 import Page from '../components/common/Page'
+import {
+  CloseIcon, ErrorIcon, ExpandIcon, FilterIcon, JobIcon, LoadingIcon, SearchIcon, StarIcon,
+  WorkerIcon, categoryIcon,
+} from '../components/common/icons'
 
 const WAGE_MAX = 5000
 const RATING_OPTIONS = [1, 2, 3, 4, 5]
@@ -70,13 +74,10 @@ const StarRating = ({ value, onChange }) => (
     {RATING_OPTIONS.map(star => (
       <button key={star} type="button" onClick={() => onChange(star === value ? 0 : star)}
         className="transition-all duration-200 hover:scale-110">
-        <svg className={`w-6 h-6 ${star <= value ? 'text-[#c8933a]' : 'text-[#e6e8ec] dark:text-white/10'}`}
-          fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
+        <StarIcon className={`w-6 h-6 ${star <= value ? 'text-[#c8933a]' : 'text-[#e6e8ec] dark:text-white/10'}`} />
       </button>
     ))}
-    {value > 0 && <span className="text-xs font-semibold text-[#6b7280] self-center ml-1">{value}★ & above</span>}
+    {value > 0 && <span className="text-xs font-semibold text-[#6b7280] self-center ml-1 inline-flex items-center gap-1">{value} <StarIcon className="w-3 h-3" /> & above</span>}
   </div>
 )
 
@@ -231,14 +232,14 @@ const Search = () => {
 
       {/* Sort */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Sort By</p>
+        <p className="text-sm font-bold text-[#6b7280] mb-3">Sort By</p>
         <ChipGroup options={SORT_OPTIONS} selected={filters.sort} onToggle={v => set('sort', v)} />
       </div>
       <div className="h-px bg-[#e6e8ec] dark:bg-white/8" />
 
       {/* Category */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Category</p>
+        <p className="text-sm font-bold text-[#6b7280] mb-3">Category</p>
         <div className="flex flex-wrap gap-2 max-h-44 overflow-y-auto">
           <button type="button" onClick={() => set('categories', [])}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
@@ -249,13 +250,14 @@ const Search = () => {
           {(JOB_CATEGORIES || []).map(cat => {
             const val = typeof cat === 'string' ? cat : cat.value
             const lbl = typeof cat === 'string' ? cat : cat.label
+            const Icon = categoryIcon(val)
             return (
               <button key={val} type="button" onClick={() => toggleCategory(val)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
                   filters.categories.includes(val)
                     ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] border-transparent text-white shadow-sm'
                     : 'bg-[#f6f7f9] dark:bg-white/[0.04] border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/50 hover:text-[#c8933a]'
-                }`}>{lbl}</button>
+                }`}><Icon className="w-3.5 h-3.5" />{lbl}</button>
             )
           })}
         </div>
@@ -264,7 +266,7 @@ const Search = () => {
 
       {/* Distance */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Distance</p>
+        <p className="text-sm font-bold text-[#6b7280] mb-3">Distance</p>
         <div className="flex gap-2 flex-wrap">
           {[5, 10, 25, 50, 100].map(d => (
             <button key={d} type="button" onClick={() => set('distance', d)}
@@ -280,7 +282,7 @@ const Search = () => {
 
       {/* Max Wage */}
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Max Wage / Day</p>
+        <p className="text-sm font-bold text-[#6b7280] mb-3">Max Wage / Day</p>
         <RangeSlider min={0} max={WAGE_MAX} value={filters.maxWage} onChange={v => set('maxWage', v)} />
       </div>
 
@@ -289,7 +291,7 @@ const Search = () => {
         <>
           <div className="h-px bg-[#e6e8ec] dark:bg-white/8" />
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">
+            <p className="text-sm font-bold text-[#6b7280] mb-3">
               Skills {filters.skills.length > 0 && <span className="text-[#c8933a]">({filters.skills.length})</span>}
             </p>
             {filters.skills.length > 0 && (
@@ -299,9 +301,7 @@ const Search = () => {
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#c8933a]/10 border border-[#c8933a]/20 text-xs font-semibold text-[#c8933a]">
                     {skill}
                     <button onClick={() => removeSkill(skill)} className="text-[#c8933a]/60 hover:text-red-500">
-                      <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
+                      <CloseIcon className="w-3 h-3" />
                     </button>
                   </span>
                 ))}
@@ -325,13 +325,13 @@ const Search = () => {
           <div className="h-px bg-[#e6e8ec] dark:bg-white/8" />
 
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Minimum Rating</p>
+            <p className="text-sm font-bold text-[#6b7280] mb-3">Minimum Rating</p>
             <StarRating value={filters.minRating} onChange={v => set('minRating', v)} />
           </div>
           <div className="h-px bg-[#e6e8ec] dark:bg-white/8" />
 
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Availability</p>
+            <p className="text-sm font-bold text-[#6b7280] mb-3">Availability</p>
             <ChipGroup
               options={[{ value: 'all', label: 'All' }, { value: 'available', label: 'Available Now' }]}
               selected={filters.availability}
@@ -353,7 +353,6 @@ const Search = () => {
     </div>
   )
 
-  const modeLabel = !user ? null : user.activeMode === 'worker' ? 'Jobs near you' : 'Available workers'
 
   return (
     <Page width="6xl">
@@ -363,9 +362,6 @@ const Search = () => {
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} className="mb-6">
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
           <div>
-            {modeLabel && (
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">{modeLabel}</p>
-            )}
             <h1 className="text-2xl font-black text-gray-900 dark:text-white">
               {searchType === 'jobs' ? 'Find Jobs' : 'Find Workers'}
             </h1>
@@ -377,13 +373,13 @@ const Search = () => {
           {/* Tab switcher — unauthenticated only */}
           {!user && (
             <div className="flex gap-1 p-1 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/10">
-              {[{ val: 'jobs', label: '💼 Jobs' }, { val: 'workers', label: '👷 Workers' }].map(({ val, label }) => (
+              {[{ val: 'jobs', label: 'Jobs', Icon: JobIcon }, { val: 'workers', label: 'Workers', Icon: WorkerIcon }].map(({ val, label, Icon }) => (
                 <button key={val} onClick={() => setTabType(val)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all duration-300 ${
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all duration-300 ${
                     tabType === val
                       ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white shadow-sm'
                       : 'text-[#6b7280] hover:text-[#c8933a]'
-                  }`}>{label}</button>
+                  }`}><Icon className="w-4 h-4" />{label}</button>
               ))}
             </div>
           )}
@@ -391,10 +387,7 @@ const Search = () => {
           {/* Mobile filter toggle */}
           <button onClick={() => setSidebarOpen(p => !p)}
             className="lg:hidden flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-sm font-semibold text-gray-700 dark:text-gray-300">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-            </svg>
+            <FilterIcon className="w-4 h-4" />
             Filters
             {activeFilterCount > 0 && (
               <span className="w-5 h-5 rounded-full bg-[#c8933a] text-white text-[10px] font-black flex items-center justify-center">
@@ -407,9 +400,7 @@ const Search = () => {
         {/* Keyword search */}
         <div className="relative max-w-xl">
           <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <svg className="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <SearchIcon className="w-4 h-4 text-[#94a3b8]" />
           </div>
           <input type="text" value={filters.keyword} onChange={e => set('keyword', e.target.value)}
             placeholder={searchType === 'jobs' ? 'Search jobs by title or description…' : 'Search workers by skill or category…'}
@@ -417,9 +408,7 @@ const Search = () => {
           {filters.keyword && (
             <button onClick={() => set('keyword', '')}
               className="absolute right-4 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#c8933a] transition-colors duration-200">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <CloseIcon className="w-4 h-4" />
             </button>
           )}
         </div>
@@ -446,9 +435,7 @@ const Search = () => {
                   <h3 className="text-lg font-black text-gray-900 dark:text-white">Filters</h3>
                   <button onClick={() => setSidebarOpen(false)}
                     className="h-12 px-4 gap-2 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-base font-semibold text-gray-700 dark:text-gray-200">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <CloseIcon className="w-4 h-4" />
                     Close
                   </button>
                 </div>
@@ -466,9 +453,7 @@ const Search = () => {
             {error && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-5">
-                <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
+                <ErrorIcon className="w-4 h-4 flex-shrink-0" />
                 {error}
                 <button onClick={() => fetchResults(filters, 1)} className="ml-auto underline">Retry</button>
               </motion.div>
@@ -482,7 +467,7 @@ const Search = () => {
           ) : results.length === 0 ? (
             <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
               className="text-center py-20 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8">
-              <span className="text-5xl block mb-3">🔍</span>
+              <SearchIcon className="w-10 h-10 mx-auto mb-3 text-[#c8933a]" />
               <p className="font-bold text-gray-700 dark:text-gray-300 text-lg mb-1">No results found</p>
               <p className="text-sm text-[#6b7280] mb-5">Try adjusting your filters or broadening your search.</p>
               <button onClick={clearFilters}
@@ -510,8 +495,8 @@ const Search = () => {
                     onClick={loadMore} disabled={loading}
                     className="flex items-center gap-2 px-8 py-3.5 rounded-2xl border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/[0.04] text-sm font-bold text-gray-700 dark:text-gray-300 hover:border-[#c8933a]/50 hover:text-[#c8933a] transition-all duration-300 disabled:opacity-50">
                     {loading
-                      ? <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24"><circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"/><path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                      : <>Load more <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7"/></svg></>
+                      ? <LoadingIcon className="animate-spin w-4 h-4" />
+                      : <>Load more <ExpandIcon className="w-4 h-4" /></>
                     }
                   </motion.button>
                 </div>

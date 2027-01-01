@@ -3,6 +3,7 @@
 import { Link } from 'react-router-dom'
 import { config } from '../../config'
 import KaamSetuWordmark from './KaamSetuWordmark'
+import { HeartIcon } from './icons'
 
 const Footer = () => {
   const currentYear = new Date().getFullYear()
@@ -43,7 +44,7 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="mt-6 pt-5 border-t border-gray-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-400 dark:text-gray-500">
-            © {currentYear} {config.appName}. Made with ❤️ for India's workforce.
+            © {currentYear} {config.appName}. Made with <HeartIcon className="inline w-3 h-3 text-red-500" /> for India's workforce.
           </p>
           <a
             href="mailto:support@kaamsetu.com"

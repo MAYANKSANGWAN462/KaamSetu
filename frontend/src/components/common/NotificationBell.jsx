@@ -6,6 +6,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
 import { useSocket } from '../../context/SocketContext'
 import toast from 'react-hot-toast'
+import {
+  ApplicationIcon, CancelledIcon, ContactIcon, DoneIcon, MessageIcon, NotificationIcon,
+  RefusedIcon,
+} from './icons'
 
 const MAX_STORED = 30
 
@@ -32,13 +36,22 @@ const formatTime = (iso) => {
 }
 
 const ICONS = {
-  newApplication:       { emoji: '📋', color: 'bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400' },
-  applicationAccepted:  { emoji: '✅', color: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' },
-  applicationRejected:  { emoji: '❌', color: 'bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400' },
-  hirerContact:         { emoji: '👋', color: 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400' },
-  newMessage:           { emoji: '💬', color: 'bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400' },
-  jobCancelled:         { emoji: '🚫', color: 'bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400' },
-  applicationStatus:    { emoji: '🔔', color: 'bg-[#f6f7f9] dark:bg-white/[0.06] text-[#c8933a]' },
+  newApplication:       { Icon: ApplicationIcon, color: 'bg-blue-100 dark:bg-blue-500/15 text-blue-600 dark:text-blue-400' },
+  applicationAccepted:  { Icon: DoneIcon, color: 'bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400' },
+  applicationRejected:  { Icon: RefusedIcon, color: 'bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400' },
+  hirerContact:         { Icon: ContactIcon, color: 'bg-amber-100 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400' },
+  newMessage:           { Icon: MessageIcon, color: 'bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400' },
+  jobCancelled:         { Icon: CancelledIcon, color: 'bg-red-100 dark:bg-red-500/15 text-red-600 dark:text-red-400' },
+  applicationStatus:    { Icon: NotificationIcon, color: 'bg-[#f6f7f9] dark:bg-white/[0.06] text-[#c8933a]' },
+}
+
+const toastIcon = (type) => {
+  const { Icon, color } = ICONS[type]
+  return (
+    <span className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${color}`}>
+      <Icon className="w-4 h-4" />
+    </span>
+  )
 }
 
 const NotificationBell = () => {
@@ -81,7 +94,7 @@ const NotificationBell = () => {
         createdAt: new Date().toISOString(),
       }
       addNotif(notif)
-      toast(notif.body, { icon: '📋', duration: 4000,
+      toast(notif.body, { icon: toastIcon('newApplication'), duration: 4000,
         style: { background: '#fffbf5', border: '1px solid #e6e8ec', color: '#333' } })
     }
 
@@ -95,7 +108,7 @@ const NotificationBell = () => {
         createdAt: new Date().toISOString(),
       }
       addNotif(notif)
-      toast(notif.body, { icon: '👋', duration: 4000,
+      toast(notif.body, { icon: toastIcon('hirerContact'), duration: 4000,
         style: { background: '#fffbf5', border: '1px solid #e6e8ec', color: '#333' } })
     }
 
@@ -106,7 +119,7 @@ const NotificationBell = () => {
         id: `${Date.now()}`,
         type: accepted ? 'applicationAccepted' : 'applicationRejected',
         read: false,
-        title: accepted ? 'Application Accepted! 🎉' : 'Application Update',
+        title: accepted ? 'Application Accepted!' : 'Application Update',
         body: accepted
           ? 'A hirer accepted your application. You can now chat!'
           : 'Your application was not selected this time.',
@@ -115,7 +128,7 @@ const NotificationBell = () => {
       }
       addNotif(notif)
       toast(notif.body, {
-        icon: accepted ? '✅' : '❌', duration: 5000,
+        icon: toastIcon(notif.type), duration: 5000,
         style: { background: accepted ? '#f0fdf4' : '#fef2f2',
           border: `1px solid ${accepted ? '#bbf7d0' : '#fecaca'}`,
           color: '#333' }
@@ -132,7 +145,7 @@ const NotificationBell = () => {
         createdAt: new Date().toISOString(),
       }
       addNotif(notif)
-      toast(notif.body, { icon: '🚫', duration: 4000,
+      toast(notif.body, { icon: toastIcon('jobCancelled'), duration: 4000,
         style: { background: '#fef2f2', border: '1px solid #fecaca', color: '#333' } })
     }
 
@@ -149,7 +162,7 @@ const NotificationBell = () => {
         createdAt: payload.createdAt || new Date().toISOString(),
       }
       addNotif(notif)
-      toast(notif.body, { icon: '💬', duration: 4000,
+      toast(notif.body, { icon: toastIcon('newMessage'), duration: 4000,
         style: { background: '#fffbf5', border: '1px solid #e6e8ec', color: '#333' } })
     }
 
@@ -210,10 +223,7 @@ const NotificationBell = () => {
         className="relative w-9 h-9 rounded-xl border border-[#e6e8ec] dark:border-white/10 bg-white dark:bg-white/[0.04] flex items-center justify-center text-[#6b7280] hover:text-[#c8933a] hover:border-[#c8933a]/40 transition-all duration-200"
         aria-label="Notifications"
       >
-        <svg className="w-4.5 h-4.5 w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-        </svg>
+        <NotificationIcon className="w-4.5 h-4.5 w-[18px] h-[18px]" />
 
         {/* Unread badge */}
         <AnimatePresence>
@@ -268,7 +278,7 @@ const NotificationBell = () => {
             <div className="max-h-[min(380px,60vh)] overflow-y-auto divide-y divide-[#e6e8ec] dark:divide-white/8">
               {notifs.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-center px-6">
-                  <span className="text-3xl mb-2">🔔</span>
+                  <NotificationIcon className="w-8 h-8 mb-3 text-[#c8933a]" />
                   <p className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">All caught up!</p>
                   <p className="text-xs text-[#6b7280]">Notifications will appear here when someone applies or messages you.</p>
                 </div>
@@ -284,7 +294,7 @@ const NotificationBell = () => {
                       }`}
                     >
                       <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-sm flex-shrink-0 ${icon.color}`}>
-                        {icon.emoji}
+                        <icon.Icon className="w-4 h-4" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className={`text-xs font-bold truncate ${!notif.read ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-300'}`}>

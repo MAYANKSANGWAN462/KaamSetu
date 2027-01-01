@@ -5,6 +5,10 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { jobService } from '../services'
 import { useAuth } from '../context/AuthContext'
 import Page from '../components/common/Page'
+import {
+  BackIcon, CalendarIcon, CategoryIcon, DoneIcon, EditIcon, EmptyIcon, LoadingIcon,
+  LocationIcon, MessageIcon, PeopleIcon, TimeIcon,
+} from '../components/common/icons'
 
 const StatusBadge = ({ status }) => {
   const map = {
@@ -27,7 +31,7 @@ const InfoRow = ({ icon, label, value }) => (
       {icon}
     </div>
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7280] dark:text-gray-600 mb-0.5">{label}</p>
+      <p className="text-sm font-bold text-[#6b7280] dark:text-gray-600 mb-0.5">{label}</p>
       <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{value || '—'}</p>
     </div>
   </div>
@@ -165,9 +169,7 @@ const JobDetails = () => {
                   onClick={() => navigate(-1)}
                   className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] hover:text-[#c8933a] transition-colors duration-200 mb-3"
                 >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-                  </svg>
+                  <BackIcon className="w-3.5 h-3.5" />
                   Back
                 </button>
                 <div className="flex flex-wrap items-center gap-2 mb-2">
@@ -182,11 +184,7 @@ const JobDetails = () => {
                   {job.title}
                 </h1>
                 <p className="flex items-center gap-1.5 mt-2 text-sm text-[#6b7280]">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
+                  <LocationIcon className="w-4 h-4" />
                   {/* FIX: model stores location.address not location.city */}
                   {job.location?.address || job.location?.city || 'Location not specified'}
                 </p>
@@ -194,7 +192,7 @@ const JobDetails = () => {
 
               {/* Wage */}
               <div className="bg-gradient-to-br from-[#f6f7f9] to-[#eef0f3] dark:from-white/[0.06] dark:to-white/[0.03] w-full sm:w-auto rounded-2xl border border-[#e6e8ec] dark:border-white/10 px-5 py-3 sm:px-6 sm:py-4 sm:text-right">
-                <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7280] mb-1">Wage</p>
+                <p className="text-sm font-bold text-[#6b7280] mb-1">Wage</p>
                 <p className="text-2xl font-black text-[#c8933a]">
                   ₹{job.wage?.amount || 0}
                 </p>
@@ -215,17 +213,12 @@ const JobDetails = () => {
                   >
                     {applying ? (
                       <>
-                        <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                          <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                          <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                        </svg>
+                        <LoadingIcon className="animate-spin w-4 h-4" />
                         Applying…
                       </>
                     ) : (
                       <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
+                        <DoneIcon className="w-4 h-4" />
                         Apply Now
                       </>
                     )}
@@ -238,18 +231,13 @@ const JobDetails = () => {
                     onClick={() => navigate(`/messages/${conversationId}`)}
                     className="flex items-center gap-2 px-6 py-3 rounded-2xl border border-[#c8933a]/50 text-[#c8933a] font-bold text-sm hover:bg-[#c8933a]/5 transition-all duration-300"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
-                        d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                    </svg>
+                    <MessageIcon className="w-4 h-4" />
                     Message Hirer
                   </motion.button>
                 )}
                 {hasInteraction && (
                   <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 font-semibold">
-                    <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                    </svg>
+                    <DoneIcon className="w-4 h-4" />
                     Application submitted
                   </div>
                 )}
@@ -265,9 +253,7 @@ const JobDetails = () => {
                   onClick={() => navigate(`/jobs/${job._id}/edit`)}
                   className="flex items-center gap-2 px-5 py-2.5 rounded-2xl border border-[#c8933a]/50 text-[#c8933a] font-bold text-sm hover:bg-[#c8933a]/5 transition-all duration-300"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
+                  <EditIcon className="w-4 h-4" />
                   Edit Job
                 </motion.button>
               </div>
@@ -280,7 +266,7 @@ const JobDetails = () => {
             {/* Description */}
             <div className="lg:col-span-2 space-y-5">
               <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-7 shadow-sm">
-                <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">Description</h2>
+                <h2 className="text-sm font-bold text-[#6b7280] mb-3">Description</h2>
                 <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
                   {job.description || 'No description provided.'}
                 </p>
@@ -289,7 +275,7 @@ const JobDetails = () => {
               {/* Skills */}
               {(job.requiredSkills || []).length > 0 && (
                 <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-7 shadow-sm">
-                  <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-4">Required Skills</h2>
+                  <h2 className="text-sm font-bold text-[#6b7280] mb-4">Required Skills</h2>
                   <div className="flex flex-wrap gap-2">
                     {job.requiredSkills.map(skill => (
                       <span key={skill}
@@ -304,12 +290,12 @@ const JobDetails = () => {
               {/* Applicants — owner only */}
               {isOwner && (
                 <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-7 shadow-sm">
-                  <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-4">
+                  <h2 className="text-sm font-bold text-[#6b7280] mb-4">
                     Applicants ({job.applicationCount || 0})
                   </h2>
                   {(job.applications || []).length === 0 ? (
                     <div className="text-center py-8 text-[#6b7280]">
-                      <span className="text-3xl block mb-2">📭</span>
+                      <EmptyIcon className="w-8 h-8 mx-auto mb-2 text-[#c8933a]" />
                       <p className="text-sm font-medium">No applications yet</p>
                       <p className="text-xs mt-1 opacity-70">Applications will appear here once workers apply</p>
                     </div>
@@ -334,7 +320,7 @@ const JobDetails = () => {
                               </div>
                               <div>
                                 <p className="font-bold text-sm text-gray-900 dark:text-white">{worker.name || 'Worker'}</p>
-                                <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                                <span className={`text-xs font-bold capitalize px-2 py-0.5 rounded-full ${
                                   app.status === 'accepted' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400' :
                                   app.status === 'rejected' ? 'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-400' :
                                   'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400'
@@ -376,29 +362,29 @@ const JobDetails = () => {
             {/* Sidebar */}
             <div className="space-y-5">
               <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-6 shadow-sm space-y-5">
-                <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280]">Job Details</h2>
+                <h2 className="text-sm font-bold text-[#6b7280]">Job Details</h2>
 
                 <InfoRow
-                  icon={<svg className="w-4 h-4 text-[#c8933a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>}
+                  icon={<CategoryIcon className="w-4 h-4 text-[#c8933a]" />}
                   label="Category" value={job.category}
                 />
                 <InfoRow
-                  icon={<svg className="w-4 h-4 text-[#c8933a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+                  icon={<LocationIcon className="w-4 h-4 text-[#c8933a]" />}
                   label="Location" value={job.location?.address || job.location?.city || '—'}
                 />
                 <InfoRow
-                  icon={<svg className="w-4 h-4 text-[#c8933a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+                  icon={<PeopleIcon className="w-4 h-4 text-[#c8933a]" />}
                   label="Workers Needed" value={job.workersRequired || '1'}
                 />
                 {job.startDate && (
                   <InfoRow
-                    icon={<svg className="w-4 h-4 text-[#c8933a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>}
+                    icon={<CalendarIcon className="w-4 h-4 text-[#c8933a]" />}
                     label="Start Date" value={new Date(job.startDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                   />
                 )}
                 {job.duration && (
                   <InfoRow
-                    icon={<svg className="w-4 h-4 text-[#c8933a]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>}
+                    icon={<TimeIcon className="w-4 h-4 text-[#c8933a]" />}
                     label="Duration" value={job.duration}
                   />
                 )}
@@ -416,7 +402,7 @@ const JobDetails = () => {
 
               {job.createdAt && (
                 <div className="bg-[#f6f7f9] dark:bg-white/[0.03] rounded-2xl border border-[#e6e8ec] dark:border-white/8 px-5 py-4">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7280] mb-1">Posted</p>
+                  <p className="text-sm font-bold text-[#6b7280] mb-1">Posted</p>
                   <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                     {new Date(job.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
                   </p>

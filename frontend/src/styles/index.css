@@ -203,6 +203,81 @@
   /* Centred when it fits. When it does not, it starts at the top and scrolls. */
   .page-center > * { margin-top: auto; margin-bottom: auto; }
 
+  /* ===== SCENE: the photo behind text (components/common/SceneBackground.jsx) =====
+     The photo fills only the lower or right part of its box. Its sky fades into a plain
+     colour taken from that sky, so text stands on calm colour and not on people or
+     buildings. The plain colour is also what shows until the photo arrives.
+     Text over it uses .scene-title, .scene-text and .scene-accent. */
+  .scene {
+    --sky: #ffd26d;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: var(--sky);
+    transition: background-color 400ms ease;
+  }
+  .dark .scene {
+    --sky: #18243b;
+  }
+  .scene-photo {
+    position: absolute;
+    object-fit: cover;
+    max-width: none;
+    transition: opacity 400ms ease;
+  }
+
+  .scene-title { color: #2b1a08; }
+  .scene-text { color: #43290d; }
+  .scene-accent { color: #8a3208; }
+  /* The brand gradient in darker steps, so white words on it are easy to read */
+  .scene-button { background: linear-gradient(to bottom right, #a8601f, #8a4b16); }
+  .dark .scene-title { color: #ffffff; }
+  .dark .scene-text { color: #dbe3f0; }
+  .dark .scene-accent { color: #ffb45e; }
+
+  /* Home. Phone: a strip at the bottom, below the text. Wide: most of the banner. */
+  .scene-hero .scene-photo {
+    left: 0; bottom: 0; width: 100%; height: 23rem;
+    object-position: 50% 30%;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22%);
+    mask-image: linear-gradient(to bottom, transparent, #000 22%);
+  }
+  .scene-hero .scene-photo-dark { object-position: 50% 60%; }
+
+  /* Beside sign-in: the lower half */
+  .scene-panel .scene-photo {
+    left: 0; bottom: 0; width: 100%; height: 62%;
+    object-position: 84% 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%);
+    mask-image: linear-gradient(to bottom, transparent, #000 18%);
+  }
+  .scene-panel .scene-photo-dark { object-position: 62% 0; }
+
+  /* Dashboards: the right side, with the greeting on the left */
+  .scene-banner .scene-photo {
+    right: 0; bottom: 0; width: 9.5rem; height: 100%;
+    object-position: 100% 45%;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
+    mask-image: linear-gradient(to right, transparent, #000 40%);
+  }
+  .scene-banner .scene-photo-dark { object-position: 60% 70%; }
+
+  @media (min-width: 768px) {
+    .scene-hero .scene-photo { height: 82%; object-position: 50% 0; }
+    .scene-hero .scene-photo-dark { object-position: 50% 45%; }
+    .scene-banner .scene-photo { width: 56%; object-position: 50% 30%; }
+    .scene-banner .scene-photo-dark { object-position: 50% 62%; }
+  }
+  /* Computers: less empty sky, and the scaffolding and bricks at the bottom are seen. A
+     little wider than the screen, so the workers stand to the right of the text. */
+  @media (min-width: 1280px) {
+    .scene-hero .scene-photo-light { width: 106%; height: 100%; object-position: 0 25%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene, .scene-photo { transition: none; }
+  }
+
   /* Button Styles */
   .btn-primary {
     @apply bg-[#c8933a] text-white px-4 py-2 rounded-lg hover:bg-[#b86e2a] transition;

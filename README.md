@@ -85,7 +85,7 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 | **Axios** | HTTP client |
 | **React Hook Form + Zod** | Forms & schema validation |
 | **@react-oauth/google** | Google Sign-In |
-| **Headless UI + Heroicons + React Icons** | Accessible UI primitives & icons |
+| **React Icons** (Font Awesome 6) | Icons |
 | **react-select** | Rich multi-select inputs (skills, categories) |
 | **react-hot-toast** | Toast notifications |
 | **date-fns** | Date formatting |

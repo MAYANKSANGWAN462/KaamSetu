@@ -1,5 +1,6 @@
 // Purpose: Premium animated loader with multiple variants.
 import { motion } from 'framer-motion'
+import { LoadingIcon } from './icons'
 
 /**
  * Loader component
@@ -44,7 +45,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
           {/* Animated bridge logo */}
           <div className="relative w-16 h-16">
             <motion.div
-              className="absolute inset-0 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-xl shadow-amber-500/30"
+              className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] shadow-xl shadow-amber-500/30"
               animate={{ rotate: [0, 5, -5, 0] }}
               transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
             />
@@ -89,10 +90,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
   if (variant === 'inline') {
     return (
       <span className="inline-flex items-center gap-2">
-        <svg className="animate-spin w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24">
-          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-        </svg>
+        <LoadingIcon className="animate-spin w-4 h-4 text-amber-500" />
         {text && <span className={`${s.text} text-gray-500 dark:text-gray-400`}>{text}</span>}
       </span>
     )

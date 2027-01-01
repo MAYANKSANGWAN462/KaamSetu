@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import RegisterForm from '../components/auth/RegisterForm'
 import Page, { PageWidth } from '../components/common/Page'
+import { ErrorIcon, LoadingIcon, LocationIcon, MessageIcon, SafeIcon } from '../components/common/icons'
+import SceneBackground from '../components/common/SceneBackground'
 
 const Register = () => {
   const { register, googleLogin } = useAuth()
@@ -51,39 +53,7 @@ const Register = () => {
 
       {/* ── LEFT PANEL ── */}
       <div className="hidden lg:flex lg:w-5/12 relative overflow-hidden flex-col justify-between p-12">
-        {/* BG — 6c Green Fields: farmer planting, fresh growth */}
-        <svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice"
-          className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-          <defs>
-            <linearGradient id="rg-sky6c" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#FCEFD0" />
-              <stop offset="1" stopColor="#F6DCA6" />
-            </linearGradient>
-            <linearGradient id="rg-gr6c" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#6FA84A" />
-              <stop offset="1" stopColor="#4E8B3A" />
-            </linearGradient>
-          </defs>
-          <rect width="1600" height="700" fill="url(#rg-sky6c)" />
-          <circle cx="300" cy="170" r="86" fill="#FFF3D9" opacity="0.85" />
-          <path d="M 0 470 Q 400 400 800 460 T 1600 450 L 1600 700 L 0 700 Z" fill="#8CC060" />
-          <path d="M 0 540 Q 500 480 1050 540 T 1600 530 L 1600 700 L 0 700 Z" fill="url(#rg-gr6c)" />
-          <g stroke="#3F7530" strokeWidth="6" opacity="0.5" fill="none">
-            <path d="M 200 640 Q 800 600 1400 640" />
-            <path d="M 150 680 Q 800 636 1450 680" />
-          </g>
-          <g fill="#3F7530">
-            <path d="M 1120 596 q 0 -30 14 -30 q -6 16 0 30 z" />
-            <path d="M 1134 596 q 0 -34 -14 -34 q 6 18 0 34 z" />
-            <path d="M 1220 610 q 0 -28 12 -28 q -6 15 0 28 z" />
-            <path d="M 1232 610 q 0 -30 -12 -30 q 6 16 0 30 z" />
-          </g>
-          <ellipse cx="700" cy="600" rx="120" ry="18" fill="#3F7530" opacity="0.35" />
-          <path d="M 756 552 q 0 -22 12 -22 q -6 12 0 22 z" fill="#4E8B3A" />
-          <path d="M 768 552 q 0 -24 -12 -24 q 6 13 0 24 z" fill="#4E8B3A" />
-        </svg>
-        <div className="absolute inset-0 bg-gradient-to-br from-[#204A16]/80 via-[#204A16]/65 to-[#204A16]/40 pointer-events-none" />
-
+        <SceneBackground place="panel" />
 
         <div className="relative space-y-5">
           <motion.div
@@ -91,36 +61,36 @@ const Register = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h2 className="text-3xl font-black text-white leading-tight mb-3">
+            <h2 className="text-3xl font-black scene-title leading-tight mb-3">
               Join India's<br />
-              <span className="text-[#c8933a]">hyperlocal</span><br />
+              <span className="scene-accent">hyperlocal</span><br />
               work platform
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="scene-text text-base leading-relaxed">
               One account for both sides. Switch between looking for work and hiring workers anytime you want.
             </p>
           </motion.div>
 
           {[
-            { icon: '🔒', text: 'Verified users only — no spam or fake profiles' },
-            { icon: '📍', text: 'Hyperlocal matching — find work near you' },
-            { icon: '💬', text: 'In-app messaging after a job connection' },
-          ].map(({ icon, text }, i) => (
+            { Icon: SafeIcon, text: 'Verified users only — no spam or fake profiles' },
+            { Icon: LocationIcon, text: 'Hyperlocal matching — find work near you' },
+            { Icon: MessageIcon, text: 'In-app messaging after a job connection' },
+          ].map(({ Icon, text }, i) => (
             <motion.div
               key={text}
               initial={{ opacity: 0, x: -14 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 + i * 0.08, duration: 0.45 }}
-              className="flex items-center gap-3 bg-white/[0.05] rounded-2xl border border-white/10 px-4 py-3.5"
+              className="flex items-center gap-3 bg-white dark:bg-[#0d1525] rounded-2xl border border-white dark:border-white/15 px-4 py-3.5"
             >
-              <span className="text-xl flex-shrink-0">{icon}</span>
-              <p className="text-slate-300 text-xs leading-snug">{text}</p>
+              <Icon className="w-5 h-5 flex-shrink-0 text-[#a8601f] dark:text-[#e0a458]" />
+              <p className="text-gray-800 dark:text-gray-100 text-sm leading-snug">{text}</p>
             </motion.div>
           ))}
         </div>
 
         <div className="relative">
-          <p className="text-slate-500 text-xs">© 2025 KaamSetu. All rights reserved.</p>
+          <p className="inline-block rounded-lg bg-black/70 px-3 py-1.5 text-sm text-white">© 2025 KaamSetu. All rights reserved.</p>
         </div>
       </div>
 
@@ -151,9 +121,7 @@ const Register = () => {
                 exit={{ opacity: 0 }}
                 className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-6"
               >
-                <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
+                <ErrorIcon className="w-4 h-4 flex-shrink-0" />
                 {error}
               </motion.div>
             )}
@@ -162,10 +130,7 @@ const Register = () => {
           <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/[0.08] p-5 sm:p-7 shadow-sm">
             {googleLoading ? (
               <div className="flex flex-col items-center justify-center py-10 gap-3">
-                <svg className="animate-spin w-8 h-8 text-amber-500" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
+                <LoadingIcon className="animate-spin w-8 h-8 text-amber-500" />
                 <p className="text-sm text-gray-500 dark:text-gray-400">Creating your account with Google...</p>
               </div>
             ) : (

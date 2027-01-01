@@ -12,6 +12,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import { messageService, userService } from '../services'
 import useVisibleHeight from '../hooks/useVisibleHeight'
+import { BackIcon, LoadingIcon, MessageIcon, ScrollDownIcon, SearchIcon, SendIcon } from '../components/common/icons'
 
 /* ── helpers ────────────────────────────────────────────── */
 
@@ -317,9 +318,7 @@ const Messenger = () => {
             )}
           </div>
           <div className="relative">
-            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94a3b8] pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <SearchIcon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#94a3b8] pointer-events-none" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -344,7 +343,7 @@ const Messenger = () => {
             </div>
           ) : filteredConvs.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center px-8">
-              <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#f6f7f9] to-[#eef0f3] dark:from-white/[0.06] dark:to-white/[0.03] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-2xl mb-3">💬</div>
+              <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-[#c8933a]" /></div>
               <p className="font-bold text-gray-900 dark:text-white mb-1">{search ? 'No results' : 'No messages yet'}</p>
               <p className="text-sm text-[#6b7280] dark:text-gray-400 leading-relaxed">
                 {search ? 'No conversations match your search.' : 'Conversations appear here after you apply to a job or contact a worker.'}
@@ -397,7 +396,7 @@ const Messenger = () => {
       <section className={`flex-1 flex-col min-w-0 min-h-0 ${conversationId ? 'flex' : 'hidden md:flex'}`}>
         {!conversationId ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
-            <div className="w-24 h-24 rounded-[2rem] bg-gradient-to-br from-[#f6f7f9] to-[#eef0f3] dark:from-white/[0.06] dark:to-white/[0.03] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-4xl mb-5 shadow-sm">💬</div>
+            <div className="w-24 h-24 rounded-[2rem] bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-5"><MessageIcon className="w-10 h-10 text-[#c8933a]" /></div>
             <p className="font-black text-xl text-gray-900 dark:text-white mb-1">Your messages</p>
             <p className="text-sm text-[#6b7280] max-w-xs">Select a conversation to start chatting.</p>
           </div>
@@ -409,9 +408,7 @@ const Messenger = () => {
                 onClick={() => navigate('/messages')}
                 className="md:hidden h-12 px-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex flex-shrink-0 items-center gap-1 text-base font-semibold text-gray-700 dark:text-gray-200"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-                </svg>
+                <BackIcon className="w-5 h-5" />
                 Back
               </button>
               <button
@@ -445,7 +442,7 @@ const Messenger = () => {
                 </div>
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center">
-                  <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-[#f6f7f9] to-[#eef0f3] dark:from-white/[0.06] dark:to-white/[0.03] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center text-2xl mb-3">👋</div>
+                  <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-[#c8933a]" /></div>
                   <p className="font-bold text-gray-900 dark:text-white mb-1">Say hello</p>
                   <p className="text-sm text-[#6b7280]">Send a message to start the conversation.</p>
                 </div>
@@ -510,9 +507,7 @@ const Messenger = () => {
                 onClick={() => showNewest('smooth')}
                 className="absolute bottom-3 left-1/2 -translate-x-1/2 flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#d4963e] to-[#b86e2a] px-5 text-base font-bold text-white shadow-lg shadow-black/20"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 5v14m0 0l-6-6m6 6l6-6" />
-                </svg>
+                <ScrollDownIcon className="w-5 h-5" />
                 New message
               </button>
             )}
@@ -539,14 +534,9 @@ const Messenger = () => {
                   className="h-[50px] px-4 gap-2 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-base font-bold text-white shadow-lg shadow-[#c8833a]/25 disabled:opacity-40 flex-shrink-0"
                 >
                   {sending ? (
-                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                      <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
+                    <LoadingIcon className="animate-spin w-4 h-4" />
                   ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                    </svg>
+                    <SendIcon className="w-4 h-4" />
                   )}
                   Send
                 </motion.button>

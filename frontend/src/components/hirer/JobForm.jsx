@@ -7,11 +7,15 @@ import { PRICE_PRESETS, WORK_TYPES } from "../../utils/constants";
 import CreatableSelect from "react-select/creatable";
 import SuggestionChips from "../common/SuggestionChips";
 import LocationAutocomplete from "../common/LocationAutocomplete";
+import {
+  AddIcon, ApplicationIcon, CalendarIcon, CategoryIcon, CheckIcon, CityIcon, DescriptionIcon,
+  LoadingIcon, LocationIcon, MoneyIcon, PeopleIcon, SkillsIcon, WorkerIcon, categoryIcon,
+} from "../common/icons";
 
-const InputWrapper = ({ label, hint, children, icon }) => (
+const InputWrapper = ({ label, hint, children, Icon }) => (
   <div className="group">
     <label className="flex items-center gap-2 text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-      {icon && <span className="text-base">{icon}</span>}
+      {Icon && <Icon className="w-4 h-4 text-[#c8933a]" />}
       {label}
     </label>
     {children}
@@ -20,6 +24,9 @@ const InputWrapper = ({ label, hint, children, icon }) => (
     )}
   </div>
 );
+
+// Each kind of work with its picture
+const WORK_CHIPS = WORK_TYPES.map((type) => ({ ...type, Icon: categoryIcon(type.value) }));
 
 const baseInput = `w-full px-4 py-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 bg-[#f6f7f9] dark:bg-white/[0.06] text-gray-800 dark:text-gray-100 text-base placeholder-gray-400 dark:placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-[#c8933a]/30 focus:border-[#c8933a] transition-all duration-200`;
 
@@ -137,13 +144,13 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
 
       {/* — Section 1: Basics — */}
       <div className="space-y-4 p-5 rounded-2xl bg-gray-50/60 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800">
-        <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500">
+        <p className="text-sm font-bold text-gray-400 dark:text-gray-500">
           Job Details
         </p>
 
         <InputWrapper
           label="Job Title"
-          icon="📋"
+          Icon={ApplicationIcon}
           hint="Be specific — e.g. 'Experienced Electrician for wiring work'"
         >
           <input
@@ -159,12 +166,12 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
 
         <InputWrapper
           label="Work Type"
-          icon="🗂️"
+          Icon={CategoryIcon}
           hint="Tap the type of worker you need"
         >
           <SuggestionChips
             name="category"
-            options={WORK_TYPES}
+            options={WORK_CHIPS}
             value={formData.category}
             onChange={(val) =>
               setFormData((prev) => ({ ...prev, category: val }))
@@ -175,7 +182,7 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
 
         <InputWrapper
           label="Description"
-          icon="📝"
+          Icon={DescriptionIcon}
           hint="Describe the work in detail — tools needed, experience required, etc."
         >
           <textarea
@@ -192,8 +199,9 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
 
       {/* — Section 2: Pricing — */}
       <div className="p-5 rounded-2xl bg-amber-50/60 dark:bg-amber-500/[0.06] border border-amber-100 dark:border-amber-500/15">
-        <p className="text-xs font-bold uppercase tracking-widest text-[#c8933a] mb-4">
-          💰 Pricing
+        <p className="text-sm font-bold text-[#c8933a] mb-4">
+          <MoneyIcon className="inline w-4 h-4 mr-2" />
+          Pricing
         </p>
 
         {/* Mode toggle */}
@@ -311,7 +319,7 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
           animate={{ scale: 1, opacity: 1 }}
           className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-xl"
         >
-          <span className="text-emerald-500">✓</span>
+          <CheckIcon className="w-4 h-4 text-emerald-500" />
           <span className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
             Recommended: ₹{recommendedSalary.toLocaleString("en-IN")}/day
           </span>
@@ -320,12 +328,13 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
 
       {/* — Section 3: Workforce & Duration — */}
       <div className="p-5 rounded-2xl bg-gray-50/60 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800">
-        <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-4">
-          👷 Workforce
+        <p className="text-sm font-bold text-gray-400 dark:text-gray-500 mb-4">
+          <WorkerIcon className="inline w-4 h-4 mr-2" />
+          Workforce
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <InputWrapper label="Workers Required" icon="👥">
+          <InputWrapper label="Workers Required" Icon={PeopleIcon}>
             <input
               type="number"
               min="1"
@@ -337,7 +346,7 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
             />
           </InputWrapper>
 
-          <InputWrapper label="Duration" icon="📅">
+          <InputWrapper label="Duration" Icon={CalendarIcon}>
             <select
               name="duration"
               value={formData.duration}
@@ -358,13 +367,14 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
 
       {/* — Section 4: Location — */}
       <div className="p-5 rounded-2xl bg-gray-50/60 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800">
-        <p className="text-xs font-bold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-4">
-          📍 Location
+        <p className="text-sm font-bold text-gray-400 dark:text-gray-500 mb-4">
+          <LocationIcon className="inline w-4 h-4 mr-2" />
+          Location
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="md:col-span-1">
-            <InputWrapper label="City" icon="🏙️">
+            <InputWrapper label="City" Icon={CityIcon}>
               <LocationAutocomplete
                 value={formData.locationCity}
                 onChange={(val) =>
@@ -404,7 +414,7 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
       {/* — Section 5: Skills — */}
       <InputWrapper
         label="Required Skills"
-        icon="🛠️"
+        Icon={SkillsIcon}
         hint="Type a skill and press Enter, or pick from suggestions"
       >
         <CreatableSelect
@@ -502,48 +512,14 @@ const JobForm = ({ onSubmit, loading, initialData }) => {
         whileTap={{ scale: loading ? 1 : 0.98 }}
         className="w-full relative py-3.5 px-6 rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-base font-bold shadow-lg shadow-[#c8833a]/25 hover:shadow-xl hover:shadow-[#c8833a]/40 transition-all duration-300 disabled:opacity-60 disabled:cursor-not-allowed overflow-hidden"
       >
-        {/* Shimmer */}
-        {!loading && (
-          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-700" />
-        )}
         {loading ? (
           <span className="flex items-center justify-center gap-2">
-            <svg
-              className="animate-spin w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-              />
-            </svg>
+            <LoadingIcon className="animate-spin w-5 h-5" />
             Posting your job…
           </span>
         ) : (
           <span className="flex items-center justify-center gap-2">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2.5}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M12 4v16m8-8H4"
-              />
-            </svg>
+            <AddIcon className="w-5 h-5" />
             Post Job
           </span>
         )}

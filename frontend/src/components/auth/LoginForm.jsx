@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useGoogleLogin } from "@react-oauth/google";
 import { validateEmail } from '../../utils/validators';
+import { EmailIcon, ErrorIcon, HideIcon, LoadingIcon, LockIcon, NextIcon, ViewIcon } from '../common/icons';
 
 const LoginForm = ({ onSubmit }) => {
   const [email, setEmail] = useState("");
@@ -94,9 +95,7 @@ const LoginForm = ({ onSubmit }) => {
             exit={{ opacity: 0 }}
             className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-sm font-medium"
           >
-            <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-            </svg>
+            <ErrorIcon className="w-4 h-4 flex-shrink-0" />
             {submitError}
           </motion.div>
         )}
@@ -108,14 +107,12 @@ const LoginForm = ({ onSubmit }) => {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
       >
-        <label className="block text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">
+        <label className="block text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">
           Email Address
         </label>
         <div className="relative">
           <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-            <svg className={`w-4 h-4 transition-colors duration-300 ${focusedField === 'email' ? 'text-amber-500' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
+            <EmailIcon className={`w-4 h-4 transition-colors duration-300 ${focusedField === 'email' ? 'text-amber-500' : 'text-gray-400'}`} />
           </div>
           <input
             type="email"
@@ -137,7 +134,7 @@ const LoginForm = ({ onSubmit }) => {
         transition={{ delay: 0.1 }}
       >
         <div className="flex items-center justify-between mb-2">
-          <label className="block text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400">
+          <label className="block text-sm font-semibold text-gray-500 dark:text-gray-400">
             Password
           </label>
           <Link
@@ -149,9 +146,7 @@ const LoginForm = ({ onSubmit }) => {
         </div>
         <div className="relative">
           <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-            <svg className={`w-4 h-4 transition-colors duration-300 ${focusedField === 'password' ? 'text-amber-500' : 'text-gray-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-            </svg>
+            <LockIcon className={`w-4 h-4 transition-colors duration-300 ${focusedField === 'password' ? 'text-amber-500' : 'text-gray-400'}`} />
           </div>
           <input
             type={showPassword ? "text" : "password"}
@@ -169,14 +164,9 @@ const LoginForm = ({ onSubmit }) => {
             className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-amber-500 transition-colors duration-200"
           >
             {showPassword ? (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-              </svg>
+              <HideIcon className="w-4 h-4" />
             ) : (
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
+              <ViewIcon className="w-4 h-4" />
             )}
           </button>
         </div>
@@ -194,8 +184,8 @@ const LoginForm = ({ onSubmit }) => {
           type="submit"
           disabled={loading}
           className="w-full rounded-xl py-3.5 font-semibold text-sm tracking-wide text-white
-            bg-gradient-to-r from-amber-500 to-orange-500
-            hover:from-amber-400 hover:to-orange-400
+            bg-gradient-to-r from-[#d4963e] to-[#b86e2a]
+           
             disabled:opacity-60 disabled:cursor-not-allowed
             shadow-lg shadow-amber-500/25 hover:shadow-amber-500/40
             transition-all duration-300"
@@ -209,10 +199,7 @@ const LoginForm = ({ onSubmit }) => {
                 exit={{ opacity: 0, y: -8 }}
                 className="flex items-center justify-center gap-2"
               >
-                <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
+                <LoadingIcon className="animate-spin w-4 h-4" />
                 Signing in...
               </motion.span>
             ) : (
@@ -224,9 +211,7 @@ const LoginForm = ({ onSubmit }) => {
                 className="flex items-center justify-center gap-2"
               >
                 Sign In
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
+                <NextIcon className="w-4 h-4" />
               </motion.span>
             )}
           </AnimatePresence>

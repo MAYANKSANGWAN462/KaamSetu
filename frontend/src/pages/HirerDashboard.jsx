@@ -9,6 +9,11 @@ import useGeolocation from "../hooks/useGeolocation";
 import WorkerCard from "../components/worker/WorkerCard";
 import { makeConversationId } from "../utils/conversationId";
 import Page, { PageWidth } from '../components/common/Page';
+import {
+  AddIcon, DoneIcon, EmptyIcon, ErrorIcon, ExpandIcon, FinishedIcon, JobIcon, LocationIcon,
+  MessageIcon, NextIcon,
+} from '../components/common/icons';
+import SceneBackground from '../components/common/SceneBackground';
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 16 },
@@ -34,7 +39,7 @@ const StatusBadge = ({ status }) => {
   const { label, cls } = map[status] || map.open;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${cls}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${cls}`}
     >
       <span className="w-1.5 h-1.5 rounded-full bg-current" />
       {label}
@@ -123,25 +128,7 @@ const JobRow = ({ job }) => {
               {job.title}
             </h3>
             <p className="flex items-center gap-1 text-xs text-[#6b7280] mt-1">
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.75}
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={1.75}
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
+              <LocationIcon className="w-3.5 h-3.5" />
               {job.location?.address || job.location?.city || "—"}
             </p>
           </div>
@@ -160,19 +147,7 @@ const JobRow = ({ job }) => {
             onClick={loadApplicants}
             className="flex items-center gap-1.5 text-xs font-semibold text-[#c8933a] hover:text-[#a8732a] transition-colors duration-200"
           >
-            <svg
-              className={`w-3.5 h-3.5 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2.5}
-                d="M19 9l-7 7-7-7"
-              />
-            </svg>
+            <ExpandIcon className={`w-3.5 h-3.5 transition-transform duration-300 ${expanded ? "rotate-180" : ""}`} />
             View Applicants
           </button>
           <button
@@ -206,7 +181,7 @@ const JobRow = ({ job }) => {
                 </div>
               ) : applicants.length === 0 ? (
                 <div className="text-center py-6 text-[#6b7280]">
-                  <span className="text-2xl block mb-1">📭</span>
+                  <EmptyIcon className="w-8 h-8 mx-auto mb-2 text-[#c8933a]" />
                   <p className="text-xs font-medium">No applications yet</p>
                 </div>
               ) : (
@@ -233,7 +208,7 @@ const JobRow = ({ job }) => {
                               {worker.name || "Worker"}
                             </p>
                             <span
-                              className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${
+                              className={`text-xs font-bold capitalize px-1.5 py-0.5 rounded-full ${
                                 app.status === "accepted"
                                   ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
                                   : app.status === "rejected"
@@ -343,20 +318,20 @@ const HirerDashboard = () => {
     {
       label: "Total Posted",
       value: jobs.length,
-      icon: "💼",
+      Icon: JobIcon,
       color: "text-[#c8933a]",
     },
     {
       label: "Active Jobs",
       value: jobs.filter((j) => j.status === "open").length,
-      icon: "✅",
+      Icon: DoneIcon,
       color: "text-emerald-600 dark:text-emerald-400",
     },
     {
       label: "Filled",
       value: jobs.filter((j) => ["filled", "completed"].includes(j.status))
         .length,
-      icon: "🏆",
+      Icon: FinishedIcon,
       color: "text-blue-600 dark:text-blue-400",
     },
   ];
@@ -364,73 +339,32 @@ const HirerDashboard = () => {
   return (
     <Page flush>
 
-      {/* ── HERO BANNER — 6b Indigo Sunset: city at dusk ── */}
+      {/* ── GREETING ── */}
       <div className="relative overflow-hidden">
-        <svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice"
-          className="absolute inset-0 w-full h-full pointer-events-none dark:opacity-50"
-          aria-hidden="true">
-          <defs>
-            <linearGradient id="hd-sky6b" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#4B3B8F" />
-              <stop offset="0.55" stopColor="#B85C8A" />
-              <stop offset="1" stopColor="#F2A65A" />
-            </linearGradient>
-            <linearGradient id="hd-gr6b" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#3A2E58" />
-              <stop offset="1" stopColor="#2A2340" />
-            </linearGradient>
-          </defs>
-          <rect width="1600" height="700" fill="url(#hd-sky6b)" />
-          <circle cx="820" cy="260" r="120" fill="#FFD8A0" opacity="0.55" />
-          <circle cx="820" cy="260" r="78" fill="#FFE8C4" opacity="0.8" />
-          <g fill="#3B2E5A">
-            <rect x="120" y="300" width="150" height="270" />
-            <rect x="290" y="360" width="110" height="210" />
-            <rect x="1180" y="280" width="160" height="290" />
-            <rect x="1360" y="350" width="120" height="220" />
-          </g>
-          <g fill="#F2A65A">
-            <rect x="150" y="330" width="18" height="18" />
-            <rect x="190" y="330" width="18" height="18" />
-            <rect x="150" y="380" width="18" height="18" />
-            <rect x="230" y="380" width="18" height="18" />
-            <rect x="1210" y="320" width="20" height="20" />
-            <rect x="1260" y="320" width="20" height="20" />
-            <rect x="1210" y="380" width="20" height="20" />
-            <rect x="1300" y="360" width="20" height="20" />
-          </g>
-          <path d="M 0 560 L 1600 560 L 1600 700 L 0 700 Z" fill="url(#hd-gr6b)" />
-          <path d="M 0 590 L 1600 590" stroke="#F2A65A" strokeWidth="4" strokeDasharray="40 34" opacity="0.6" />
-          <ellipse cx="820" cy="596" rx="150" ry="16" fill="#1E1830" opacity="0.5" />
-        </svg>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#2A1F50]/70 via-[#3B2E5A]/30 to-transparent pointer-events-none" />
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-b from-transparent to-[#f6f7f9] dark:to-[#0b0e14] pointer-events-none z-10" />
+        <SceneBackground place="banner" />
 
-        <PageWidth className="relative z-10 pt-[var(--page-gap)] pb-10">
+        <PageWidth className="relative py-8 md:py-12">
           <motion.div {...stagger(0)}>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#F2A65A] mb-1">
-              Hirer Mode
-            </p>
-            <h1 className="text-3xl font-black text-white drop-shadow-sm">
-              Hello, {user?.name?.split(" ")[0]} 👋
+            <h1 className="text-3xl font-black scene-title">
+              Hello, {user?.name?.split(" ")[0]}
             </h1>
-            <p className="text-sm text-white/70 mt-1">
+            <p className="text-base scene-text mt-1 max-w-[13.5rem] md:max-w-sm">
               Manage your job posts and find the right workers.
             </p>
           </motion.div>
         </PageWidth>
       </div>
 
-      <PageWidth className="space-y-8 mt-2 pb-[var(--page-gap)]">
+      <PageWidth className="space-y-8 mt-6 pb-[var(--page-gap)]">
 
         {/* ── STATS ── */}
         <motion.div {...stagger(1)} className="grid grid-cols-3 gap-2 sm:gap-4">
-          {stats.map(({ label, value, icon, color }) => (
+          {stats.map(({ label, value, Icon, color }) => (
             <div
               key={label}
               className="bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 p-3 sm:p-5 shadow-sm"
             >
-              <p className="text-2xl mb-2">{icon}</p>
+              <Icon className={`w-6 h-6 mb-2 ${color}`} />
               <p className={`text-2xl font-black ${color}`}>{value}</p>
               <p className="text-xs text-[#6b7280] font-semibold mt-0.5">
                 {label}
@@ -443,9 +377,6 @@ const HirerDashboard = () => {
         <motion.div {...stagger(2)}>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-0.5">
-                Your Posts
-              </p>
               <h2 className="text-xl font-black text-gray-900 dark:text-white">
                 My Jobs
               </h2>
@@ -456,19 +387,7 @@ const HirerDashboard = () => {
               onClick={() => navigate("/hirer/post-job")}
               className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-sm hover:shadow-md shadow-[#c8833a]/20 transition-all duration-300"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
+              <AddIcon className="w-4 h-4" />
               Post Job
             </motion.button>
           </div>
@@ -481,17 +400,7 @@ const HirerDashboard = () => {
                 exit={{ opacity: 0 }}
                 className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-4"
               >
-                <svg
-                  className="w-4 h-4 flex-shrink-0"
-                  fill="currentColor"
-                  viewBox="0 0 20 20"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
+                <ErrorIcon className="w-4 h-4 flex-shrink-0" />
                 {error}
                 <button onClick={fetchJobs} className="ml-auto underline">
                   Retry
@@ -512,7 +421,7 @@ const HirerDashboard = () => {
               animate={{ opacity: 1 }}
               className="text-center py-14 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8 border-dashed"
             >
-              <span className="text-4xl block mb-3">📋</span>
+              <JobIcon className="w-10 h-10 mx-auto mb-3 text-[#c8933a]" />
               <p className="font-bold text-gray-700 dark:text-gray-300 mb-1">
                 No jobs posted yet
               </p>
@@ -541,9 +450,6 @@ const HirerDashboard = () => {
         <motion.div {...stagger(3)}>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-0.5">
-                Worker Posts
-              </p>
               <h2 className="text-xl font-black text-gray-900 dark:text-white">
                 Workers Looking for Work
               </h2>
@@ -557,19 +463,7 @@ const HirerDashboard = () => {
               className="flex flex-shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-[#c8933a] hover:text-[#a8732a] transition-colors duration-200"
             >
               View All
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M13 7l5 5m0 0l-5 5m5-5H6"
-                />
-              </svg>
+              <NextIcon className="w-4 h-4" />
             </button>
           </div>
 
@@ -581,7 +475,7 @@ const HirerDashboard = () => {
             </div>
           ) : suggestedWorkers.length === 0 ? (
             <div className="text-center py-10 bg-white dark:bg-white/[0.04] rounded-2xl border border-[#e6e8ec] dark:border-white/8">
-              <span className="text-3xl block mb-2">📍</span>
+              <LocationIcon className="w-8 h-8 mx-auto mb-2 text-[#c8933a]" />
               <p className="text-sm font-medium text-[#6b7280]">
                 No worker posts near you yet
               </p>
@@ -614,7 +508,7 @@ const HirerDashboard = () => {
                         </p>
                         <div className="flex items-center gap-2 mt-1">
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                             Available
                           </span>
                           {worker.yearsOfExperience > 0 && (
@@ -682,25 +576,7 @@ const HirerDashboard = () => {
                     <div className="mt-auto flex items-center justify-between pt-3 border-t border-[#e6e8ec] dark:border-white/8">
                       {worker.location?.address ? (
                         <p className="flex items-center gap-1 text-[10px] text-[#6b7280] truncate max-w-[55%]">
-                          <svg
-                            className="w-3 h-3 flex-shrink-0"
-                            fill="none"
-                            stroke="currentColor"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                            />
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              strokeWidth={2}
-                              d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                            />
-                          </svg>
+                          <LocationIcon className="w-3 h-3 flex-shrink-0" />
                           {worker.location.address}
                         </p>
                       ) : (
@@ -715,19 +591,7 @@ const HirerDashboard = () => {
                         }
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-[10px] font-bold shadow-sm hover:shadow-md transition-all duration-200"
                       >
-                        <svg
-                          className="w-3 h-3"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2.5}
-                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                          />
-                        </svg>
+                        <MessageIcon className="w-3 h-3" />
                         Contact
                       </button>
                     </div>

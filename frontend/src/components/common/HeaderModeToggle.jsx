@@ -28,7 +28,7 @@ const HeaderModeToggle = ({ compact = false }) => {
           compact ? "px-3 py-1 text-xs" : "px-4 py-2 text-sm"
         } ${
           isOn
-            ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-md shadow-amber-500/25"
+            ? "bg-gradient-to-r from-[#d4963e] to-[#b86e2a] text-white shadow-md shadow-amber-500/25"
             : "text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-500/10"
         }`}
       >

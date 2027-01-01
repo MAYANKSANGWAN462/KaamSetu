@@ -6,6 +6,10 @@ import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import toast from 'react-hot-toast'
 import Page from '../components/common/Page'
+import {
+  ApplicationIcon, CloseIcon, DoneIcon, LoadingIcon, LocationIcon, MessageIcon, MoneyIcon,
+  NextIcon, TimeIcon, JobIcon,
+} from '../components/common/icons'
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -23,7 +27,7 @@ const StatusBadge = ({ status }) => {
   }
   const { label, cls } = map[status] || map.pending
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${cls}`}>
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${cls}`}>
       <span className="w-1.5 h-1.5 rounded-full bg-current" />{label}
     </span>
   )
@@ -39,7 +43,7 @@ const JobStatusBadge = ({ status }) => {
   }
   const { label, cls } = map[status] || {}
   if (!label) return null
-  return <span className={`text-[10px] font-bold uppercase tracking-wider ${cls}`}>{label}</span>
+  return <span className={`text-xs font-bold ${cls}`}>{label}</span>
 }
 
 const SkeletonRow = () => (
@@ -104,10 +108,7 @@ const PaymentSection = ({ app, refreshKey }) => {
 
   if (!payment) return (
     <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/20 rounded-xl text-xs text-amber-700 dark:text-amber-400">
-      <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-          d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
+      <TimeIcon className="w-3.5 h-3.5 flex-shrink-0" />
       Job completed — waiting for hirer to log payment
     </div>
   )
@@ -115,9 +116,7 @@ const PaymentSection = ({ app, refreshKey }) => {
   // Online payment — already settled, no worker confirmation needed
   if (payment.status === 'paid_online') return (
     <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 rounded-xl text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-      <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
+      <DoneIcon className="w-3.5 h-3.5 flex-shrink-0" />
       <span>
         Online payment of <span className="font-black">₹{payment.amount}</span> received
         {payment.onlineMethod && <span className="font-normal opacity-70 ml-1 capitalize">· via {payment.onlineMethod}</span>}
@@ -129,10 +128,7 @@ const PaymentSection = ({ app, refreshKey }) => {
   // Online payment pending (order created, checkout not completed yet)
   if (payment.status === 'pending_online') return (
     <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-500/10 border border-blue-200/70 dark:border-blue-500/20 rounded-xl text-xs text-blue-700 dark:text-blue-400">
-      <svg className="animate-spin w-3.5 h-3.5 flex-shrink-0" fill="none" viewBox="0 0 24 24">
-        <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-        <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-      </svg>
+      <LoadingIcon className="animate-spin w-3.5 h-3.5 flex-shrink-0" />
       Online payment of ₹{payment.amount} in progress — waiting for hirer to complete checkout
     </div>
   )
@@ -140,9 +136,7 @@ const PaymentSection = ({ app, refreshKey }) => {
   // Cash payment confirmed by worker
   if (payment.status === 'confirmed_by_worker') return (
     <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 rounded-xl text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-      <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
+      <DoneIcon className="w-3.5 h-3.5 flex-shrink-0" />
       Cash payment confirmed — ₹{payment.amount} received
       {payment.note && <span className="text-emerald-600/70 dark:text-emerald-400/70 font-normal ml-1">· {payment.note}</span>}
     </div>
@@ -152,10 +146,7 @@ const PaymentSection = ({ app, refreshKey }) => {
   return (
     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 bg-[#c8933a]/5 border border-[#c8933a]/20 rounded-xl">
       <div className="flex items-center gap-2 text-xs text-gray-700 dark:text-gray-300">
-        <svg className="w-3.5 h-3.5 text-[#c8933a] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-        </svg>
+        <MoneyIcon className="w-3.5 h-3.5 text-[#c8933a] flex-shrink-0" />
         <span>
           Hirer logged <span className="font-bold text-[#c8933a]">₹{payment.amount}</span> cash payment
           {payment.note && <span className="text-[#6b7280] ml-1">· {payment.note}</span>}
@@ -164,14 +155,9 @@ const PaymentSection = ({ app, refreshKey }) => {
       <button onClick={handleConfirm} disabled={confirming}
         className="flex w-full sm:w-auto min-h-12 items-center justify-center gap-1.5 px-4 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white text-sm font-bold disabled:opacity-50 transition-opacity whitespace-nowrap">
         {confirming ? (
-          <svg className="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-            <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-          </svg>
+          <LoadingIcon className="animate-spin w-3.5 h-3.5" />
         ) : (
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
+          <DoneIcon className="w-3.5 h-3.5" />
         )}
         Confirm Receipt
       </button>
@@ -235,7 +221,6 @@ const MyApplications = () => {
   return (
     <Page width="3xl">
       <motion.div {...stagger(0)} className="mb-7">
-        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">Worker Mode</p>
         <h1 className="text-3xl font-black text-gray-900 dark:text-white">My Applications</h1>
         <p className="text-sm text-[#6b7280] mt-1">Track all the jobs you've applied to.</p>
       </motion.div>
@@ -254,7 +239,7 @@ const MyApplications = () => {
       ) : applications.length === 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           className="text-center py-20 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 border-dashed">
-          <span className="text-5xl block mb-3">📋</span>
+          <ApplicationIcon className="w-10 h-10 mx-auto mb-3 text-[#c8933a]" />
           <p className="font-black text-gray-700 dark:text-gray-300 text-lg mb-1">No applications yet</p>
           <p className="text-sm text-[#6b7280] mb-6">Browse job posts from hirers and apply to get started.</p>
           <motion.button whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}
@@ -277,8 +262,8 @@ const MyApplications = () => {
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4 min-w-0">
-                    <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#d4963e]/15 to-[#b86e2a]/15 border border-[#c8933a]/20 flex items-center justify-center text-[#c8933a] text-lg flex-shrink-0">
-                      💼
+                    <div className="w-10 h-10 rounded-2xl bg-[#c8933a]/10 border border-[#c8933a]/20 flex items-center justify-center text-[#c8933a] flex-shrink-0">
+                      <JobIcon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-sm text-gray-900 dark:text-white truncate">
@@ -286,11 +271,7 @@ const MyApplications = () => {
                       </p>
                       <div className="flex flex-wrap items-center gap-2 mt-0.5">
                         <p className="text-xs text-[#6b7280] flex items-center gap-1">
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
-                              d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                          </svg>
+                          <LocationIcon className="w-3.5 h-3.5" />
                           {job.location?.city || job.location?.address || 'Location not specified'}
                         </p>
                         {job.status && (
@@ -316,10 +297,7 @@ const MyApplications = () => {
                       <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                         onClick={() => navigate(`/messages/${convId}`)}
                         className="flex flex-1 md:flex-none min-h-12 items-center justify-center gap-1.5 px-3 rounded-xl border border-[#c8933a]/50 text-[#c8933a] text-sm whitespace-nowrap font-bold hover:bg-[#c8933a]/5 transition-all duration-200">
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
-                            d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                        </svg>
+                        <MessageIcon className="w-3.5 h-3.5" />
                         Message
                       </motion.button>
                     )}
@@ -330,15 +308,9 @@ const MyApplications = () => {
                         disabled={withdrawingId === app._id}
                         className="flex flex-1 md:flex-none min-h-12 items-center justify-center gap-1 px-3 rounded-xl border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 text-sm whitespace-nowrap font-bold hover:bg-red-50 dark:hover:bg-red-500/10 transition-all duration-200 disabled:opacity-50">
                         {withdrawingId === app._id ? (
-                          <svg className="animate-spin w-3.5 h-3.5" fill="none" viewBox="0 0 24 24">
-                            <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                            <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                          </svg>
+                          <LoadingIcon className="animate-spin w-3.5 h-3.5" />
                         ) : (
-                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                              d="M6 18L18 6M6 6l12 12" />
-                          </svg>
+                          <CloseIcon className="w-3.5 h-3.5" />
                         )}
                         {app.status === 'accepted' ? 'Leave Job' : 'Withdraw'}
                       </motion.button>
@@ -346,8 +318,9 @@ const MyApplications = () => {
                     {job._id && (
                       <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}
                         onClick={() => navigate(`/jobs/${job._id}`)}
-                        className="flex flex-1 md:flex-none min-h-12 items-center justify-center rounded-xl border border-[#e6e8ec] dark:border-white/10 px-3 text-sm font-bold whitespace-nowrap text-[#6b7280] dark:text-gray-300 hover:text-[#c8933a] transition-colors duration-200">
-                        View →
+                        className="flex flex-1 md:flex-none min-h-12 items-center justify-center gap-1.5 rounded-xl border border-[#e6e8ec] dark:border-white/10 px-3 text-sm font-bold whitespace-nowrap text-[#6b7280] dark:text-gray-300 hover:text-[#c8933a] transition-colors duration-200">
+                        View
+                        <NextIcon className="w-3.5 h-3.5" />
                       </motion.button>
                     )}
                   </div>

@@ -6,6 +6,10 @@ import { useAuth } from '../context/AuthContext'
 import toast from 'react-hot-toast'
 import api from '../services/api'
 import Page from '../components/common/Page'
+import {
+  BackIcon, CalendarIcon, CategoryIcon, JobIcon, LoadingIcon, LocationIcon, MessageIcon,
+  SearchIcon, StarIcon,
+} from '../components/common/icons'
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -18,10 +22,7 @@ const RatingStars = ({ rating = 0, size = 'sm' }) => {
   return (
     <div className="flex gap-0.5 items-center">
       {[1, 2, 3, 4, 5].map(i => (
-        <svg key={i} className={`${sz} ${i <= Math.round(rating) ? 'text-[#c8933a]' : 'text-[#e6e8ec] dark:text-white/10'}`}
-          fill="currentColor" viewBox="0 0 20 20">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-        </svg>
+        <StarIcon className={`${sz} ${i <= Math.round(rating) ? 'text-[#c8933a]' : 'text-[#e6e8ec] dark:text-white/10'}`} key={i} />
       ))}
       <span className="text-xs text-[#6b7280] ml-1">{Number(rating).toFixed(1)}</span>
     </div>
@@ -34,7 +35,7 @@ const InfoRow = ({ icon, label, value }) => (
       {icon}
     </div>
     <div className="min-w-0">
-      <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7280] mb-0.5">{label}</p>
+      <p className="text-sm font-bold text-[#6b7280] mb-0.5">{label}</p>
       <p className="text-sm font-semibold text-gray-800 dark:text-gray-200 break-words">{value || '—'}</p>
     </div>
   </div>
@@ -120,7 +121,7 @@ const WorkerProfile = () => {
   if (!worker) return (
     <Page width="4xl" center>
       <div className="text-center">
-        <span className="text-4xl block mb-3">🔍</span>
+        <SearchIcon className="w-10 h-10 mx-auto mb-3 text-[#c8933a]" />
         <p className="font-bold text-gray-700 dark:text-gray-300">Worker not found</p>
       </div>
     </Page>
@@ -133,9 +134,7 @@ const WorkerProfile = () => {
       <motion.div {...stagger(0)}>
         <button onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] hover:text-[#c8933a] transition-colors duration-200 mb-5 sm:mb-6">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-          </svg>
+          <BackIcon className="w-3.5 h-3.5" />
           Back
         </button>
       </motion.div>
@@ -158,7 +157,7 @@ const WorkerProfile = () => {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
               <h1 className="text-lg sm:text-2xl font-black text-gray-900 dark:text-white leading-tight break-words">{workerName}</h1>
               {worker.isAvailable && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold uppercase tracking-wider flex-shrink-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex-shrink-0">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   Available
                 </span>
@@ -176,7 +175,7 @@ const WorkerProfile = () => {
         </div>
         <div className="flex items-center justify-between mt-4 sm:mt-5 pt-4 sm:pt-5 border-t border-[#e6e8ec] dark:border-white/8">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7280] mb-0.5">Wage</p>
+            <p className="text-sm font-bold text-[#6b7280] mb-0.5">Wage</p>
             <p className="text-xl sm:text-2xl font-black text-[#c8933a]">₹{wageAmount}</p>
             <p className="text-xs text-[#6b7280] capitalize">per {wageUnit}</p>
           </div>
@@ -192,14 +191,9 @@ const WorkerProfile = () => {
                   className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-lg shadow-[#c8833a]/25 hover:shadow-[#c8833a]/40 transition-all duration-300 disabled:opacity-60 whitespace-nowrap"
                 >
                   {contacting ? (
-                    <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3" />
-                      <path className="opacity-80" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
+                    <LoadingIcon className="animate-spin w-4 h-4" />
                   ) : (
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z" />
-                    </svg>
+                    <MessageIcon className="w-4 h-4" />
                   )}
                   <span className="hidden xs:inline sm:inline">Contact Worker</span>
                   <span className="xs:hidden sm:hidden">Contact</span>
@@ -210,10 +204,7 @@ const WorkerProfile = () => {
                   onClick={() => navigate(`/messages/${convId}`)}
                   className="flex items-center justify-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white font-bold text-sm shadow-lg shadow-[#c8833a]/25 hover:shadow-[#c8833a]/40 transition-all duration-300 whitespace-nowrap"
                 >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75}
-                      d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                  </svg>
+                  <MessageIcon className="w-4 h-4" />
                   <span className="hidden xs:inline sm:inline">Message Worker</span>
                   <span className="xs:hidden sm:hidden">Message</span>
                 </motion.button>
@@ -242,7 +233,7 @@ const WorkerProfile = () => {
           {/* About */}
           {worker.bio && (
             <div className="bg-white dark:bg-white/[0.04] rounded-2xl sm:rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-5 sm:p-7 shadow-sm">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-3">About</h2>
+              <h2 className="text-sm font-bold text-[#6b7280] mb-3">About</h2>
               <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">{worker.bio}</p>
             </div>
           )}
@@ -250,7 +241,7 @@ const WorkerProfile = () => {
           {/* Skills */}
           {(worker.skills || []).length > 0 && (
             <div className="bg-white dark:bg-white/[0.04] rounded-2xl sm:rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-5 sm:p-7 shadow-sm">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-4">Skills</h2>
+              <h2 className="text-sm font-bold text-[#6b7280] mb-4">Skills</h2>
               <div className="flex flex-wrap gap-2">
                 {(worker.skills || []).map(skill => (
                   <span key={skill}
@@ -264,12 +255,12 @@ const WorkerProfile = () => {
 
           {/* Reviews */}
           <div className="bg-white dark:bg-white/[0.04] rounded-2xl sm:rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-5 sm:p-7 shadow-sm">
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-4">
+            <h2 className="text-sm font-bold text-[#6b7280] mb-4">
               Reviews ({reviews.length})
             </h2>
             {reviews.length === 0 ? (
               <div className="text-center py-8">
-                <span className="text-3xl block mb-2">⭐</span>
+                <StarIcon className="w-8 h-8 mx-auto mb-2 text-[#c8933a]" />
                 <p className="text-sm text-[#6b7280]">No reviews yet</p>
               </div>
             ) : (
@@ -294,23 +285,23 @@ const WorkerProfile = () => {
         {/* Sidebar — details */}
         <motion.div {...stagger(3)} className="space-y-4">
           <div className="bg-white dark:bg-white/[0.04] rounded-2xl sm:rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-5 sm:p-6 shadow-sm space-y-5">
-            <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280]">Details</h2>
+            <h2 className="text-sm font-bold text-[#6b7280]">Details</h2>
 
             <InfoRow
-              icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>}
+              icon={<CategoryIcon className="w-4 h-4" />}
               label="Category"
               value={worker.category}
             />
 
             <InfoRow
-              icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>}
+              icon={<LocationIcon className="w-4 h-4" />}
               label="Location"
               value={worker.location?.address || (typeof worker.location === 'string' ? worker.location : null)}
             />
 
             {!!yearsExp && (
               <InfoRow
-                icon={<svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>}
+                icon={<JobIcon className="w-4 h-4" />}
                 label="Experience"
                 value={`${yearsExp} ${yearsExp === 1 ? 'year' : 'years'}`}
               />
@@ -319,12 +310,10 @@ const WorkerProfile = () => {
             {worker.availability?.days?.length > 0 && (
               <div className="flex items-start gap-3">
                 <div className="w-8 h-8 rounded-xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center flex-shrink-0 mt-0.5 text-[#c8933a]">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+                  <CalendarIcon className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.1em] text-[#6b7280] mb-1">Available Days</p>
+                  <p className="text-sm font-bold text-[#6b7280] mb-1">Available Days</p>
                   <div className="flex flex-wrap gap-1">
                     {worker.availability.days.map(day => (
                       <span key={day} className="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold">

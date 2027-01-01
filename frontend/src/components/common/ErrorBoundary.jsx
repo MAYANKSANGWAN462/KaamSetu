@@ -1,5 +1,6 @@
 // Purpose: Catches and gracefully displays React render errors with premium UI.
 import { Component } from 'react'
+import { BackIcon, WarningIcon } from './icons'
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -25,11 +26,7 @@ class ErrorBoundary extends Component {
             <div className="relative w-24 h-24 mx-auto mb-8">
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-red-100 to-orange-100 dark:from-red-500/10 dark:to-orange-500/10 rotate-6" />
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-red-50 to-orange-50 dark:from-red-500/5 dark:to-orange-500/5 flex items-center justify-center">
-                <svg className="w-10 h-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                  />
-                </svg>
+                <WarningIcon className="w-10 h-10 text-red-500" />
               </div>
             </div>
 
@@ -59,13 +56,14 @@ class ErrorBoundary extends Component {
                   border border-gray-200 dark:border-white/10
                   transition-all duration-200"
               >
-                ← Go Back
+                <BackIcon className="inline w-3.5 h-3.5 mr-2" />
+                Go Back
               </button>
               <button
                 onClick={() => window.location.reload()}
                 className="px-5 py-2.5 rounded-xl text-sm font-semibold text-white
-                  bg-gradient-to-r from-amber-500 to-orange-500
-                  hover:from-amber-400 hover:to-orange-400
+                  bg-gradient-to-r from-[#d4963e] to-[#b86e2a]
+                 
                   shadow-lg shadow-amber-500/20 hover:shadow-amber-500/35
                   transition-all duration-200"
               >

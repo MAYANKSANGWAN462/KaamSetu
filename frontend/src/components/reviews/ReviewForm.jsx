@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import RatingStars from './RatingStars'
+import { CheckIcon, LoadingIcon } from '../common/icons'
 
 const QUICK_PROMPTS = [
   'Great work ethic!',
@@ -115,19 +116,14 @@ const ReviewForm = ({ onSubmit, loading }) => {
       >
         {loading ? (
           <span className="flex items-center justify-center gap-2">
-            <svg className="animate-spin w-5 h-5" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-            </svg>
+            <LoadingIcon className="animate-spin w-5 h-5" />
             Submitting…
           </span>
         ) : rating === 0 ? (
           'Select a rating first'
         ) : (
           <span className="flex items-center justify-center gap-2">
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/>
-            </svg>
+            <CheckIcon className="w-5 h-5" />
             Submit Review
           </span>
         )}

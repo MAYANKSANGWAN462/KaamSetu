@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import axios from 'axios'
 import { validateEmail } from '../utils/validators'
 import Page from '../components/common/Page'
+import { EmailIcon, ErrorIcon, LoadingIcon } from '../components/common/icons'
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('')
@@ -57,9 +58,7 @@ const ForgotPassword = () => {
               className="text-center space-y-4"
             >
               <div className="w-16 h-16 mx-auto bg-green-100 dark:bg-green-500/10 rounded-full flex items-center justify-center">
-                <svg className="w-8 h-8 text-green-600 dark:text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
+                <EmailIcon className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
               <h2 className="text-xl font-black text-gray-900 dark:text-white">Check your email</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
@@ -92,9 +91,7 @@ const ForgotPassword = () => {
                     exit={{ opacity: 0 }}
                     className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 px-4 py-3 rounded-xl text-sm font-medium mb-4"
                   >
-                    <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                    </svg>
+                    <ErrorIcon className="w-4 h-4 flex-shrink-0" />
                     {error}
                   </motion.div>
                 )}
@@ -102,14 +99,12 @@ const ForgotPassword = () => {
 
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-widest text-gray-500 dark:text-gray-400 mb-2">
+                  <label className="block text-sm font-semibold text-gray-500 dark:text-gray-400 mb-2">
                     Email Address
                   </label>
                   <div className="relative">
                     <div className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
+                      <EmailIcon className="w-4 h-4 text-gray-400" />
                     </div>
                     <input
                       type="email"
@@ -127,14 +122,11 @@ const ForgotPassword = () => {
                   whileTap={{ scale: 0.98 }}
                   type="submit"
                   disabled={loading}
-                  className="w-full rounded-xl py-3.5 font-semibold text-sm tracking-wide text-white bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-amber-500/25 transition-all duration-300"
+                  className="w-full rounded-xl py-3.5 font-semibold text-sm tracking-wide text-white bg-gradient-to-r from-[#d4963e] to-[#b86e2a] disabled:opacity-60 disabled:cursor-not-allowed shadow-lg shadow-amber-500/25 transition-all duration-300"
                 >
                   {loading ? (
                     <span className="flex items-center justify-center gap-2">
-                      <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
+                      <LoadingIcon className="animate-spin w-4 h-4" />
                       Sending...
                     </span>
                   ) : 'Send Reset Link'}

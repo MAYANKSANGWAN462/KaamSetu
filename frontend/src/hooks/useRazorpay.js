@@ -48,7 +48,7 @@ const useRazorpay = () => {
       order_id: orderId,
       name,
       description: description || 'Job Payment via KaamSetu',
-      image: '/logo192.png',
+      image: `${window.location.origin}/ks-icon.svg`,
       prefill: {
         name: prefillName || '',
         email: prefillEmail || '',

@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 import ThemeToggle from '../common/ThemeToggle';
 import KaamSetuWordmark from '../common/KaamSetuWordmark';
+import { DashboardIcon, JobIcon, PeopleIcon, SignOutIcon } from '../common/icons';
 
 const NAV = [
   {
@@ -10,9 +11,7 @@ const NAV = [
     exact: true,
     label: 'Dashboard',
     icon: (
-      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
-      </svg>
+      <DashboardIcon className="w-3.5 h-3.5" />
     ),
   },
   {
@@ -20,9 +19,7 @@ const NAV = [
     exact: false,
     label: 'Users',
     icon: (
-      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-      </svg>
+      <PeopleIcon className="w-3.5 h-3.5" />
     ),
   },
   {
@@ -30,9 +27,7 @@ const NAV = [
     exact: false,
     label: 'Jobs',
     icon: (
-      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-        <path strokeLinecap="round" strokeLinejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-      </svg>
+      <JobIcon className="w-3.5 h-3.5" />
     ),
   },
 ];
@@ -62,7 +57,7 @@ const AdminHeader = () => {
           {/* Logo (5a + 5b) */}
           <Link to="/admin" className="flex items-center gap-2 shrink-0">
             <KaamSetuWordmark size="xs" />
-            <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#c8933a] bg-[#c8933a]/15 border border-[#c8933a]/25 px-1.5 py-0.5 rounded-full">
+            <span className="text-xs font-bold text-[#c8933a] bg-[#c8933a]/15 border border-[#c8933a]/25 px-1.5 py-0.5 rounded-full">
               Admin
             </span>
           </Link>
@@ -112,9 +107,7 @@ const AdminHeader = () => {
               title="Sign out"
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold text-gray-500 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 border border-gray-200 dark:border-white/[0.08] hover:border-red-300 dark:hover:border-red-500/20 transition-all duration-200"
             >
-              <svg className="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
+              <SignOutIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>

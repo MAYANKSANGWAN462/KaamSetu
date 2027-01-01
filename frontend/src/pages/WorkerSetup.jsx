@@ -8,6 +8,10 @@ import { JOB_CATEGORIES, SKILL_LIST, WAGE_UNITS } from "../utils/constants";
 import useGeolocation from "../hooks/useGeolocation";
 import LocationAutocomplete from "../components/common/LocationAutocomplete";
 import Page from '../components/common/Page'
+import {
+  BackIcon, CheckIcon, CloseIcon, DoneIcon, LoadingIcon, LocationIcon, PauseIcon,
+  categoryIcon,
+} from '../components/common/icons';
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -21,7 +25,7 @@ const SectionCard = ({ title, children, step }) => (
       <div className="w-7 h-7 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center text-white text-xs font-black flex-shrink-0">
         {step}
       </div>
-      <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280]">
+      <h2 className="text-sm font-bold text-[#6b7280]">
         {title}
       </h2>
     </div>
@@ -30,7 +34,7 @@ const SectionCard = ({ title, children, step }) => (
 );
 
 const Label = ({ children }) => (
-  <label className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-2.5 ml-0.5">
+  <label className="block text-sm font-bold text-[#6b7280] mb-2.5 ml-0.5">
     {children}
   </label>
 );
@@ -125,24 +129,9 @@ const WorkerSetup = () => {
           onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] hover:text-[#c8933a] transition-colors duration-200 mb-4"
         >
-          <svg
-            className="w-3.5 h-3.5"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2.5}
-              d="M15 19l-7-7 7-7"
-            />
-          </svg>
+          <BackIcon className="w-3.5 h-3.5" />
           Back
         </button>
-        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">
-          Worker Mode
-        </p>
         <h1 className="text-3xl font-black text-gray-900 dark:text-white">
           Set Up Your Profile
         </h1>
@@ -160,17 +149,19 @@ const WorkerSetup = () => {
               {categories.map((cat) => {
                 const val = typeof cat === "string" ? cat : cat.value;
                 const lbl = typeof cat === "string" ? cat : cat.label;
+                const Icon = categoryIcon(val);
                 return (
                   <button
                     key={val}
                     type="button"
                     onClick={() => setForm((p) => ({ ...p, category: val }))}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
                       form.category === val
                         ? "bg-gradient-to-br from-[#d4963e] to-[#b86e2a] border-transparent text-white shadow-sm"
                         : "bg-[#f6f7f9] dark:bg-white/[0.04] border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/50 hover:text-[#c8933a]"
                     }`}
                   >
+                    <Icon className="w-3.5 h-3.5" />
                     {lbl}
                   </button>
                 );
@@ -196,19 +187,7 @@ const WorkerSetup = () => {
                       onClick={() => removeSkill(skill)}
                       className="text-[#c8933a]/60 hover:text-red-500 transition-colors duration-150"
                     >
-                      <svg
-                        className="w-3 h-3"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2.5}
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <CloseIcon className="w-3 h-3" />
                     </button>
                   </span>
                 ))}
@@ -294,19 +273,20 @@ const WorkerSetup = () => {
           <SectionCard title="Availability" step="4">
             <div className="flex gap-3">
               {[
-                { val: true, label: "✅ Available Now" },
-                { val: false, label: "⏸ Not Available" },
-              ].map(({ val, label }) => (
+                { val: true, label: "Available Now", Icon: DoneIcon },
+                { val: false, label: "Not Available", Icon: PauseIcon },
+              ].map(({ val, label, Icon }) => (
                 <button
                   key={String(val)}
                   type="button"
                   onClick={() => setForm((p) => ({ ...p, isAvailable: val }))}
-                  className={`flex-1 py-3.5 rounded-2xl text-sm font-bold transition-all duration-300 ${
+                  className={`flex-1 inline-flex items-center justify-center gap-2 py-3.5 rounded-2xl text-sm font-bold transition-all duration-300 ${
                     form.isAvailable === val
                       ? "bg-gradient-to-br from-[#d4963e] to-[#b86e2a] text-white shadow-md shadow-[#c8833a]/20"
                       : "bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/40"
                   }`}
                 >
+                  <Icon className="w-4 h-4" />
                   {label}
                 </button>
               ))}
@@ -325,40 +305,12 @@ const WorkerSetup = () => {
                 onClick={useMyLocation}
                 className="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 text-sm font-semibold text-[#6b7280] hover:border-[#c8933a]/50 hover:text-[#c8933a] transition-all duration-300"
               >
-                <svg
-                  className="w-4 h-4"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.75}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.75}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
+                <LocationIcon className="w-4 h-4" />
                 Use My Location
               </motion.button>
               {form.lat && (
                 <span className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  <svg
-                    className="w-4 h-4"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
+                  <DoneIcon className="w-4 h-4" />
                   Location set
                 </span>
               )}
@@ -416,25 +368,7 @@ const WorkerSetup = () => {
                   exit={{ opacity: 0 }}
                   className="flex items-center justify-center gap-2.5"
                 >
-                  <svg
-                    className="animate-spin w-4 h-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                  >
-                    <circle
-                      className="opacity-30"
-                      cx="12"
-                      cy="12"
-                      r="10"
-                      stroke="currentColor"
-                      strokeWidth="3"
-                    />
-                    <path
-                      className="opacity-80"
-                      fill="currentColor"
-                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                    />
-                  </svg>
+                  <LoadingIcon className="animate-spin w-4 h-4" />
                   Saving your profile…
                 </motion.span>
               ) : (
@@ -445,19 +379,7 @@ const WorkerSetup = () => {
                   exit={{ opacity: 0 }}
                   className="flex items-center justify-center gap-2.5"
                 >
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2.5}
-                      d="M5 13l4 4L19 7"
-                    />
-                  </svg>
+                  <CheckIcon className="w-4 h-4" />
                   Save Worker Profile
                 </motion.span>
               )}

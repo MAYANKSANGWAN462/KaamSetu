@@ -4,6 +4,10 @@ import { useAuth } from "../context/AuthContext";
 import { JOB_CATEGORY_GROUPS } from "../utils/constants";
 import { workerService } from "../services";
 import Page from '../components/common/Page'
+import {
+  CameraIcon, CheckIcon, CloseIcon, DoneIcon, EditIcon, EmailIcon, ExpandIcon, HirerIcon,
+  LoadingIcon, LocationIcon, PhoneIcon, ProfileIcon, WorkerIcon,
+} from '../components/common/icons';
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -13,7 +17,7 @@ const stagger = (i) => ({
 
 const Field = ({ label, children }) => (
   <div>
-    <label className="block text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] dark:text-gray-500 mb-2 ml-0.5">
+    <label className="block text-sm font-bold text-[#6b7280] dark:text-gray-500 mb-2 ml-0.5">
       {label}
     </label>
     {children}
@@ -122,13 +126,7 @@ const Profile = () => {
             exit={{ opacity: 0, y: -16, scale: 0.96 }}
             className="fixed top-[calc(var(--header-h)+0.75rem)] left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-emerald-500 text-white px-5 py-3 rounded-2xl shadow-xl shadow-emerald-500/25 text-sm font-semibold"
           >
-            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path
-                fillRule="evenodd"
-                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                clipRule="evenodd"
-              />
-            </svg>
+            <DoneIcon className="w-4 h-4" />
             Profile saved successfully
           </motion.div>
         )}
@@ -140,9 +138,6 @@ const Profile = () => {
         className="flex items-center justify-between mb-8"
       >
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">
-            Account
-          </p>
           <h1 className="text-3xl font-black text-gray-900 dark:text-white">
             My Profile
           </h1>
@@ -160,36 +155,12 @@ const Profile = () => {
         >
           {isEditing ? (
             <>
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2.5}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
+              <CloseIcon className="w-4 h-4" />
               Cancel
             </>
           ) : (
             <>
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
-              </svg>
+              <EditIcon className="w-4 h-4" />
               Edit Profile
             </>
           )}
@@ -219,25 +190,7 @@ const Profile = () => {
               </div>
               {isEditing && (
                 <label className="absolute -bottom-1 -right-1 w-7 h-7 rounded-xl bg-white dark:bg-[#141824] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center cursor-pointer shadow-sm hover:border-[#c8933a]/50 transition-colors duration-200">
-                  <svg
-                    className="w-3.5 h-3.5 text-[#c8933a]"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
+                  <CameraIcon className="w-3.5 h-3.5 text-[#c8933a]" />
                   <input
                     type="file"
                     accept="image/*"
@@ -255,7 +208,7 @@ const Profile = () => {
               <p className="text-sm text-[#6b7280] mt-0.5">{form.email}</p>
               <div className="flex items-center gap-2 mt-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold capitalize ${
                     user?.activeMode === "worker"
                       ? "bg-amber-100 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                       : "bg-blue-100 dark:bg-blue-500/15 text-blue-700 dark:text-blue-400"
@@ -266,17 +219,7 @@ const Profile = () => {
                 </span>
                 {user?.isVerified && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold">
-                    <svg
-                      className="w-3 h-3"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                        clipRule="evenodd"
-                      />
-                    </svg>
+                    <DoneIcon className="w-3 h-3" />
                     Verified
                   </span>
                 )}
@@ -290,26 +233,14 @@ const Profile = () => {
           {...stagger(2)}
           className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-7 shadow-sm mb-5"
         >
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-5">
+          <h2 className="text-sm font-bold text-[#6b7280] mb-5">
             Personal Information
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Field label="Full Name">
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg
-                    className={`w-4 h-4 transition-colors duration-300 ${focusedField === "name" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
-                    />
-                  </svg>
+                  <ProfileIcon className={`w-4 h-4 transition-colors duration-300 ${focusedField === "name" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`} />
                 </div>
                 <input
                   type="text"
@@ -329,19 +260,7 @@ const Profile = () => {
             <Field label="Email Address">
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg
-                    className={`w-4 h-4 transition-colors duration-300 ${focusedField === "email" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
-                    />
-                  </svg>
+                  <EmailIcon className={`w-4 h-4 transition-colors duration-300 ${focusedField === "email" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`} />
                 </div>
                 <input
                   type="email"
@@ -361,19 +280,7 @@ const Profile = () => {
             <Field label="Phone Number">
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg
-                    className={`w-4 h-4 transition-colors duration-300 ${focusedField === "phone" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"
-                    />
-                  </svg>
+                  <PhoneIcon className={`w-4 h-4 transition-colors duration-300 ${focusedField === "phone" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`} />
                 </div>
                 <input
                   type="tel"
@@ -393,25 +300,7 @@ const Profile = () => {
             <Field label="City / Area">
               <div className="relative">
                 <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg
-                    className={`w-4 h-4 transition-colors duration-300 ${focusedField === "location" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
+                  <LocationIcon className={`w-4 h-4 transition-colors duration-300 ${focusedField === "location" ? "text-[#c8933a]" : "text-[#94a3b8] dark:text-gray-600"}`} />
                 </div>
                 <input
                   type="text"
@@ -452,7 +341,7 @@ const Profile = () => {
           {...stagger(3)}
           className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-7 shadow-sm mb-5"
         >
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-5">
+          <h2 className="text-sm font-bold text-[#6b7280] mb-5">
             Mode & Role
           </h2>
 
@@ -472,7 +361,10 @@ const Profile = () => {
                       : "bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/40"
                   } ${!isEditing ? "cursor-default" : "cursor-pointer"}`}
                 >
-                  {mode === "worker" ? "👷 Worker" : "🏢 Hirer"}
+                  <span className="inline-flex items-center justify-center gap-2">
+                    {mode === "worker" ? <WorkerIcon className="w-4 h-4" /> : <HirerIcon className="w-4 h-4" />}
+                    {mode === "worker" ? "Worker" : "Hirer"}
+                  </span>
                 </button>
               ))}
             </div>
@@ -510,19 +402,7 @@ const Profile = () => {
                       ))}
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                      <svg
-                        className="w-4 h-4 text-[#94a3b8]"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M19 9l-7 7-7-7"
-                        />
-                      </svg>
+                      <ExpandIcon className="w-4 h-4 text-[#94a3b8]" />
                     </div>
                   </div>
                 </Field>
@@ -563,7 +443,7 @@ const Profile = () => {
           {...stagger(4)}
           className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8 p-7 shadow-sm mb-6"
         >
-          <h2 className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#6b7280] mb-5">
+          <h2 className="text-sm font-bold text-[#6b7280] mb-5">
             About You
           </h2>
           <Field label="Bio / Description">
@@ -615,25 +495,7 @@ const Profile = () => {
                       exit={{ opacity: 0 }}
                       className="flex items-center justify-center gap-2.5"
                     >
-                      <svg
-                        className="animate-spin w-4 h-4"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-30"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="3"
-                        />
-                        <path
-                          className="opacity-80"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                        />
-                      </svg>
+                      <LoadingIcon className="animate-spin w-4 h-4" />
                       Saving…
                     </motion.span>
                   ) : (
@@ -644,19 +506,7 @@ const Profile = () => {
                       exit={{ opacity: 0 }}
                       className="flex items-center justify-center gap-2.5"
                     >
-                      <svg
-                        className="w-4 h-4"
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2.5}
-                          d="M5 13l4 4L19 7"
-                        />
-                      </svg>
+                      <CheckIcon className="w-4 h-4" />
                       Save Profile
                     </motion.span>
                   )}

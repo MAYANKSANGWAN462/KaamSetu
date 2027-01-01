@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 
 const OTHER = 'Other'
 
-// Accepts options as plain strings or { value, label } objects.
+// Accepts options as plain strings or { value, label, Icon } objects. Icon may be left out.
 const normalize = (opt) =>
   typeof opt === 'string' ? { value: opt, label: opt } : opt
 
@@ -37,7 +37,7 @@ const SuggestionChips = ({
   return (
     <div>
       <div className="flex flex-wrap gap-2" role="group" aria-label={name}>
-        {items.map(({ value: optValue, label }) => {
+        {items.map(({ value: optValue, label, Icon }) => {
           const isOther = optValue === OTHER && allowCustom
           const active = isOther
             ? showCustom || isCustomValue
@@ -49,12 +49,13 @@ const SuggestionChips = ({
               whileTap={{ scale: 0.95 }}
               aria-pressed={active}
               onClick={() => selectChip(optValue)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold border transition-all duration-200 ${
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 ${
                 active
                   ? 'bg-gradient-to-br from-[#d4963e] to-[#b86e2a] border-transparent text-white shadow-sm'
                   : 'bg-[#f6f7f9] dark:bg-white/[0.04] border-[#e6e8ec] dark:border-white/10 text-[#6b7280] hover:border-[#c8933a]/50 hover:text-[#c8933a]'
               }`}
             >
+              {Icon && <Icon className="w-4 h-4" />}
               {label}
             </motion.button>
           )

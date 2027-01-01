@@ -3,6 +3,7 @@ import { useState, useRef, useCallback } from 'react'
 import axios from 'axios'
 import toast from 'react-hot-toast'
 import { motion, AnimatePresence } from 'framer-motion'
+import { AddIcon, CloseIcon, LoadingIcon, PhotoIcon, UploadIcon } from '../common/icons'
 
 const PortfolioUpload = ({ onUpload }) => {
   const [uploading, setUploading] = useState(false)
@@ -124,9 +125,7 @@ const PortfolioUpload = ({ onUpload }) => {
               className="flex flex-col items-center gap-3"
             >
               <div className="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-500/20 flex items-center justify-center">
-                <svg className="w-7 h-7 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
-                </svg>
+                <UploadIcon className="w-7 h-7 text-amber-500" />
               </div>
               <p className="text-amber-600 dark:text-amber-400 font-semibold text-sm">Drop images here!</p>
             </motion.div>
@@ -140,14 +139,9 @@ const PortfolioUpload = ({ onUpload }) => {
             >
               <div className="w-14 h-14 rounded-2xl bg-gray-100 dark:bg-white/10 flex items-center justify-center group-hover:bg-amber-50 dark:group-hover:bg-amber-500/10 transition-colors duration-200">
                 {uploading ? (
-                  <svg className="animate-spin w-6 h-6 text-amber-500" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                  </svg>
+                  <LoadingIcon className="animate-spin w-6 h-6 text-amber-500" />
                 ) : (
-                  <svg className="w-6 h-6 text-gray-400 group-hover:text-amber-500 transition-colors duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+                  <PhotoIcon className="w-6 h-6 text-gray-400 group-hover:text-amber-500 transition-colors duration-200" />
                 )}
               </div>
 
@@ -168,7 +162,7 @@ const PortfolioUpload = ({ onUpload }) => {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-white
-                    bg-gradient-to-r from-amber-500 to-orange-500
+                    bg-gradient-to-r from-[#d4963e] to-[#b86e2a]
                     shadow-md shadow-amber-500/20 hover:shadow-amber-500/35
                     transition-shadow duration-200 pointer-events-none"
                 >
@@ -211,9 +205,7 @@ const PortfolioUpload = ({ onUpload }) => {
                     className="opacity-0 group-hover:opacity-100 transition-opacity duration-200
                       w-8 h-8 rounded-full bg-red-500 text-white flex items-center justify-center shadow-lg"
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+                    <CloseIcon className="w-4 h-4" />
                   </motion.button>
                 </div>
 
@@ -235,9 +227,7 @@ const PortfolioUpload = ({ onUpload }) => {
                 text-gray-400 hover:text-amber-500
                 transition-all duration-200"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-              </svg>
+              <AddIcon className="w-5 h-5" />
               <span className="text-[10px] font-semibold">Add more</span>
             </motion.button>
           </motion.div>

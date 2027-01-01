@@ -5,6 +5,7 @@ import toast from 'react-hot-toast'
 import { jobService } from '../services'
 import JobForm from '../components/hirer/JobForm'
 import Page from '../components/common/Page'
+import { BackIcon } from '../components/common/icons'
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -55,12 +56,9 @@ const PostJob = () => {
       <motion.div {...stagger(0)} className="mb-7">
         <button onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-xs font-semibold text-[#6b7280] hover:text-[#c8933a] transition-colors duration-200 mb-4">
-          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 19l-7-7 7-7" />
-          </svg>
+          <BackIcon className="w-3.5 h-3.5" />
           Back
         </button>
-        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">Hirer Mode</p>
         <h1 className="text-3xl font-black text-gray-900 dark:text-white">
           {isEditing ? 'Edit Job' : 'Post a New Job'}
         </h1>

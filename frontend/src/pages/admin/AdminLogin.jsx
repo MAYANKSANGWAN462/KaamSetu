@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useAdminAuth } from "../../context/AdminAuthContext";
 import Page from '../../components/common/Page'
+import { SafeIcon } from '../../components/common/icons';
 
 const AdminLogin = () => {
   const { login, isAdmin } = useAdminAuth();
@@ -40,12 +41,10 @@ const AdminLogin = () => {
       >
         <div className="flex items-center gap-3 mb-6">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#d4963e] to-[#b86e2a] flex items-center justify-center">
-            <svg className="w-4.5 h-4.5 w-[18px] h-[18px] text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
+            <SafeIcon className="w-4.5 h-4.5 w-[18px] h-[18px] text-white" />
           </div>
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a]">KaamSetu</p>
+            <p className="text-sm font-bold text-[#c8933a]">KaamSetu</p>
             <h1 className="text-xl font-black text-gray-900 dark:text-white">Admin Login</h1>
           </div>
         </div>

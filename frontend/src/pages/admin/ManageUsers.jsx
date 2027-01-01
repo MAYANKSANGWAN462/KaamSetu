@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import adminService from '../../services/adminService'
 import Page from '../../components/common/Page'
+import { PeopleIcon, SearchIcon } from '../../components/common/icons'
 
 const stagger = (i) => ({
   initial: { opacity: 0, y: 14 },
@@ -85,16 +86,13 @@ const ManageUsers = () => {
   return (
     <Page width="5xl">
       <motion.div {...stagger(0)} className="mb-7">
-        <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#c8933a] mb-1">Admin</p>
         <h1 className="text-3xl font-black text-gray-900 dark:text-white">Manage Users</h1>
       </motion.div>
 
       <motion.div {...stagger(1)} className="flex flex-col sm:flex-row flex-wrap gap-3 mb-5">
         <div className="relative flex-1 min-w-0 sm:min-w-48">
           <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none">
-            <svg className="w-4 h-4 text-[#94a3b8]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+            <SearchIcon className="w-4 h-4 text-[#94a3b8]" />
           </div>
           <input type="text" value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name or email…"
@@ -135,7 +133,7 @@ const ManageUsers = () => {
       ) : users.length === 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
           className="text-center py-16 bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/8">
-          <span className="text-4xl block mb-2">👥</span>
+          <PeopleIcon className="w-10 h-10 mx-auto mb-3 text-[#c8933a]" />
           <p className="font-bold text-[#6b7280]">No users found</p>
         </motion.div>
       ) : (
@@ -165,7 +163,7 @@ const ManageUsers = () => {
                       <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400">Google</span>
                     )}
                     {u.activeMode && (
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${modeColor(u.activeMode)}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${modeColor(u.activeMode)}`}>
                         {u.activeMode}
                       </span>
                     )}

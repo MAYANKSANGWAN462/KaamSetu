@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useAuth } from '../context/AuthContext'
 import LoginForm from '../components/auth/LoginForm'
 import Page, { PageWidth } from '../components/common/Page'
+import { ErrorIcon, LoadingIcon, LocationIcon, MessageIcon, SafeIcon } from '../components/common/icons'
+import SceneBackground from '../components/common/SceneBackground'
 
 
 const Login = () => {
@@ -54,45 +56,7 @@ const Login = () => {
 
       {/* ── LEFT PANEL (decorative, desktop only) ── */}
       <div className="hidden lg:flex lg:w-5/12 relative overflow-hidden flex-col justify-between p-12">
-        {/* BG — 6b Indigo Sunset: city at dusk, delivery rider */}
-        <svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMid slice"
-          className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
-          <defs>
-            <linearGradient id="lg-sky6b" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#4B3B8F" />
-              <stop offset="0.55" stopColor="#B85C8A" />
-              <stop offset="1" stopColor="#F2A65A" />
-            </linearGradient>
-            <linearGradient id="lg-gr6b" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#3A2E58" />
-              <stop offset="1" stopColor="#2A2340" />
-            </linearGradient>
-          </defs>
-          <rect width="1600" height="700" fill="url(#lg-sky6b)" />
-          <circle cx="820" cy="260" r="120" fill="#FFD8A0" opacity="0.55" />
-          <circle cx="820" cy="260" r="78" fill="#FFE8C4" opacity="0.8" />
-          <g fill="#3B2E5A">
-            <rect x="120" y="300" width="150" height="270" />
-            <rect x="290" y="360" width="110" height="210" />
-            <rect x="1180" y="280" width="160" height="290" />
-            <rect x="1360" y="350" width="120" height="220" />
-          </g>
-          <g fill="#F2A65A">
-            <rect x="150" y="330" width="18" height="18" />
-            <rect x="190" y="330" width="18" height="18" />
-            <rect x="150" y="380" width="18" height="18" />
-            <rect x="230" y="380" width="18" height="18" />
-            <rect x="1210" y="320" width="20" height="20" />
-            <rect x="1260" y="320" width="20" height="20" />
-            <rect x="1210" y="380" width="20" height="20" />
-            <rect x="1300" y="360" width="20" height="20" />
-          </g>
-          <path d="M 0 560 L 1600 560 L 1600 700 L 0 700 Z" fill="url(#lg-gr6b)" />
-          <path d="M 0 590 L 1600 590" stroke="#F2A65A" strokeWidth="4" strokeDasharray="40 34" opacity="0.6" />
-          <ellipse cx="820" cy="596" rx="150" ry="16" fill="#1E1830" opacity="0.5" />
-        </svg>
-        <div className="absolute inset-0 bg-[#2A1F50]/50 pointer-events-none" />
-
+        <SceneBackground place="panel" />
 
         {/* Center content */}
         <div className="relative space-y-6">
@@ -101,38 +65,38 @@ const Login = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           >
-            <h2 className="text-3xl font-black text-white leading-tight mb-3">
+            <h2 className="text-3xl font-black scene-title leading-tight mb-3">
               Welcome back to<br />
-              <span className="text-[#c8933a]">India's trusted</span><br />
+              <span className="scene-accent">India's trusted</span><br />
               job marketplace
             </h2>
-            <p className="text-slate-300 text-sm leading-relaxed">
+            <p className="scene-text text-base leading-relaxed">
               Connecting daily-wage workers and hirers across India — locally, quickly, reliably.
             </p>
           </motion.div>
 
           {/* Feature highlights */}
           {[
-            { icon: '🔒', text: 'Verified accounts — no fake profiles' },
-            { icon: '📍', text: 'Find work or hire workers near you' },
-            { icon: '💬', text: 'In-app messaging after a connection' },
-          ].map(({ icon, text }, i) => (
+            { Icon: SafeIcon, text: 'Verified accounts — no fake profiles' },
+            { Icon: LocationIcon, text: 'Find work or hire workers near you' },
+            { Icon: MessageIcon, text: 'In-app messaging after a connection' },
+          ].map(({ Icon, text }, i) => (
             <motion.div
               key={text}
               initial={{ opacity: 0, x: -16 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 + i * 0.1, duration: 0.5 }}
-              className="flex items-center gap-4 bg-white/[0.06] rounded-2xl border border-white/10 px-5 py-4"
+              className="flex items-center gap-4 bg-white dark:bg-[#0d1525] rounded-2xl border border-white dark:border-white/15 px-5 py-4"
             >
-              <span className="text-xl flex-shrink-0">{icon}</span>
-              <p className="text-slate-300 text-xs leading-snug">{text}</p>
+              <Icon className="w-5 h-5 flex-shrink-0 text-[#a8601f] dark:text-[#e0a458]" />
+              <p className="text-gray-800 dark:text-gray-100 text-sm leading-snug">{text}</p>
             </motion.div>
           ))}
         </div>
 
         {/* Bottom note */}
         <div className="relative">
-          <p className="text-slate-500 text-xs">© 2025 KaamSetu. All rights reserved.</p>
+          <p className="inline-block rounded-lg bg-black/70 px-3 py-1.5 text-sm text-white">© 2025 KaamSetu. All rights reserved.</p>
         </div>
       </div>
 
@@ -165,9 +129,7 @@ const Login = () => {
                 exit={{ opacity: 0 }}
                 className="flex items-center gap-3 bg-red-50 dark:bg-red-500/10 border border-red-200/70 dark:border-red-500/20 text-red-600 dark:text-red-400 px-4 py-3 rounded-2xl text-xs font-semibold mb-6"
               >
-                <svg className="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
-                </svg>
+                <ErrorIcon className="w-4 h-4 flex-shrink-0" />
                 {error}
               </motion.div>
             )}
@@ -177,10 +139,7 @@ const Login = () => {
           <div className="bg-white dark:bg-white/[0.04] rounded-3xl border border-[#e6e8ec] dark:border-white/[0.08] p-5 sm:p-7 shadow-sm">
             {googleLoading ? (
               <div className="flex flex-col items-center justify-center py-10 gap-3">
-                <svg className="animate-spin w-8 h-8 text-amber-500" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                </svg>
+                <LoadingIcon className="animate-spin w-8 h-8 text-amber-500" />
                 <p className="text-sm text-gray-500 dark:text-gray-400">Signing you in with Google...</p>
               </div>
             ) : (
