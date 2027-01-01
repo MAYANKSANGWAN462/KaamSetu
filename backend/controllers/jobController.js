@@ -8,7 +8,7 @@ const { hasInteraction } = require('../utils/interaction');
 const { toPublicUser } = require('../utils/sanitizeUser');
 const { readPlace, readPosition, readCity } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
-const { Refusal, sendError } = require('../utils/answers');
+const { Refusal, refuse, sendError } = require('../utils/answers');
 const { sendLive } = require('../utils/live');
 
 const toNum = (v, fallback = 0) => {
@@ -46,25 +46,16 @@ const createJob = async (req, res) => {
     const { title, description, category } = req.body;
 
     if (!title || !description || !category) {
-      return res.status(400).json({
-        success: false,
-        message: 'title, description, and category are required'
-      });
+      return refuse(res, 400, 'JOB_FIELDS_MISSING');
     }
 
     if (!isValidCategory(category)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid category. Valid values: ${CATEGORY_SLUGS.join(', ')}`
-      });
+      return refuse(res, 400, 'CATEGORY_NOT_VALID', { valid: CATEGORY_SLUGS.join(', ') });
     }
 
     const location = readPlace(req.body.location);
     if (!location.address && location.lat === null) {
-      return res.status(400).json({
-        success: false,
-        message: 'location must include address or lat/lng coordinates'
-      });
+      return refuse(res, 400, 'JOB_PLACE_MISSING');
     }
 
     const job = await Job.createJob(req.user._id, {
@@ -96,10 +87,7 @@ const getJobs = async (req, res) => {
     const { q, category, status, sort, city, lat, lng, latitude, longitude, radiusKm, minWage, maxWage } = req.query;
 
     if (category && category !== 'all' && !isValidCategory(category)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid category. Valid values: ${CATEGORY_SLUGS.join(', ')}`
-      });
+      return refuse(res, 400, 'CATEGORY_NOT_VALID', { valid: CATEGORY_SLUGS.join(', ') });
     }
 
     const here = readPosition(lat ?? latitude, lng ?? longitude);
@@ -160,7 +148,7 @@ const getJobById = async (req, res) => {
   try {
     const job = await Job.findJobWithHirer(req.params.id);
     if (!job) {
-      return res.status(404).json({ success: false, message: 'Job not found' });
+      return refuse(res, 404, 'JOB_NOT_FOUND');
     }
 
     // Only return application count publicly — not the full applicant list
@@ -206,29 +194,20 @@ const updateJob = async (req, res) => {
   try {
     const job = await Job.findJobById(req.params.id);
     if (!job) {
-      return res.status(404).json({ success: false, message: 'Job not found' });
+      return refuse(res, 404, 'JOB_NOT_FOUND');
     }
 
     if (!isOwnerOrAdmin(job, req.user)) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to update this job'
-      });
+      return refuse(res, 403, 'JOB_UPDATE_NOT_ALLOWED');
     }
 
     if (req.body.category !== undefined && job.status === 'open' && !isValidCategory(req.body.category)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid category. Valid values: ${CATEGORY_SLUGS.join(', ')}`
-      });
+      return refuse(res, 400, 'CATEGORY_NOT_VALID', { valid: CATEGORY_SLUGS.join(', ') });
     }
 
     const updated = job.status === 'open' && (await Job.updateOpenJob(job._id, readChanges(req.body)));
     if (!updated) {
-      return res.status(400).json({
-        success: false,
-        message: 'Only open jobs can be updated'
-      });
+      return refuse(res, 400, 'JOB_NOT_OPEN_FOR_CHANGES');
     }
 
     return res.json({
@@ -244,14 +223,9 @@ const updateJob = async (req, res) => {
 /* ─── DELETE /api/jobs/:id → permanent hard-delete ───────── */
 
 /** A job that someone was paid for, or that has a review, stays. Says what the hirer can do instead. */
-function refuseToDelete(job, what) {
+function refuseToDelete(job, code) {
   const canClose = ['open', 'filled', 'in_progress'].includes(job.status);
-  throw new Refusal(
-    400,
-    canClose
-      ? `This job has a ${what}, so it cannot be deleted. You can close it instead.`
-      : `This job has a ${what}, so it cannot be deleted. It stays in your list as a record.`
-  );
+  throw new Refusal(400, canClose ? `${code}_CAN_CLOSE` : code);
 }
 
 const deleteJob = async (req, res) => {
@@ -259,16 +233,16 @@ const deleteJob = async (req, res) => {
     const { job, waitingWorkers } = await db.transaction(async (tx) => {
       // Held until the end, so nobody applies or gets accepted while the job is going away.
       const found = await Job.lockJob(req.params.id, tx);
-      if (!found) throw new Refusal(404, 'Job not found');
-      if (!isOwnerOrAdmin(found, req.user)) throw new Refusal(403, 'Not authorized to delete this job');
+      if (!found) throw new Refusal(404, 'JOB_NOT_FOUND');
+      if (!isOwnerOrAdmin(found, req.user)) throw new Refusal(403, 'JOB_DELETE_NOT_ALLOWED');
 
       // Block deletion when a worker has already been committed (accepted application).
       // The hirer should use "Close Job" to cancel instead.
       if ((await countAccepted(found._id, tx)) > 0) {
-        throw new Refusal(400, 'Cannot delete a job that has accepted workers. Close the job instead.');
+        throw new Refusal(400, 'JOB_HAS_WORKERS');
       }
-      if (await jobHasPayment(found._id, tx)) refuseToDelete(found, 'payment');
-      if (await jobHasReview(found._id, tx)) refuseToDelete(found, 'review');
+      if (await jobHasPayment(found._id, tx)) refuseToDelete(found, 'JOB_HAS_PAYMENT');
+      if (await jobHasReview(found._id, tx)) refuseToDelete(found, 'JOB_HAS_REVIEW');
 
       const waiting = await deleteOfJob(found._id, tx);
       await Job.deleteJob(found._id, tx);
@@ -305,21 +279,18 @@ const updateJobStatus = async (req, res) => {
     const { status } = req.body;
     const validStatuses = ['open', 'filled', 'in_progress', 'completed', 'cancelled'];
     if (!validStatuses.includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid status. Valid values: ${validStatuses.join(', ')}`
-      });
+      return refuse(res, 400, 'STATUS_NOT_VALID', { valid: validStatuses.join(', ') });
     }
     const jobId = await db.transaction(async (tx) => {
       // Held until the end, so no worker is accepted or leaves while the status changes.
       const job = await Job.lockJob(req.params.id, tx);
-      if (!job) throw new Refusal(404, 'Job not found');
-      if (!isOwnerOrAdmin(job, req.user)) throw new Refusal(403, 'Not authorized');
+      if (!job) throw new Refusal(404, 'JOB_NOT_FOUND');
+      if (!isOwnerOrAdmin(job, req.user)) throw new Refusal(403, 'NOT_ALLOWED');
       if (!ALLOWED_TRANSITIONS[job.status].includes(status)) {
-        throw new Refusal(400, `Cannot move job from '${job.status}' to '${status}'`);
+        throw new Refusal(400, 'JOB_WRONG_STEP', { values: { from: job.status, to: status } });
       }
       if (job.status === 'open' && status === 'in_progress' && !(await countAccepted(job._id, tx))) {
-        throw new Refusal(400, 'Accept at least one worker before the work starts');
+        throw new Refusal(400, 'JOB_NEEDS_A_WORKER');
       }
       await Job.setJobStatus(job._id, status, tx);
       return job._id;

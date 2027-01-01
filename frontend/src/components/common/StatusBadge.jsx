@@ -1,4 +1,5 @@
-// Purpose: How a job or an application stands, in plain words. The only place with these words.
+// Purpose: How a job or an application stands, in plain words. `words` is a key in locales/.
+import { useTranslation } from 'react-i18next'
 import {
   CancelledIcon, DoneIcon, FinishedIcon, PeopleIcon, RefusedIcon, StartIcon, WaitingIcon,
 } from './icons'
@@ -9,28 +10,31 @@ const AMBER = 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-
 const GREY = 'bg-gray-200 text-gray-700 dark:bg-white/10 dark:text-gray-200'
 
 const JOB = {
-  open: { words: 'Open', look: GREEN, Icon: DoneIcon },
-  filled: { words: 'Workers found', look: BLUE, Icon: PeopleIcon },
-  in_progress: { words: 'Work going on', look: BLUE, Icon: StartIcon },
-  completed: { words: 'Work finished', look: AMBER, Icon: FinishedIcon },
-  cancelled: { words: 'Closed', look: GREY, Icon: CancelledIcon },
+  open: { words: 'jobs.status.open', look: GREEN, Icon: DoneIcon },
+  filled: { words: 'jobs.status.filled', look: BLUE, Icon: PeopleIcon },
+  in_progress: { words: 'jobs.status.in_progress', look: BLUE, Icon: StartIcon },
+  completed: { words: 'jobs.status.completed', look: AMBER, Icon: FinishedIcon },
+  cancelled: { words: 'jobs.status.cancelled', look: GREY, Icon: CancelledIcon },
 }
 
 // For the worker, then for the hirer who looks at the worker
 const APPLICATION = {
-  pending: { words: 'Waiting for answer', hirerWords: 'Waiting for you', look: AMBER, Icon: WaitingIcon },
-  accepted: { words: 'You got the work', hirerWords: 'You took this worker', look: GREEN, Icon: DoneIcon },
-  rejected: { words: 'Not chosen', hirerWords: 'You said no', look: GREY, Icon: RefusedIcon },
-  withdrawn: { words: 'You took it back', hirerWords: 'Took it back', look: GREY, Icon: CancelledIcon },
-  abandoned: { words: 'Left the work', hirerWords: 'Left the work', look: GREY, Icon: CancelledIcon },
+  pending: { words: 'jobs.asked.pending', hirerWords: 'jobs.askedHirer.pending', look: AMBER, Icon: WaitingIcon },
+  accepted: { words: 'jobs.asked.accepted', hirerWords: 'jobs.askedHirer.accepted', look: GREEN, Icon: DoneIcon },
+  rejected: { words: 'jobs.asked.rejected', hirerWords: 'jobs.askedHirer.rejected', look: GREY, Icon: RefusedIcon },
+  withdrawn: { words: 'jobs.asked.withdrawn', hirerWords: 'jobs.askedHirer.withdrawn', look: GREY, Icon: CancelledIcon },
+  abandoned: { words: 'jobs.asked.abandoned', hirerWords: 'jobs.askedHirer.abandoned', look: GREY, Icon: CancelledIcon },
 }
 
-const Badge = ({ words, look, Icon }) => (
-  <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-base font-bold ${look}`}>
-    <Icon className="h-4 w-4 flex-shrink-0" />
-    {words}
-  </span>
-)
+const Badge = ({ words, look, Icon }) => {
+  const { t } = useTranslation()
+  return (
+    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-base font-bold ${look}`}>
+      <Icon className="h-4 w-4 flex-shrink-0" />
+      {t(words)}
+    </span>
+  )
+}
 
 export const JobStatus = ({ status }) => <Badge {...(JOB[status] || JOB.open)} />
 
@@ -42,6 +46,6 @@ export const ApplicationStatus = ({ status, forHirer = false }) => {
 /** Whether a worker is free. Busy people can still be contacted. */
 export const FreeStatus = ({ isFree }) => (
   <Badge {...(isFree
-    ? { words: 'Free for work', look: GREEN, Icon: DoneIcon }
-    : { words: 'Busy now', look: GREY, Icon: WaitingIcon })} />
+    ? { words: 'workers.free', look: GREEN, Icon: DoneIcon }
+    : { words: 'workers.busy', look: GREY, Icon: WaitingIcon })} />
 )

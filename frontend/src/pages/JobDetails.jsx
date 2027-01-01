@@ -2,11 +2,14 @@
 // HirerPart, everyone else the WorkerPart, whatever they chose at home.
 import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
+import { Trans, useTranslation } from 'react-i18next'
+import { SAFE_VALUES } from '../i18n'
 import { useAuth } from '../context/AuthContext'
 import { applicationService, jobService, paymentService } from '../services'
 import useLiveReload from '../hooks/useLiveReload'
-import { errorText } from '../utils/errors'
-import { dayText, durationText, jobAloud, payText, placeText, workLabel } from '../utils/words'
+import {
+  dayText, durationText, isPlainTitle, jobAloud, jobDescription, jobTitle, payText, placeText, workLabel,
+} from '../utils/words'
 import Page from '../components/common/Page'
 import Avatar from '../components/common/Avatar'
 import BackButton from '../components/common/BackButton'
@@ -43,19 +46,20 @@ async function loadAll(id, userId) {
 }
 
 const JobDetails = () => {
+  const { t } = useTranslation()
   const { id } = useParams()
   const { user } = useAuth()
   const userId = user?._id
   const [all, setAll] = useState(null)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
 
   const load = useCallback(async () => {
     try {
       const next = await loadAll(id, userId)
       setAll(next)
-      setError('')
+      setError(null)
     } catch (problem) {
-      setError(errorText(problem, 'This job did not load.'))
+      setError(problem)
     }
   }, [id, userId])
 
@@ -65,9 +69,9 @@ const JobDetails = () => {
   // A failed refresh leaves what is already on the screen
   if (!all) {
     return (
-      <Page width="3xl">
+      <Page width="3xl" title={t('jobs.work')}>
         <BackButton />
-        {error ? <Problem onRetry={load}>{error}</Problem> : <Waiting />}
+        {error ? <Problem onRetry={load} error={error} fallback="jobs.notLoaded" /> : <Waiting />}
       </Page>
     )
   }
@@ -75,9 +79,11 @@ const JobDetails = () => {
   const { job, isMine, applications, payments, application, payment } = all
   const Picture = categoryIcon(job.category)
   const duration = durationText(job.duration)
+  const title = jobTitle(job.title)
+  const description = jobDescription(job)
 
   return (
-    <Page width="3xl">
+    <Page width="3xl" title={title}>
       <BackButton />
       <article className="panel space-y-5">
         <div className="flex items-start gap-4">
@@ -85,8 +91,8 @@ const JobDetails = () => {
             <Picture className="h-9 w-9 text-brand" />
           </span>
           <div className="min-w-0">
-            <h1 className="text-2xl font-black leading-tight text-title [overflow-wrap:anywhere]">{job.title}</h1>
-            <p className="text-base text-soft">{workLabel(job.category)}</p>
+            <h1 className="text-2xl font-black leading-tight text-title [overflow-wrap:anywhere]">{title}</h1>
+            {!isPlainTitle(job.title) && <p className="text-base text-soft">{workLabel(job.category)}</p>}
           </div>
         </div>
         <p className="text-2xl font-black text-brand">{payText(job.wage)}</p>
@@ -94,18 +100,20 @@ const JobDetails = () => {
           <Fact Icon={LocationIcon}>{placeText(job.location)}</Fact>
           <Fact Icon={CalendarIcon}>{dayText(job.startDate)}</Fact>
           {duration && <Fact Icon={TimeIcon}>{duration}</Fact>}
-          <Fact Icon={PeopleIcon}>{job.workersRequired === 1 ? 'One person' : `${job.workersRequired} people`}</Fact>
+          <Fact Icon={PeopleIcon}>{t('jobs.people', { count: job.workersRequired })}</Fact>
         </ul>
-        <p className="whitespace-pre-line text-base text-title [overflow-wrap:anywhere]">{job.description}</p>
+        {description && <p className="whitespace-pre-line text-base text-title [overflow-wrap:anywhere]">{description}</p>}
         {!isMine && (
           <p className="flex items-center gap-3 text-base text-title">
             <Avatar person={job.hirerId} className="h-12 w-12 text-lg" />
-            <span className="min-w-0 [overflow-wrap:anywhere]">This work is from <strong>{job.hirerId.name}</strong></span>
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              <Trans i18nKey="jobs.from" values={{ name: job.hirerId.name }} components={{ b: <strong /> }} {...SAFE_VALUES} />
+            </span>
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
           <JobStatus status={job.status} />
-          <ListenButton text={`${jobAloud(job)}. ${job.description}`} className="ml-auto" />
+          <ListenButton text={[jobAloud(job), description].filter(Boolean).join('. ')} className="ml-auto" />
         </div>
       </article>
 

@@ -8,7 +8,7 @@ const { signToken } = require('../utils/generateToken');
 const { passwordMatches } = require('../utils/password');
 const { toAdminUser } = require('../utils/sanitizeUser');
 const { readPage, totalPages } = require('../utils/paging');
-const { sendError } = require('../utils/answers');
+const { refuse, sendError } = require('../utils/answers');
 
 /** One page of a list, as every admin table reads it. */
 const sendPage = (res, data, total, { page, limit }) =>
@@ -32,17 +32,17 @@ const adminLogin = async (req, res) => {
     const { password } = req.body;
 
     if (!email || !password) {
-      return res.status(400).json({ success: false, message: 'Email and password are required' });
+      return refuse(res, 400, 'LOGIN_MISSING');
     }
 
     const login = await User.findLoginByEmail(email);
     // Uniform message — do not reveal whether the email exists or the role.
     const denied = () =>
-      res.status(401).json({ success: false, message: 'Invalid admin credentials' });
+      refuse(res, 401, 'ADMIN_LOGIN_WRONG');
 
     if (login?.user.role !== 'admin') return denied();
     if (!login.user.isActive) {
-      return res.status(403).json({ success: false, message: 'Admin account is deactivated' });
+      return refuse(res, 403, 'ADMIN_STOPPED');
     }
     if (!(await passwordMatches(password, login.passwordHash))) return denied();
 
@@ -168,15 +168,15 @@ const setUserStatus = async (req, res) => {
   try {
     const { isActive } = req.body;
     if (typeof isActive !== 'boolean') {
-      return res.status(400).json({ success: false, message: 'isActive (boolean) is required' });
+      return refuse(res, 400, 'ADMIN_ACTIVE_MISSING');
     }
     if (req.params.id === req.user._id && !isActive) {
-      return res.status(400).json({ success: false, message: 'You cannot suspend your own admin account' });
+      return refuse(res, 400, 'ADMIN_CANNOT_STOP_SELF');
     }
 
     const found = await User.findUserById(req.params.id);
     const user = found && (await User.updateUser(found._id, { isActive }));
-    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+    if (!user) return refuse(res, 404, 'USER_NOT_FOUND');
 
     return res.json({
       success: true,
@@ -194,10 +194,10 @@ const setUserStatus = async (req, res) => {
 const deleteUser = async (req, res) => {
   try {
     if (req.params.id === req.user._id) {
-      return res.status(400).json({ success: false, message: 'You cannot delete your own admin account' });
+      return refuse(res, 400, 'ADMIN_CANNOT_DELETE_SELF');
     }
     const removed = await removePerson(req.params.id);
-    if (!removed) return res.status(404).json({ success: false, message: 'User not found' });
+    if (!removed) return refuse(res, 404, 'USER_NOT_FOUND');
 
     return res.json({
       success: true,
@@ -216,10 +216,10 @@ const moderateJob = async (req, res) => {
     const { status } = req.body;
     const validStatuses = ['open', 'filled', 'in_progress', 'completed', 'cancelled'];
     if (!validStatuses.includes(status)) {
-      return res.status(400).json({ success: false, message: `Status must be one of: ${validStatuses.join(', ')}` });
+      return refuse(res, 400, 'STATUS_NOT_ONE_OF', { valid: validStatuses.join(', ') });
     }
     const job = await Job.findJobById(req.params.id);
-    if (!job) return res.status(404).json({ success: false, message: 'Job not found' });
+    if (!job) return refuse(res, 404, 'JOB_NOT_FOUND');
 
     await Job.setJobStatus(job._id, status);
     return res.json({ success: true, message: `Job status set to ${status}`, data: { _id: job._id, status } });
@@ -252,10 +252,10 @@ const moderateApplication = async (req, res) => {
     const { status } = req.body;
     const validStatuses = ['pending', 'accepted', 'rejected', 'withdrawn', 'abandoned'];
     if (!validStatuses.includes(status)) {
-      return res.status(400).json({ success: false, message: `Status must be one of: ${validStatuses.join(', ')}` });
+      return refuse(res, 400, 'STATUS_NOT_ONE_OF', { valid: validStatuses.join(', ') });
     }
     const application = await Application.setApplicationStatus(req.params.id, status);
-    if (!application) return res.status(404).json({ success: false, message: 'Application not found' });
+    if (!application) return refuse(res, 404, 'APPLICATION_NOT_FOUND');
 
     return res.json({ success: true, message: `Application status set to ${status}`, data: application });
   } catch (error) {

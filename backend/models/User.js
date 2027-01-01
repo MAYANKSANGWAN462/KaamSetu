@@ -10,7 +10,7 @@ const { isId } = require('../utils/ids');
 const { likePattern } = require('../utils/helpers');
 
 const ACCOUNT = [
-  'id', 'name', 'email', 'phone', 'google_id', 'profile_photo', 'is_verified', 'active_mode',
+  'id', 'name', 'email', 'phone', 'google_id', 'profile_photo', 'is_verified', 'active_mode', 'language',
   'lat', 'lng', 'city', 'area', 'is_active', 'last_login', 'role', 'created_at', 'updated_at'
 ];
 
@@ -20,6 +20,7 @@ const NAMES = {
   profile_photo: 'profilePhoto',
   is_verified: 'isVerified',
   active_mode: 'activeMode',
+  language: 'language',
   is_active: 'isActive',
   last_login: 'lastLogin',
   role: 'role',
@@ -51,6 +52,7 @@ const COLUMNS = {
   resetPasswordToken: 'reset_password_token',
   resetPasswordExpiry: 'reset_password_expiry',
   activeMode: 'active_mode',
+  language: 'language',
   isActive: 'is_active',
   lastLogin: 'last_login',
   role: 'role'

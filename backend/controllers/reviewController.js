@@ -5,7 +5,7 @@ const { findForJobAndWorker, findBetween } = require('../models/Application');
 const { lockProfile, refreshRating } = require('../models/WorkerProfile');
 const { isId } = require('../utils/ids');
 const { readPage, totalPages } = require('../utils/paging');
-const { Refusal, sendError } = require('../utils/answers');
+const { Refusal, refuse, sendError } = require('../utils/answers');
 
 /** 1 to 5 stars, or null when it is something else. */
 function readRating(value) {
@@ -31,59 +31,38 @@ const createReview = async (req, res) => {
     const { workerId, jobId, rating, comment } = req.body;
 
     if (!workerId || rating == null) {
-      return res.status(400).json({
-        success: false,
-        message: 'workerId and rating are required'
-      });
+      return refuse(res, 400, 'REVIEW_FIELDS_MISSING');
     }
 
     const stars = readRating(rating);
     if (!stars) {
-      return res.status(400).json({
-        success: false,
-        message: 'Rating must be an integer between 1 and 5'
-      });
+      return refuse(res, 400, 'RATING_NOT_VALID');
     }
 
     // If jobId provided, validate job ownership and completion
     if (jobId) {
       const job = await findJobById(jobId);
       if (!job) {
-        return res.status(404).json({ success: false, message: 'Job not found' });
+        return refuse(res, 404, 'JOB_NOT_FOUND');
       }
       if (job.hirerId !== req.user._id) {
-        return res.status(403).json({
-          success: false,
-          message: 'Not authorized to review this job'
-        });
+        return refuse(res, 403, 'REVIEW_CREATE_NOT_ALLOWED');
       }
       if (!['filled', 'in_progress', 'completed'].includes(job.status)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Reviews are only allowed after the job is filled'
-        });
+        return refuse(res, 400, 'RATE_LATER');
       }
 
       const application = await findForJobAndWorker(jobId, workerId);
       if (application?.status !== 'accepted') {
-        return res.status(400).json({
-          success: false,
-          message: 'This worker was not accepted for the specified job'
-        });
+        return refuse(res, 400, 'RATE_NOT_ACCEPTED');
       }
 
       if (await Review.hasReviewed(jobId, req.user._id, workerId)) {
-        return res.status(409).json({
-          success: false,
-          message: 'You have already rated this worker for this job'
-        });
+        return refuse(res, 409, 'ALREADY_RATED');
       }
     } else if (!(await findBetween(req.user._id, workerId))) {
       // Direct review without job — check interaction exists
-      return res.status(403).json({
-        success: false,
-        message: 'You can only review workers you have interacted with'
-      });
+      return refuse(res, 403, 'RATE_NOT_CONNECTED');
     }
 
     const review = await withRating(workerId, (tx) =>
@@ -111,7 +90,7 @@ const getWorkerReviews = async (req, res) => {
   try {
     const { workerId } = req.params;
     if (!isId(workerId)) {
-      return res.status(400).json({ success: false, message: 'Invalid worker id' });
+      return refuse(res, 400, 'WORKER_ID_NOT_VALID');
     }
     const paging = readPage(req.query, { limit: 10 });
 
@@ -144,30 +123,24 @@ const updateReview = async (req, res) => {
   try {
     const review = await Review.findReviewById(req.params.id);
     if (!review) {
-      return res.status(404).json({ success: false, message: 'Review not found' });
+      return refuse(res, 404, 'REVIEW_NOT_FOUND');
     }
     if (review.reviewerId !== req.user._id) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to update this review'
-      });
+      return refuse(res, 403, 'REVIEW_UPDATE_NOT_ALLOWED');
     }
 
     const changes = {};
     if (req.body.rating != null) {
       changes.rating = readRating(req.body.rating);
       if (!changes.rating) {
-        return res.status(400).json({
-          success: false,
-          message: 'Rating must be an integer between 1 and 5'
-        });
+        return refuse(res, 400, 'RATING_NOT_VALID');
       }
     }
     if (req.body.comment !== undefined) changes.comment = readComment(req.body.comment);
 
     const updated = await withRating(review.revieweeId, async (tx) => {
       const saved = await Review.updateReview(review._id, changes, tx);
-      if (!saved) throw new Refusal(404, 'Review not found');
+      if (!saved) throw new Refusal(404, 'REVIEW_NOT_FOUND');
       return saved;
     });
 
@@ -183,13 +156,10 @@ const deleteReview = async (req, res) => {
   try {
     const review = await Review.findReviewById(req.params.id);
     if (!review) {
-      return res.status(404).json({ success: false, message: 'Review not found' });
+      return refuse(res, 404, 'REVIEW_NOT_FOUND');
     }
     if (review.reviewerId !== req.user._id && req.user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to delete this review'
-      });
+      return refuse(res, 403, 'REVIEW_DELETE_NOT_ALLOWED');
     }
 
     await withRating(review.revieweeId, (tx) => Review.deleteReview(review._id, tx));

@@ -58,7 +58,7 @@ test('applying, accepting, leaving and deleting', async () => {
   const application = await t.apply(worker, job);
   assert.deepEqual(await wait(hirer, 'newApplication'), {
     jobId: job._id, jobTitle: 'Live wall', workerId: worker.id, workerName: 'Worker',
-    applicationId: application._id, message: 'A worker has applied for your job'
+    applicationId: application._id
   });
   await t.answer(hirer, application, 'accepted');
   assert.deepEqual(await wait(worker, 'applicationStatusUpdate'), {
@@ -78,7 +78,7 @@ test('applying, accepting, leaving and deleting', async () => {
 test('contact and messages', async () => {
   const { application, conversationId } = await t.contact(hirer, worker);
   assert.deepEqual(await wait(worker, 'hirerContact'), {
-    hirerId: hirer.id, applicationId: application._id, message: 'A hirer wants to connect with you'
+    hirerId: hirer.id, hirerName: 'Hirer', applicationId: application._id
   });
 
   worker.live.socket.emit('joinConversation', conversationId);

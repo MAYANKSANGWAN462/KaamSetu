@@ -1,0 +1,18 @@
+{
+  "checkEmail": {
+    "subject": "Is this your email? Tap the button",
+    "title": "Welcome to KaamSetu",
+    "text": "Tap the button below, so we know that this email is yours.",
+    "button": "Yes, this is my email",
+    "ends": "The button works for 24 hours.",
+    "ignore": "Did you not make an account on KaamSetu? Then you do not have to do anything."
+  },
+  "resetPassword": {
+    "subject": "Make a new KaamSetu password",
+    "title": "Make a new password",
+    "text": "Tap the button below to make a new password for KaamSetu.",
+    "button": "Make a new password",
+    "ends": "The button works for 1 hour.",
+    "ignore": "Did you not ask for this? Then you do not have to do anything. Your old password still works."
+  }
+}

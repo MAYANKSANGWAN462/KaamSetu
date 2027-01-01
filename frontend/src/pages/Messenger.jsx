@@ -8,10 +8,14 @@ import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import { messageService, userService } from '../services'
+import usePageTitle from '../hooks/usePageTitle'
 import useVisibleHeight from '../hooks/useVisibleHeight'
+import { errorText } from '../utils/errors'
+import { chatDayText, timeText } from '../utils/format'
 import { BackIcon, LoadingIcon, MessageIcon, ScrollDownIcon, SearchIcon, SendIcon } from '../components/common/icons'
 
 /* ── helpers ────────────────────────────────────────────── */
@@ -20,39 +24,23 @@ const senderIdOf = (msg) => String(msg?.senderId?._id ?? msg?.senderId ?? '')
 
 const contentOf = (msg) => msg?.content ?? msg?.message ?? ''
 
-const formatTime = (iso) => {
-  if (!iso) return ''
-  return new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
-}
+const isToday = (iso) => new Date(iso).toDateString() === new Date().toDateString()
 
+/** In the list: the time of today, otherwise the day. */
 const formatListTime = (iso) => {
   if (!iso) return ''
-  const d = new Date(iso)
-  const diffDays = Math.floor((Date.now() - d) / 86400000)
-  if (diffDays === 0) return d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true })
-  if (diffDays === 1) return 'Yesterday'
-  if (diffDays < 7) return d.toLocaleDateString('en-IN', { weekday: 'short' })
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })
+  return isToday(iso) ? timeText(iso) : chatDayText(iso)
 }
 
-const formatDateLabel = (iso) => {
-  if (!iso) return ''
-  const d = new Date(iso)
-  const today = new Date()
-  const yesterday = new Date(today); yesterday.setDate(today.getDate() - 1)
-  if (d.toDateString() === today.toDateString()) return 'Today'
-  if (d.toDateString() === yesterday.toDateString()) return 'Yesterday'
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-}
-
+/** [[first time of the day, its messages], ...] */
 const groupByDate = (messages) => {
-  const groups = {}
+  const groups = new Map()
   messages.forEach((m) => {
-    const key = formatDateLabel(m.createdAt)
-    if (!groups[key]) groups[key] = []
-    groups[key].push(m)
+    const day = new Date(m.createdAt || Date.now()).toDateString()
+    if (!groups.has(day)) groups.set(day, [])
+    groups.get(day).push(m)
   })
-  return Object.entries(groups)
+  return [...groups]
 }
 
 const Avatar = ({ photo, name, size = 'md' }) => {
@@ -77,8 +65,10 @@ const NEAR_END_PX = 80
 /* ── component ──────────────────────────────────────────── */
 
 const Messenger = () => {
+  const { t } = useTranslation()
   const { conversationId } = useParams()
   const { user } = useAuth()
+  usePageTitle(t('common.messages'))
   const socket = useSocket()
   const navigate = useNavigate()
 
@@ -268,7 +258,7 @@ const Messenger = () => {
       fetchConversations()
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m._id !== optimistic._id))
-      toast.error(typeof err === 'string' ? err : 'The message was not sent. Please try again.')
+      toast.error(errorText(err, 'messages.notSent'))
     } finally {
       setSending(false)
     }
@@ -298,7 +288,7 @@ const Messenger = () => {
   const other = loadingMsgs
     ? conversations.find((c) => c.conversationId === conversationId)
     : otherUser
-  const otherName = other?.name || 'Chat'
+  const otherName = other?.name || t('messages.chat')
   const otherPhoto = other?.profilePhoto
   const grouped = groupByDate(messages)
 
@@ -310,10 +300,10 @@ const Messenger = () => {
       <aside className={`w-full md:w-80 lg:w-96 flex-shrink-0 border-r border-[#e6e8ec] dark:border-white/8 bg-white dark:bg-white/[0.02] flex flex-col ${conversationId ? 'hidden md:flex' : 'flex'}`}>
         <div className="px-5 pt-5 pb-3 border-b border-[#e6e8ec] dark:border-white/8">
           <div className="flex items-center justify-between mb-3">
-            <h1 className="text-2xl font-black text-gray-900 dark:text-white">Messages</h1>
+            <h1 className="text-2xl font-black text-gray-900 dark:text-white">{t('common.messages')}</h1>
             {conversations.some((c) => c.unreadCount > 0) && (
               <span className="px-3 py-1 rounded-full bg-[#c8933a]/10 border border-[#c8933a]/20 text-brand text-sm font-bold">
-                {conversations.filter((c) => c.unreadCount > 0).length} new
+                {t('messages.newCount', { number: conversations.filter((c) => c.unreadCount > 0).length })}
               </span>
             )}
           </div>
@@ -322,7 +312,7 @@ const Messenger = () => {
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search a name"
+              placeholder={t('messages.searchName')}
               className="w-full rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 pl-10 pr-4 min-h-12 py-2.5 text-base text-gray-800 dark:text-gray-200 placeholder:text-gray-500 outline-none focus:border-[#c8933a]/60 transition-all duration-300"
             />
           </div>
@@ -344,9 +334,9 @@ const Messenger = () => {
           ) : filteredConvs.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full text-center px-8">
               <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-brand" /></div>
-              <p className="font-bold text-gray-900 dark:text-white mb-1">{search ? 'No results' : 'No messages yet'}</p>
+              <p className="font-bold text-gray-900 dark:text-white mb-1">{search ? t('messages.nobody') : t('messages.noneYet')}</p>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                {search ? 'Nobody with this name.' : 'You can talk after you ask for work, or after you choose a worker.'}
+                {search ? t('messages.nobodyText') : t('messages.noneYetText')}
               </p>
             </div>
           ) : (
@@ -369,13 +359,13 @@ const Messenger = () => {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-0.5">
                         <p className={`text-base truncate ${conv.unreadCount > 0 ? 'font-black text-gray-900 dark:text-white' : 'font-bold text-gray-800 dark:text-gray-200'}`}>
-                          {conv.name || 'Unknown'}
+                          {conv.name || t('messages.chat')}
                         </p>
                         <span className="text-sm text-gray-600 dark:text-gray-400 flex-shrink-0 ml-2">{formatListTime(conv.lastMessageTime)}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2">
                         <p className={`text-sm truncate ${conv.unreadCount > 0 ? 'text-gray-700 dark:text-gray-300 font-semibold' : 'text-gray-600 dark:text-gray-400'}`}>
-                          {conv.lastMessage || 'No messages yet'}
+                          {conv.lastMessage || t('messages.noneYet')}
                         </p>
                         {conv.unreadCount > 0 && (
                           <span className="flex-shrink-0 min-w-[24px] h-6 rounded-full bg-[#a8601f] text-white text-sm font-black flex items-center justify-center px-1.5">
@@ -397,8 +387,8 @@ const Messenger = () => {
         {!conversationId ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
             <div className="w-24 h-24 rounded-[2rem] bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-5"><MessageIcon className="w-10 h-10 text-brand" /></div>
-            <p className="font-black text-xl text-gray-900 dark:text-white mb-1">Your messages</p>
-            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-xs">Choose a person on the left.</p>
+            <p className="font-black text-xl text-gray-900 dark:text-white mb-1">{t('messages.yours')}</p>
+            <p className="text-sm text-gray-600 dark:text-gray-400 max-w-xs">{t('messages.chooseLeft')}</p>
           </div>
         ) : (
           <>
@@ -409,7 +399,7 @@ const Messenger = () => {
                 className="md:hidden h-12 px-3 rounded-xl border border-[#e6e8ec] dark:border-white/10 flex flex-shrink-0 items-center gap-1 text-base font-semibold text-gray-700 dark:text-gray-200"
               >
                 <BackIcon className="w-5 h-5" />
-                Back
+                {t('common.back')}
               </button>
               <button
                 onClick={() => otherUserId && navigate(`/worker/${otherUserId}`)}
@@ -419,7 +409,7 @@ const Messenger = () => {
                 <div className="min-w-0 text-left">
                   <p className="font-bold text-base leading-tight text-gray-900 dark:text-white truncate">{otherName}</p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    {peerTyping ? <span className="text-brand font-medium">typing…</span> : 'See details'}
+                    {peerTyping ? <span className="text-brand font-medium">{t('messages.typing')}</span> : t('common.seeDetails')}
                   </p>
                 </div>
               </button>
@@ -443,15 +433,15 @@ const Messenger = () => {
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center">
                   <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-brand" /></div>
-                  <p className="font-bold text-gray-900 dark:text-white mb-1">Say hello</p>
-                  <p className="text-sm text-gray-600 dark:text-gray-400">Write the first message below.</p>
+                  <p className="font-bold text-gray-900 dark:text-white mb-1">{t('messages.sayHello')}</p>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">{t('messages.sayHelloText')}</p>
                 </div>
               ) : (
-                grouped.map(([date, msgs]) => (
-                  <div key={date}>
+                grouped.map(([day, msgs]) => (
+                  <div key={day}>
                     <div className="flex items-center gap-3 my-4">
                       <div className="flex-1 h-px bg-[#e6e8ec] dark:bg-white/8" />
-                      <span className="text-sm font-semibold text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/8">{date}</span>
+                      <span className="text-sm font-semibold text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/8">{chatDayText(day)}</span>
                       <div className="flex-1 h-px bg-[#e6e8ec] dark:bg-white/8" />
                     </div>
                     <div className="space-y-1.5">
@@ -474,7 +464,7 @@ const Messenger = () => {
                                 {contentOf(msg)}
                               </div>
                               <p className={`text-sm text-gray-600 dark:text-gray-400 mt-1 ${isMe ? 'text-right' : 'text-left'}`}>
-                                {formatTime(msg.createdAt)}
+                                {msg.createdAt && timeText(msg.createdAt)}
                               </p>
                             </div>
                           </motion.div>
@@ -508,7 +498,7 @@ const Messenger = () => {
                 className="absolute bottom-3 left-1/2 -translate-x-1/2 flex min-h-12 items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#a8601f] to-[#8a4b16] px-5 text-base font-bold text-white shadow-lg shadow-black/20"
               >
                 <ScrollDownIcon className="w-5 h-5" />
-                New message
+                {t('messages.newMessage')}
               </button>
             )}
             </div>
@@ -522,7 +512,7 @@ const Messenger = () => {
                   value={input}
                   onChange={handleInputChange}
                   onKeyDown={handleKeyDown}
-                  placeholder="Type a message…"
+                  placeholder={t('messages.write')}
                   className="flex-1 min-w-0 rounded-2xl bg-[#f6f7f9] dark:bg-white/[0.06] border border-[#e6e8ec] dark:border-white/10 px-4 py-3 text-base text-gray-800 dark:text-gray-200 placeholder:text-gray-500 outline-none focus:border-[#c8933a]/50 resize-none"
                   style={{ lineHeight: `${LINE_PX}px` }}
                 />
@@ -538,7 +528,7 @@ const Messenger = () => {
                   ) : (
                     <SendIcon className="w-4 h-4" />
                   )}
-                  Send
+                  {t('messages.send')}
                 </motion.button>
               </div>
             </div>

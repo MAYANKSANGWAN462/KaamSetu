@@ -296,6 +296,7 @@
       "email": "TAG-hirer-4@example.com",
       "isActive": true,
       "isVerified": true,
+      "language": null,
       "lastLogin": null,
       "location": {
         "area": "",
@@ -319,6 +320,7 @@
         "id": "<id 1>",
         "isActive": false,
         "isVerified": true,
+        "language": null,
         "lastLogin": null,
         "location": {
           "area": "Taj",

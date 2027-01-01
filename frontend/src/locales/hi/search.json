@@ -1,0 +1,486 @@
+{
+  "categories": {
+    "Mason": [
+      "मिस्त्री",
+      "राज मिस्त्री",
+      "ईंट",
+      "दीवार",
+      "चिनाई",
+      "प्लास्टर",
+      "सीमेंट",
+      "टाइल",
+      "मकान",
+      "mistri",
+      "mistry",
+      "raj mistri",
+      "rajmistri",
+      "eent",
+      "deewar",
+      "chinai",
+      "makaan"
+    ],
+    "Helper": [
+      "बेलदार",
+      "मददगार",
+      "मिस्त्री का हेल्पर",
+      "मकान का काम",
+      "beldar",
+      "madadgar",
+      "helpar"
+    ],
+    "Plumber": [
+      "प्लम्बर",
+      "नल",
+      "पाइप",
+      "टंकी",
+      "नल वाला",
+      "पानी टपकना",
+      "टोंटी",
+      "बाथरूम",
+      "nal",
+      "nal wala",
+      "tanki",
+      "paip",
+      "tonti",
+      "plambar"
+    ],
+    "Electrician": [
+      "बिजली",
+      "इलेक्ट्रीशियन",
+      "वायरिंग",
+      "पंखा",
+      "लाइट",
+      "तार",
+      "बिजली वाला",
+      "bijli",
+      "bijli wala",
+      "bijli mistri",
+      "pankha",
+      "taar"
+    ],
+    "Painter": [
+      "पुताई",
+      "रंगाई",
+      "पेंट",
+      "सफ़ेदी",
+      "रंग",
+      "putai",
+      "rangai",
+      "rang",
+      "safedi",
+      "pentar"
+    ],
+    "Carpenter": [
+      "लकड़ी",
+      "फ़र्नीचर",
+      "कारपेंटर",
+      "दरवाज़ा",
+      "खाती",
+      "badhai",
+      "barhai",
+      "lakdi",
+      "khati",
+      "darwaza"
+    ],
+    "Welder": [
+      "वेल्डिंग",
+      "लोहा",
+      "ग्रिल",
+      "गेट",
+      "लोहार",
+      "loha",
+      "lohar",
+      "velding"
+    ],
+    "Field Worker": [
+      "खेत",
+      "खेती",
+      "खेत मज़दूर",
+      "किसान",
+      "बुआई",
+      "रोपाई",
+      "निराई",
+      "khet",
+      "kheti",
+      "kisan",
+      "buai",
+      "ropai",
+      "nirai",
+      "khet mazdoor"
+    ],
+    "Irrigation": [
+      "सिंचाई",
+      "पानी देना",
+      "ट्यूबवेल",
+      "sinchai",
+      "pani dena",
+      "tubewell"
+    ],
+    "Harvester": [
+      "कटाई",
+      "फसल काटना",
+      "फ़सल",
+      "गेहूँ",
+      "धान",
+      "katai",
+      "fasal",
+      "fasal katai",
+      "gehu",
+      "dhaan"
+    ],
+    "Livestock Handler": [
+      "पशु",
+      "पशुपालन",
+      "गाय",
+      "भैंस",
+      "बकरी",
+      "डेयरी",
+      "दूध",
+      "pashu",
+      "gaay",
+      "bhains",
+      "bakri",
+      "janwar",
+      "doodh"
+    ],
+    "Pesticide Sprayer": [
+      "छिड़काव",
+      "कीटनाशक",
+      "स्प्रे",
+      "दवा छिड़कना",
+      "chidkav",
+      "dawa",
+      "keetnashak"
+    ],
+    "Maid": [
+      "झाड़ू पोछा",
+      "झाड़ू",
+      "पोछा",
+      "बर्तन",
+      "सफ़ाई",
+      "कामवाली",
+      "कपड़े धोना",
+      "jhadu",
+      "pocha",
+      "bartan",
+      "safai",
+      "kaamwali",
+      "ghar ka kaam"
+    ],
+    "Cook": [
+      "रसोइया",
+      "कुक",
+      "हलवाई",
+      "रसोई",
+      "खाना",
+      "khana",
+      "khana banana",
+      "rasoiya",
+      "halwai",
+      "rasoi"
+    ],
+    "Nanny": [
+      "आया",
+      "बच्चा",
+      "बच्चे",
+      "बच्चे सँभालना",
+      "aaya",
+      "bachcha",
+      "bachche",
+      "baccha"
+    ],
+    "Driver": [
+      "गाड़ी",
+      "गाड़ी चलाना",
+      "ट्रक",
+      "ट्रैक्टर",
+      "ऑटो",
+      "टैक्सी",
+      "चालक",
+      "gaadi",
+      "gadi",
+      "draivar"
+    ],
+    "Security Guard": [
+      "चौकीदार",
+      "गार्ड",
+      "पहरेदार",
+      "सुरक्षा गार्ड",
+      "वॉचमैन",
+      "chowkidar",
+      "chaukidar",
+      "pehredar"
+    ],
+    "Gardener": [
+      "बगीचा",
+      "पौधे",
+      "घास",
+      "बागवानी",
+      "mali",
+      "bagicha",
+      "paudhe",
+      "ghaas"
+    ],
+    "Mechanic": [
+      "गाड़ी ठीक करना",
+      "बाइक",
+      "गैराज",
+      "मोटर",
+      "पंचर",
+      "mekenik",
+      "mistri gaadi",
+      "puncture"
+    ],
+    "AC Repair": [
+      "AC",
+      "ए सी",
+      "फ्रिज",
+      "कूलर",
+      "एसी मैकेनिक",
+      "ac theek",
+      "fridge",
+      "cooler"
+    ],
+    "IT Support": [
+      "कंप्यूटर",
+      "लैपटॉप",
+      "कम्प्यूटर",
+      "प्रिंटर",
+      "kampyutar",
+      "computer theek"
+    ],
+    "Appliance Repair": [
+      "वॉशिंग मशीन",
+      "मिक्सर",
+      "टीवी",
+      "गैस चूल्हा",
+      "मशीन",
+      "गीज़र",
+      "machine theek",
+      "chulha",
+      "geyser"
+    ],
+    "CCTV Installer": [
+      "सीसीटीवी",
+      "कैमरा",
+      "kaimra",
+      "camera lagana"
+    ],
+    "General Labour": [
+      "मज़दूर",
+      "मज़दूरी",
+      "दिहाड़ी",
+      "लेबर",
+      "mazdoor",
+      "majdur",
+      "mazdoori",
+      "dihadi",
+      "lebar"
+    ],
+    "Loader": [
+      "लोडर",
+      "लोडिंग",
+      "माल ढोना",
+      "पल्लेदार",
+      "कुली",
+      "ढुलाई",
+      "सामान",
+      "saman",
+      "samaan uthana",
+      "palledar",
+      "kuli",
+      "dhulai"
+    ],
+    "Other": [
+      "और काम",
+      "कुछ और",
+      "doosra kaam",
+      "kuch aur",
+      "aur kaam"
+    ]
+  },
+  "cities": {
+    "Ahmednagar": [
+      "अहिल्यानगर"
+    ],
+    "Alappuzha": [
+      "अलेप्पी"
+    ],
+    "Allahabad": [
+      "प्रयागराज"
+    ],
+    "Anand": [
+      "आनंद"
+    ],
+    "Aurangabad": [
+      "संभाजीनगर",
+      "छत्रपति संभाजीनगर"
+    ],
+    "Bangalore": [
+      "बैंगलोर",
+      "बंगलौर",
+      "बेंगलूर"
+    ],
+    "Bardhaman": [
+      "बर्दवान"
+    ],
+    "Bathinda": [
+      "भटिंडा"
+    ],
+    "Belagavi": [
+      "बेलगाम"
+    ],
+    "Bellary": [
+      "बेल्लारी"
+    ],
+    "Berhampur": [
+      "बहरमपुर"
+    ],
+    "Brahmapur": [
+      "बरहमपुर"
+    ],
+    "Bijapur": [
+      "विजयपुरा"
+    ],
+    "Vijayapura": [
+      "बीजापुर"
+    ],
+    "Coimbatore": [
+      "कोयंबतूर",
+      "कोयम्बटूर"
+    ],
+    "Delhi": [
+      "देहली"
+    ],
+    "Faizabad": [
+      "अयोध्या"
+    ],
+    "Gulbarga": [
+      "कलबुर्गी"
+    ],
+    "Kalaburagi": [
+      "गुलबर्गा"
+    ],
+    "Gurugram": [
+      "गुड़गांव",
+      "गुड़गाँव"
+    ],
+    "Hoshangabad": [
+      "नर्मदापुरम"
+    ],
+    "Hubli": [
+      "हुब्बल्ली"
+    ],
+    "Jamshedpur": [
+      "टाटानगर",
+      "टाटा"
+    ],
+    "Kochi": [
+      "कोचीन",
+      "एर्नाकुलम"
+    ],
+    "Kolkata": [
+      "कलकत्ता"
+    ],
+    "Kozhikode": [
+      "कालीकट"
+    ],
+    "Lakhimpur": [
+      "लखीमपुर खीरी"
+    ],
+    "Mangalore": [
+      "मंगलौर",
+      "मैंगलोर"
+    ],
+    "Mehsana": [
+      "महेसाणा"
+    ],
+    "Mohali": [
+      "साहिबज़ादा अजीत सिंह नगर"
+    ],
+    "Mumbai": [
+      "बंबई",
+      "बम्बई",
+      "मुम्बई"
+    ],
+    "Mysore": [
+      "मैसूरु"
+    ],
+    "Nagaon": [
+      "नौगांव"
+    ],
+    "Nashik": [
+      "नाशिक"
+    ],
+    "Nuh": [
+      "मेवात"
+    ],
+    "Osmanabad": [
+      "धाराशिव"
+    ],
+    "Panaji": [
+      "गोवा",
+      "पंजिम"
+    ],
+    "Pimpri-Chinchwad": [
+      "पिंपरी"
+    ],
+    "Puducherry": [
+      "पांडिचेरी",
+      "पुदुचेरी"
+    ],
+    "Pune": [
+      "पूना"
+    ],
+    "Rae Bareli": [
+      "राय बरेली"
+    ],
+    "Rupnagar": [
+      "रोपड़"
+    ],
+    "Shimoga": [
+      "शिवमोग्गा"
+    ],
+    "Siwan": [
+      "सिवान"
+    ],
+    "Solapur": [
+      "शोलापुर"
+    ],
+    "Sri Ganganagar": [
+      "गंगानगर",
+      "श्री गंगानगर"
+    ],
+    "Thane": [
+      "थाने"
+    ],
+    "Thanjavur": [
+      "तंजौर"
+    ],
+    "Thiruvananthapuram": [
+      "त्रिवेंद्रम"
+    ],
+    "Thoothukudi": [
+      "तूतीकोरिन"
+    ],
+    "Thrissur": [
+      "त्रिचूर"
+    ],
+    "Tiruchirappalli": [
+      "त्रिची"
+    ],
+    "Vadodara": [
+      "बड़ौदा"
+    ],
+    "Varanasi": [
+      "बनारस",
+      "काशी"
+    ],
+    "Visakhapatnam": [
+      "विज़ाग"
+    ],
+    "Warangal": [
+      "वरंगल"
+    ]
+  }
+}

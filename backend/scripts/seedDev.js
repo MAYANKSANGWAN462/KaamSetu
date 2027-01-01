@@ -73,7 +73,7 @@ async function addJobs(tx, { hirer, mason, painter }) {
     const [{ id }] = await tx('jobs')
       .insert({
         hirer_id: hirer, title: job.title, category: job.category, description: `${job.title}. Tea and lunch are given.`,
-        wage_paise: toPaise(job.wage), workers_required: job.workers || 1, duration: '3 days',
+        wage_paise: toPaise(job.wage), workers_required: job.workers || 1, duration: '1-3 days',
         lat: 28.7041, lng: 77.1025, address: 'Rohini, Delhi', status: job.status, created_at
       })
       .returning('id');

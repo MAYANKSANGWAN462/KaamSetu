@@ -1,29 +1,30 @@
 // Purpose: Reads text aloud with the phone's own voice.
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
-const LANGUAGE = 'en' // session 4 takes this from the chosen language
 const speech = typeof window !== 'undefined' ? window.speechSynthesis : undefined
 
-const findVoice = () => {
+const findVoice = (language) => {
   const voices = speech?.getVoices() || []
-  const fitting = voices.filter((voice) => voice.lang.toLowerCase().startsWith(LANGUAGE))
+  const fitting = voices.filter((voice) => voice.lang.toLowerCase().split(/[-_]/)[0] === language)
   return fitting.find((voice) => /[-_]in$/i.test(voice.lang)) || fitting[0] || null
 }
 
-/** canSpeak is false when the phone has no voice for the language. Show no button then. */
+/** canSpeak is false when the phone has no voice for the chosen language. Show no button then. */
 const useSpeech = () => {
-  const [voice, setVoice] = useState(findVoice)
+  const { language } = useTranslation().i18n
+  const [voice, setVoice] = useState(() => findVoice(language))
   const [speaking, setSpeaking] = useState(false)
   const current = useRef(null)
 
   // Phones load their voices a moment after the page
   useEffect(() => {
-    if (!speech?.addEventListener) return undefined
-    const update = () => setVoice(findVoice())
+    const update = () => setVoice(findVoice(language))
     update()
+    if (!speech?.addEventListener) return undefined
     speech.addEventListener('voiceschanged', update)
     return () => speech.removeEventListener('voiceschanged', update)
-  }, [])
+  }, [language])
 
   const stop = useCallback(() => {
     if (!current.current) return
@@ -50,7 +51,8 @@ const useSpeech = () => {
     speech.speak(words)
   }, [voice])
 
-  useEffect(() => stop, [stop])
+  // Leaving the page, or another language, ends the reading
+  useEffect(() => stop, [stop, language])
 
   return { canSpeak: Boolean(voice), speaking, speak, stop }
 }

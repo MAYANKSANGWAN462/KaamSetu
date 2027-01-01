@@ -4,6 +4,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { authService } from "../services";
 import { errorText } from "../utils/errors";
+import i18n from "../i18n";
 
 export const AuthContext = createContext();
 
@@ -101,12 +102,11 @@ export const AuthProvider = ({ children }) => {
 
       await loadUser();
 
-      toast.success("You are signed in");
+      toast.success(i18n.t('auth.signedIn'));
       return { success: true, role: userData.role };
     } catch (error) {
-      const message = errorText(error, "You could not be signed in. Please try again.");
-      toast.error(message);
-      return { success: false, message };
+      toast.error(errorText(error, 'auth.notSignedIn'));
+      return { success: false, error };
     }
   };
 
@@ -135,20 +135,20 @@ export const AuthProvider = ({ children }) => {
 
       await loadUser();
 
-      toast.success("You are signed in");
+      toast.success(i18n.t('auth.signedIn'));
       return { success: true, role: userData.role };
     } catch (error) {
-      const message =
-        errorText(error, "Signing in with Google did not work. Please try again.");
-
-      toast.error(message);
-      return { success: false, message };
+      toast.error(errorText(error, 'auth.googleFailed'));
+      return { success: false, error };
     }
   };
 
   const register = async (userDataInput) => {
     try {
-      const responseData = await authService.register(userDataInput);
+      const responseData = await authService.register({
+        ...userDataInput,
+        language: i18n.language, // the first email is in it
+      });
       const { token, userData: newUser } = extractAuthData({
         data: responseData,
       });
@@ -163,13 +163,11 @@ export const AuthProvider = ({ children }) => {
 
       await loadUser();
 
-      toast.success("Your account is ready");
+      toast.success(i18n.t('auth.accountReady'));
       return { success: true, role: newUser.role };
     } catch (error) {
-      const message =
-        errorText(error, "Your account was not made. Please try again.");
-      toast.error(message);
-      return { success: false, message };
+      toast.error(errorText(error, 'auth.notMade'));
+      return { success: false, error };
     }
   };
 
@@ -181,7 +179,7 @@ export const AuthProvider = ({ children }) => {
     }
     delete axios.defaults.headers.common["Authorization"];
     setUser(null);
-    toast.success("You are signed out");
+    toast.success(i18n.t('auth.signedOut'));
   };
 
   const refreshUser = async () => {
@@ -192,13 +190,11 @@ export const AuthProvider = ({ children }) => {
     try {
       await authService.updateProfile(profileData);
       await loadUser();
-      toast.success("Your details are saved");
+      toast.success(i18n.t('profile.saved'));
       return { success: true };
     } catch (error) {
-      const message =
-        errorText(error, "Your details were not saved. Please try again.");
-      toast.error(message);
-      return { success: false, message };
+      toast.error(errorText(error, 'profile.notSaved'));
+      return { success: false, error };
     }
   };
 

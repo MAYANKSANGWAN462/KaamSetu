@@ -13,7 +13,7 @@ import {
   FaCirclePause, FaCirclePlay, FaCircleXmark, FaCity, FaClipboardList, FaClock,
   FaCloudArrowUp, FaCommentDots, FaCow, FaDolly, FaDroplet, FaEnvelope, FaEye, FaEyeSlash,
   FaFaucetDrip, FaFilter, FaFire, FaHammer, FaHand, FaHandshake, FaHeart,
-  FaHelmetSafety, FaHourglassHalf, FaHouse, FaImage, FaInbox, FaKitchenSet, FaLaptop,
+  FaHelmetSafety, FaHourglassHalf, FaHouse, FaImage, FaInbox, FaKitchenSet, FaLanguage, FaLaptop,
   FaLayerGroup, FaLocationDot, FaLock, FaMagnifyingGlass, FaMobileScreen, FaMoneyBillWave,
   FaMoon, FaPaintbrush, FaPaperPlane, FaPen, FaPersonDigging, FaPhone, FaPlus,
   FaRightFromBracket, FaRightToBracket, FaRotateRight, FaScrewdriverWrench, FaSeedling,
@@ -63,6 +63,7 @@ export const StopIcon = icon(FaCircleStop)
 export const FindMeIcon = icon(FaLocationCrosshairs)
 export const DayIcon = icon(FaSun)
 export const NightIcon = icon(FaMoon)
+export const LanguageIcon = icon(FaLanguage)
 
 // How something stands
 export const CheckIcon = icon(FaCheck)

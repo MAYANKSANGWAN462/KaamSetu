@@ -2,54 +2,57 @@
 // address, so Back from a job finds the same list again.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { jobService, workerService } from '../services'
 import usePlace from '../hooks/usePlace'
-import { SORT_OPTIONS } from '../utils/constants'
-import { errorText } from '../utils/errors'
+import { cityLabel, citySpellings } from '../utils/cities'
+import { SORTS } from '../utils/constants'
+import { skillValue } from '../utils/skills'
 import { workLabel } from '../utils/words'
 import Page from '../components/common/Page'
 import PlaceBar from '../components/common/PlaceBar'
 import { Nothing, Problem, Waiting } from '../components/common/Notice'
 import WorkPicker from '../components/form/WorkPicker'
+import WorkSearch from '../components/form/WorkSearch'
 import JobCard from '../components/job/JobCard'
 import WorkerCard from '../components/worker/WorkerCard'
 import { ExpandIcon, FilterIcon, SearchIcon, categoryIcon } from '../components/common/icons'
 
 const KINDS = {
   jobs: {
-    title: 'Find work',
-    what: 'Work',
+    title: 'common.findWork',
     search: (query) => jobService.getJobs(query).then(({ data, jobs }) => ({ rows: jobs, total: data.data.pagination.total })),
     row: (job) => <JobCard key={job._id} job={job} />,
-    words: 'Words in the job',
-    none: 'There is no work here right now',
-    sorts: SORT_OPTIONS.filter((option) => option.value !== 'rating'),
+    words: 'jobs.whichWork',
+    none: 'jobs.none',
+    sorts: SORTS.filter((sort) => sort !== 'rating'),
   },
   workers: {
-    title: 'Find a worker',
-    what: 'Workers',
+    title: 'common.findWorker',
     search: (query) => workerService.getWorkers(query).then(({ data, workers }) => ({ rows: workers, total: data.data.pagination.total })),
     row: (worker) => <WorkerCard key={worker._id} worker={worker} />,
-    words: 'What the worker can do',
-    none: 'There are no workers here right now',
-    sorts: SORT_OPTIONS,
+    words: 'workers.whichWork',
+    none: 'workers.none',
+    sorts: SORTS,
   },
 }
 
+const SORT_WORDS = { distance: 'common.nearest', wage: 'common.mostPay', rating: 'common.bestStars', recent: 'common.newest' }
 const DISTANCES = [5, 10, 25, 50, 200]
 const PAGE_SIZE = 12
 
 const Search = ({ kind }) => {
-  const { title, what, search, row, words, none, sorts } = KINDS[kind]
+  const { t } = useTranslation()
+  const { title, search, row, words, none, sorts } = KINDS[kind]
   const [params, setParams] = useSearchParams()
   const placeState = usePlace()
   const { place } = placeState
   const [picking, setPicking] = useState(false)
   const [more, setMore] = useState(false)
   const [typed, setTyped] = useState(params.get('q') || '')
-  const [list, setList] = useState({ rows: [], total: 0, page: 1, elsewhere: '' })
+  const [list, setList] = useState({ rows: [], total: 0, page: 1, elsewhere: null })
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
   const latest = useRef(0)
 
   // Older links say "sortBy", and carry the city as "location"
@@ -69,38 +72,47 @@ const Search = ({ kind }) => {
       return after
     }, { replace: true })
 
+  // A kind of work and free words answer the same question, so only one of them counts
+  const pickWork = (value) => {
+    setTyped('')
+    change({ category: value, q: '' })
+    setPicking(false)
+  }
+
   useEffect(() => {
     if (!oldCity) return
     placeState.pickCity(oldCity)
     change({ location: '' })
   }, [oldCity]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const load = useCallback(async (page, elsewhereBefore = '') => {
+  const load = useCallback(async (page, elsewhereBefore = null) => {
     const turn = (latest.current += 1)
     setLoading(true)
-    setError('')
+    setError(null)
     const query = {
       category,
       sort,
       page,
       limit: PAGE_SIZE,
-      [kind === 'jobs' ? 'q' : 'skill']: q,
+      [kind === 'jobs' ? 'q' : 'skill']: kind === 'jobs' ? q : skillValue(q),
     }
-    const here = !place || elsewhereBefore
-      ? {}
-      : place.city ? { city: place.city } : { lat: place.lat, lng: place.lng, radiusKm: radius }
     try {
+      const here = !place || elsewhereBefore
+        ? {}
+        : place.city
+          ? { city: await citySpellings(place.city) }
+          : { lat: place.lat, lng: place.lng, radiusKm: radius }
       let found = await search({ ...query, ...here })
       let elsewhere = elsewhereBefore
       // Never an empty screen while there is something in another place
       if (page === 1 && found.total === 0 && place) {
         found = await search(query)
-        if (found.total) elsewhere = place.city || 'your place'
+        if (found.total) elsewhere = place
       }
       if (turn !== latest.current) return
       setList((before) => ({ ...found, page, elsewhere, rows: page === 1 ? found.rows : [...before.rows, ...found.rows] }))
     } catch (problem) {
-      if (turn === latest.current) setError(errorText(problem, 'The list did not load.'))
+      if (turn === latest.current) setError(problem)
     } finally {
       if (turn === latest.current) setLoading(false)
     }
@@ -112,42 +124,45 @@ const Search = ({ kind }) => {
   const isFiltered = Boolean(category || q)
 
   return (
-    <Page width="6xl">
-      <h1 className="mb-4 text-3xl font-black text-title">{title}</h1>
+    <Page width="6xl" title={t(title)}>
+      <h1 className="mb-4 text-3xl font-black text-title">{t(title)}</h1>
 
       <div className="space-y-3">
-        <PlaceBar what={what} {...placeState} />
+        <PlaceBar kind={kind} {...placeState} />
 
         <section className="panel">
+          <div className="mb-4">
+            <WorkSearch id="words" label={t(words)} value={typed} onChange={setTyped} onPick={pickWork} onWords={(text) => change({ q: text, category: '' })} />
+          </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <button type="button" aria-expanded={picking} onClick={() => setPicking(!picking)} className="choice">
               {category ? <Picture className="h-7 w-7 flex-shrink-0 text-[#c8933a]" /> : <SearchIcon className="h-6 w-6 flex-shrink-0 text-[#c8933a]" />}
-              <span className="flex-1">{category ? workLabel(category) : 'All kinds of work'}</span>
+              <span className="flex-1">{category ? workLabel(category) : t('jobs.allKinds')}</span>
               <ExpandIcon className={`h-4 w-4 flex-shrink-0 ${picking ? 'rotate-180' : ''}`} />
             </button>
             <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="choice">
               <FilterIcon className="h-6 w-6 flex-shrink-0 text-[#c8933a]" />
-              <span className="flex-1">More choices</span>
+              <span className="flex-1">{t('common.moreChoices')}</span>
               <ExpandIcon className={`h-4 w-4 flex-shrink-0 ${more ? 'rotate-180' : ''}`} />
             </button>
           </div>
 
           {picking && (
             <div className="mt-4 space-y-3 border-t border-gray-200 pt-4 dark:border-white/10">
-              <button type="button" aria-pressed={!category} onClick={() => { change({ category: '' }); setPicking(false) }} className="choice w-full">
-                All kinds of work
+              <button type="button" aria-pressed={!category} onClick={() => pickWork('')} className="choice w-full">
+                {t('jobs.allKinds')}
               </button>
-              <WorkPicker value={category} onChange={(value) => { change({ category: value }); setPicking(false) }} />
+              <WorkPicker canSearch={false} value={category} onChange={pickWork} />
             </div>
           )}
 
           {place?.lat !== undefined && (
-            <div className="mt-4" role="group" aria-label="How far">
-              <p className="field-label">How far?</p>
+            <div className="mt-4" role="group" aria-label={t('common.howFar')}>
+              <p className="field-label">{t('common.howFar')}</p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {DISTANCES.map((km) => (
                   <button key={km} type="button" aria-pressed={radius === km} onClick={() => change({ radius: km })} className="choice min-h-12 justify-center px-1">
-                    {km} km
+                    {t('common.km', { km })}
                   </button>
                 ))}
               </div>
@@ -156,19 +171,12 @@ const Search = ({ kind }) => {
 
           {more && (
             <div className="mt-4 space-y-4 border-t border-gray-200 pt-4 dark:border-white/10">
-              <form onSubmit={(e) => { e.preventDefault(); change({ q: typed.trim() }) }}>
-                <label htmlFor="words" className="field-label">{words}</label>
-                <div className="flex gap-2">
-                  <input id="words" value={typed} onChange={(e) => setTyped(e.target.value)} className="field min-w-0 flex-1" />
-                  <button type="submit" className="btn btn-plain">Search</button>
-                </div>
-              </form>
-              <div role="group" aria-label="Which first">
-                <p className="field-label">Which first?</p>
+              <div role="group" aria-label={t('common.whichFirst')}>
+                <p className="field-label">{t('common.whichFirst')}</p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {sorts.map((option) => (
-                    <button key={option.value} type="button" aria-pressed={sort === option.value} onClick={() => change({ sort: option.value, sortBy: '' })} className="choice min-h-12 justify-center text-center">
-                      {option.label}
+                  {sorts.map((value) => (
+                    <button key={value} type="button" aria-pressed={sort === value} onClick={() => change({ sort: value, sortBy: '' })} className="choice min-h-12 justify-center text-center">
+                      {t(SORT_WORDS[value])}
                     </button>
                   ))}
                 </div>
@@ -181,18 +189,20 @@ const Search = ({ kind }) => {
       <div className="mt-6" aria-live="polite">
         {list.elsewhere && !loading && !error && (
           <p className="mb-4 rounded-2xl bg-amber-100 px-4 py-3 text-base font-semibold text-amber-900 dark:bg-amber-500/15 dark:text-amber-100">
-            No {what.toLowerCase()} in {list.elsewhere} today. Here {kind === 'jobs' ? 'is' : 'are'} {what.toLowerCase()} in other places.
+            {list.elsewhere.city
+              ? t(`${kind}.elsewhereCity`, { city: cityLabel(list.elsewhere.city) })
+              : t(`${kind}.elsewhere`)}
           </p>
         )}
         {error ? (
-          <Problem onRetry={() => load(1)}>{error}</Problem>
+          <Problem onRetry={() => load(1)} error={error} fallback="common.listNotLoaded" />
         ) : loading && list.page === 1 && !list.rows.length ? (
-          <Waiting>Looking…</Waiting>
+          <Waiting>{t('common.looking')}</Waiting>
         ) : !list.rows.length && !loading ? (
           <div className="space-y-3">
-            <Nothing Icon={SearchIcon} title={none}>Please look again tomorrow, or choose another kind of work.</Nothing>
+            <Nothing Icon={SearchIcon} title={t(none)}>{t('common.lookTomorrow')}</Nothing>
             {isFiltered && (
-              <button type="button" onClick={() => { setTyped(''); change({ category: '', q: '' }) }} className="btn btn-main btn-big">Show all kinds of work</button>
+              <button type="button" onClick={() => { setTyped(''); change({ category: '', q: '' }) }} className="btn btn-main btn-big">{t('jobs.showAllKinds')}</button>
             )}
           </div>
         ) : (
@@ -200,7 +210,7 @@ const Search = ({ kind }) => {
             <ul className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${loading ? 'opacity-60' : ''}`}>{list.rows.map(row)}</ul>
             {list.rows.length < list.total && (
               <button type="button" disabled={loading} onClick={() => load(list.page + 1, list.elsewhere)} className="btn btn-plain btn-big mt-5">
-                {loading ? 'Please wait…' : 'Show more'}
+                {loading ? t('common.pleaseWait') : t('common.showMore')}
               </button>
             )}
           </>

@@ -67,7 +67,7 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 - 🌗 **Dark / Light theme** — persisted per device.
 - 📱 **Responsive, app-like UI** — desktop layout with a mobile bottom tab bar, page transitions via Framer Motion.
 
-> **Note on languages:** the codebase includes scaffolding for multiple languages (a `LanguageContext` and translation files for English, Hindi, Bengali, Punjabi, and Tamil), but this is **not yet wired into the UI**. See [Roadmap](#roadmap).
+- 🗣️ **English and Hindi** — the whole site, its error messages and its emails. Asked on the first visit and changeable at any time. Work can be searched as "plumber", "नल" or "nal". Nine more Indian languages are on the [Roadmap](#roadmap).
 
 ---
 
@@ -147,19 +147,22 @@ KaamSetu/
 │   │   ├── routes/               # ProtectedRoute, AdminProtectedRoute
 │   │   ├── services/             # Axios API service modules
 │   │   ├── styles/               # Global CSS
-│   │   ├── translations/         # en/hi/bn/pa/ta strings (scaffolding — see Roadmap)
+│   │   ├── locales/              # Every text, one folder for each language
 │   │   ├── utils/                # Helpers, constants, conversationId
+│   │   ├── i18n.js               # Starts the translations
 │   │   ├── App.jsx               # Providers + route table
 │   │   └── main.jsx              # Entry point
+│   ├── scripts/                  # check-locales (finds missing translations)
 │   ├── vite.config.js            # Dev server on :3000, /api proxy → :5001
 │   ├── vercel.json               # SPA rewrite rule
 │   └── package.json
 │
 ├── backend/                      # Node.js + Express API
 │   ├── config/                   # socket.js, cloudinary.js, razorpay.js
-│   ├── constants/                # categories.js (job taxonomy, wage units…)
+│   ├── constants/                # categories, error codes, languages
 │   ├── controllers/              # Route handler logic
 │   ├── db/                       # Connection pool, migrations, db: commands
+│   ├── locales/                  # Email texts, one folder for each language
 │   ├── middleware/               # auth guard, validation, upload, error handler
 │   ├── models/                   # All SQL, as plain functions
 │   ├── routes/                   # Express routers
@@ -317,6 +320,7 @@ Then sign in at **`/admin/login`** with those credentials.
 | `npm run dev` | Start the Vite dev server (port 3000) |
 | `npm run build` | Build the production bundle to `dist/` |
 | `npm run preview` | Preview the production build locally |
+| `npm run check:locales` | Find missing translations and text written in components |
 
 ---
 
@@ -504,7 +508,7 @@ To enable **Sign in with Google**:
 
 ## Roadmap
 
-- 🌐 **Multi-language UI** — translation scaffolding (English, Hindi, Bengali, Punjabi, Tamil) and a `LanguageContext` already exist, but strings are **not yet consumed by the UI**. Wiring components to the translation layer is the next step.
+- 🌐 **Nine more languages** — Punjabi, Bengali, Tamil, Marathi, Telugu, Gujarati, Kannada, Malayalam and Odia.
 - 🔔 In-app notification center.
 - 🧾 Additional analytics for the admin dashboard.
 

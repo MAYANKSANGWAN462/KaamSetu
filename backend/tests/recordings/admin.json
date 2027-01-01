@@ -9,6 +9,7 @@
         "id": "<id 1>",
         "isActive": true,
         "isVerified": true,
+        "language": null,
         "lastLogin": "<time>",
         "location": {
           "area": "",
@@ -46,6 +47,7 @@
           "email": "TAG-worker-3@example.com",
           "isActive": true,
           "isVerified": true,
+          "language": null,
           "lastLogin": null,
           "location": {
             "area": "",
@@ -210,6 +212,7 @@
         "id": "<id 1>",
         "isActive": false,
         "isVerified": true,
+        "language": null,
         "lastLogin": null,
         "location": {
           "area": "",

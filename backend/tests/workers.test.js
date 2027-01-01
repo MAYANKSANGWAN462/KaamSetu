@@ -74,7 +74,7 @@ test('pictures of past work', async () => {
   t.expect(await remove({ url: 'x' }), 404, 'Worker profile not found');
   await t.profile(worker);
   t.expect(await upload(0), 400, 'No files uploaded');
-  t.expect(await upload(1, 'text/plain', 'notes.txt'), 500, 'Only image files are allowed (jpeg, jpg, png, webp)');
+  t.expect(await upload(1, 'text/plain', 'notes.txt'), 400, 'Only image files are allowed (jpeg, jpg, png, webp)');
 
   const two = await upload(2);
   t.expect(two, 200, '2 image(s) uploaded');

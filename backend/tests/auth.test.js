@@ -185,7 +185,7 @@ test('forgotten password', async () => {
   const person = await t.person('worker');
   t.expect(await forgot({ email: person.email.toUpperCase() }), 200, same);
   const mail = await t.sent('mail', (m) => m.to === person.email);
-  assert.equal(mail.subject, 'Reset your KaamSetu password');
+  assert.equal(mail.subject, 'Make a new KaamSetu password');
   const token = tokenIn(mail);
 
   t.expect(await reset(''), 400, 'Token and new password are required');

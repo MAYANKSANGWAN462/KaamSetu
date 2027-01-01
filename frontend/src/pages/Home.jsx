@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useChoice } from '../context/ChoiceContext'
 import { homeService, workerService } from '../services'
 import useLiveReload from '../hooks/useLiveReload'
 import { errorText } from '../utils/errors'
-import { rupees } from '../utils/words'
+import { jobTitle, rupees } from '../utils/words'
 import Page, { PageWidth } from '../components/common/Page'
 import SceneBackground from '../components/common/SceneBackground'
 import SwitchLine from '../components/common/SwitchLine'
@@ -20,17 +21,18 @@ import {
 /* ── before the choice ─────────────────────────────────── */
 
 const CARDS = [
-  { value: 'worker', title: 'I want work', text: 'See work near you and ask for it', Icon: WorkerIcon },
-  { value: 'hirer', title: 'I want a worker', text: 'Find people for your work', Icon: HirerIcon },
+  { value: 'worker', title: 'home.wantWork', text: 'home.wantWorkText', Icon: WorkerIcon },
+  { value: 'hirer', title: 'home.wantWorker', text: 'home.wantWorkerText', Icon: HirerIcon },
 ]
 
 const STEPS = [
-  { title: 'Say what you need', text: 'The kind of work and the place.', Icon: SearchIcon },
-  { title: 'Talk to each other', text: 'Agree on the day and the pay.', Icon: PhoneIcon },
-  { title: 'Work and get paid', text: 'KaamSetu is free for everyone.', Icon: AgreementIcon },
+  { title: 'home.step1', text: 'home.step1Text', Icon: SearchIcon },
+  { title: 'home.step2', text: 'home.step2Text', Icon: PhoneIcon },
+  { title: 'home.step3', text: 'home.step3Text', Icon: AgreementIcon },
 ]
 
 const Choose = () => {
+  const { t } = useTranslation()
   const { choose } = useChoice()
   const pick = (value) => {
     choose(value)
@@ -38,11 +40,11 @@ const Choose = () => {
   }
 
   return (
-    <Page flush>
+    <Page flush title={t('home.pageTitle')}>
       <section className="relative min-h-[calc(var(--app-height)-var(--header-h)-var(--tabbar-space))] overflow-hidden">
         <SceneBackground place="hero" />
         <PageWidth width="3xl" className="relative pb-60 pt-8 md:pb-24 md:pt-16">
-          <h1 className="scene-title text-center text-3xl font-black md:text-5xl">What do you want?</h1>
+          <h1 className="scene-title text-center text-3xl font-black md:text-5xl">{t('home.whatDoYouWant')}</h1>
           <div className="mt-6 grid gap-4 sm:grid-cols-2 md:mt-10">
             {CARDS.map(({ value, title, text, Icon }) => (
               <button
@@ -55,8 +57,8 @@ const Choose = () => {
                   <Icon className="h-9 w-9 sm:h-11 sm:w-11" />
                 </span>
                 <span>
-                  <span className="block text-2xl font-black text-title">{title}</span>
-                  <span className="mt-1 block text-base text-soft">{text}</span>
+                  <span className="block text-2xl font-black text-title">{t(title)}</span>
+                  <span className="mt-1 block text-base text-soft">{t(text)}</span>
                 </span>
               </button>
             ))}
@@ -65,14 +67,14 @@ const Choose = () => {
       </section>
 
       <PageWidth width="4xl" className="py-10">
-        <h2 className="text-center">How it works</h2>
+        <h2 className="text-center">{t('home.howItWorks')}</h2>
         <ol className="mt-6 grid gap-4 md:grid-cols-3">
           {STEPS.map(({ title, text, Icon }, i) => (
             <li key={title} className="panel flex items-center gap-4 md:flex-col md:text-center">
               <Icon className="h-9 w-9 flex-shrink-0 text-[#c8933a]" />
               <div>
-                <p className="text-lg font-bold text-title">{i + 1}. {title}</p>
-                <p className="text-base text-soft">{text}</p>
+                <p className="text-lg font-bold text-title">{i + 1}. {t(title)}</p>
+                <p className="text-base text-soft">{t(text)}</p>
               </div>
             </li>
           ))}
@@ -87,23 +89,26 @@ const Choose = () => {
 const chat = (found) => `/messages/${found.conversationId}`
 const job = (found) => `/jobs/${found.jobId}`
 
-// The server sends the type and the names. The sentences are here.
+// The server sends the type and the names. The sentences are in locales/, under home.
 const ATTENTION = {
-  confirmMoney: (a) => ({ Icon: MoneyIcon, to: '/my-applications', words: `${a.personName} says you got ${rupees(a.amount)}.`, action: 'Tap to answer' }),
-  accepted: (a) => ({ Icon: AgreementIcon, to: chat(a), words: `${a.personName} gave you the work: ${a.jobTitle}.`, action: 'Tap to talk' }),
-  message: (a) => ({ Icon: MessageIcon, to: chat(a), words: `${a.personName} sent you a message.`, action: 'Tap to read' }),
-  noDetails: () => ({ Icon: WorkerIcon, to: '/worker/setup', words: 'Say what work you do, so people can find you.', action: 'Tap to start' }),
+  confirmMoney: (a) => ({ Icon: MoneyIcon, to: '/my-applications', words: ['home.confirmMoney', { name: a.personName, money: rupees(a.amount) }], action: 'home.tapToAnswer' }),
+  accepted: (a) => ({ Icon: AgreementIcon, to: chat(a), words: ['home.accepted', { name: a.personName, job: jobTitle(a.jobTitle) }], action: 'home.tapToTalk' }),
+  message: (a) => ({ Icon: MessageIcon, to: chat(a), words: ['home.message', { name: a.personName }], action: 'home.tapToRead' }),
+  noDetails: () => ({ Icon: WorkerIcon, to: '/worker/setup', words: ['home.noDetails'], action: 'home.tapToStart' }),
   newWorker: (a) => ({
     Icon: WorkerIcon,
     to: job(a),
-    words: a.waiting > 1 ? `${a.waiting} people want your work: ${a.jobTitle}.` : `${a.personName} wants your work: ${a.jobTitle}.`,
-    action: 'Tap to answer',
+    words: a.waiting > 1
+      ? ['home.newWorkers', { number: a.waiting, job: jobTitle(a.jobTitle) }]
+      : ['home.newWorker', { name: a.personName, job: jobTitle(a.jobTitle) }],
+    action: 'home.tapToAnswer',
   }),
-  payWorker: (a) => ({ Icon: MoneyIcon, to: job(a), words: `The work is finished. Pay ${a.personName}.`, action: 'Tap to pay' }),
-  startWork: (a) => ({ Icon: StartIcon, to: job(a), words: `You have your workers: ${a.jobTitle}.`, action: 'Tap when the work starts' }),
+  payWorker: (a) => ({ Icon: MoneyIcon, to: job(a), words: ['home.payWorker', { name: a.personName }], action: 'home.tapToPay' }),
+  startWork: (a) => ({ Icon: StartIcon, to: job(a), words: ['home.startWork', { job: jobTitle(a.jobTitle) }], action: 'home.tapWhenStarts' }),
 }
 
 const Attention = ({ found }) => {
+  const { t } = useTranslation()
   const show = ATTENTION[found?.type]
   if (!show) return null
   const { Icon, to, words, action } = show(found)
@@ -111,8 +116,8 @@ const Attention = ({ found }) => {
     <Link to={to} className="flex min-h-20 items-center gap-4 rounded-3xl border-2 border-[#a8601f] bg-[#fff6e8] p-4 dark:border-[#e0a458] dark:bg-[#e0a458]/10">
       <Icon className="h-9 w-9 flex-shrink-0 text-brand" />
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-bold leading-snug text-title [overflow-wrap:anywhere]">{words}</span>
-        <span className="text-base font-semibold text-brand">{action}</span>
+        <span className="block text-lg font-bold leading-snug text-title [overflow-wrap:anywhere]">{t(...words)}</span>
+        <span className="text-base font-semibold text-brand">{t(action)}</span>
       </span>
       <OpenIcon className="h-5 w-5 flex-shrink-0 text-brand" />
     </Link>
@@ -122,6 +127,7 @@ const Attention = ({ found }) => {
 /* ── "I am free for work" ──────────────────────────────── */
 
 const FreeSwitch = ({ isFree, onChange }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [saving, setSaving] = useState(false)
   const hasDetails = isFree !== null
@@ -148,13 +154,13 @@ const FreeSwitch = ({ isFree, onChange }) => {
       className="panel flex min-h-20 w-full items-center gap-4 text-left"
     >
       <span className="min-w-0 flex-1">
-        <span className="block text-lg font-bold text-title">I am free for work</span>
+        <span className="block text-lg font-bold text-title">{t('home.iAmFree')}</span>
         <span className="block text-base text-soft">
           {!hasDetails
-            ? 'Turn on, so people can find you'
+            ? t('home.turnOn')
             : isFree
-              ? 'On. People see that you are free.'
-              : 'You are shown as busy. Turn on to get more work.'}
+              ? t('home.isOn')
+              : t('home.isOff')}
         </span>
       </span>
       <span aria-hidden="true" className={`flex h-9 w-16 flex-shrink-0 items-center rounded-full p-1 ${isFree ? 'justify-end bg-emerald-700' : 'justify-start bg-gray-400 dark:bg-gray-600'}`}>
@@ -168,20 +174,21 @@ const FreeSwitch = ({ isFree, onChange }) => {
 
 const BUTTONS = {
   worker: [
-    { to: '/jobs', label: 'Find work', Icon: SearchIcon, isMain: true },
-    { to: '/my-applications', label: 'My work', Icon: JobIcon },
-    { to: '/messages', label: 'Messages', Icon: MessageIcon },
-    { to: '/profile', label: 'My details', Icon: ProfileIcon },
+    { to: '/jobs', label: 'common.findWork', Icon: SearchIcon, isMain: true },
+    { to: '/my-applications', label: 'common.myWork', Icon: JobIcon },
+    { to: '/messages', label: 'common.messages', Icon: MessageIcon },
+    { to: '/profile', label: 'common.myDetails', Icon: ProfileIcon },
   ],
   hirer: [
-    { to: '/post-job', label: 'Post a job', Icon: AddIcon, isMain: true },
-    { to: '/workers', label: 'Find a worker', Icon: SearchIcon },
-    { to: '/my-jobs', label: 'My jobs', Icon: JobIcon },
-    { to: '/messages', label: 'Messages', Icon: MessageIcon },
+    { to: '/post-job', label: 'common.postJob', Icon: AddIcon, isMain: true },
+    { to: '/workers', label: 'common.findWorker', Icon: SearchIcon },
+    { to: '/my-jobs', label: 'common.myJobs', Icon: JobIcon },
+    { to: '/messages', label: 'common.messages', Icon: MessageIcon },
   ],
 }
 
 const Start = ({ choice }) => {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const [home, setHome] = useState(null)
   const userId = user?._id
@@ -192,7 +199,7 @@ const Start = ({ choice }) => {
     try {
       setHome(await homeService.getHome(choice))
     } catch (error) {
-      console.error('[Home] not loaded:', errorText(error))
+      console.error('[Home] not loaded:', error)
     }
     return undefined
   }, [userId, choice])
@@ -201,11 +208,11 @@ const Start = ({ choice }) => {
   useLiveReload(['newApplication', 'applicationStatusUpdate', 'applicationWithdrawn', 'newMessage', 'paymentLogged', 'jobCancelled'], load)
 
   return (
-    <Page width="2xl">
+    <Page width="2xl" title={t('common.home')}>
       <div className="relative mb-4 overflow-hidden rounded-3xl">
         <SceneBackground place="banner" />
         <h1 className="scene-title relative max-w-[65%] px-5 py-7 text-2xl font-black leading-tight [overflow-wrap:anywhere] md:max-w-[50%] md:py-9">
-          Namaste{user?.name ? `, ${user.name.split(' ')[0]}` : ''}
+          {user?.name ? t('home.helloName', { name: user.name.split(' ')[0] }) : t('home.hello')}
         </h1>
       </div>
 
@@ -226,10 +233,10 @@ const Start = ({ choice }) => {
               }`}
             >
               <Icon className={`h-10 w-10 ${isMain ? '' : 'text-[#c8933a]'}`} />
-              {label}
+              {t(label)}
               {to === '/messages' && home?.unreadCount > 0 && (
                 <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-red-700 px-2.5 py-1 text-xs font-bold text-white">
-                  <NotificationIcon className="h-3.5 w-3.5" /> New
+                  <NotificationIcon className="h-3.5 w-3.5" /> {t('common.new')}
                 </span>
               )}
             </Link>

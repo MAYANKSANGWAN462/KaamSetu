@@ -31,7 +31,7 @@ test('a new email account must be checked before login', async () => {
   t.expect(await login(email), 403, 'Please verify your email before logging in. Check your inbox.');
 
   const mail = await t.sent('mail', (m) => m.to === email);
-  assert.equal(mail.subject, 'Verify your KaamSetu account');
+  assert.equal(mail.subject, 'Is this your email? Tap the button');
   t.expect(await verify(), 400, 'Verification token is required');
   t.expect(await verify('wrong'), 400, BAD_LINK);
   t.expect(await verify(tokenIn(mail)), 200, 'Email verified successfully. You can now log in.');

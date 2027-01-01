@@ -22,6 +22,7 @@ const homeRoutes = require('./routes/homeRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { initSocket, handleSocketConnection } = require('./config/socket');
 const { db, databaseName, checkDatabase } = require('./db');
+const { refuse, refusalBody } = require('./utils/answers');
 
 const app = express();
 app.set('trust proxy', 1);
@@ -34,7 +35,7 @@ app.set('trust proxy', 1);
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 300,
-  message: { success: false, message: 'Too many requests. Please slow down.' },
+  message: refusalBody('TOO_MANY_REQUESTS'),
   standardHeaders: true,
   legacyHeaders: false,
   // Never rate-limit health/uptime probes (Render, load balancers, etc.).
@@ -125,10 +126,7 @@ app.use('/api/home', homeRoutes);
 /* ===================== ERROR HANDLING ===================== */
 
 app.use('*', (req, res) => {
-  res.status(404).json({
-    success: false,
-    message: `Route ${req.originalUrl} not found`
-  });
+  refuse(res, 404, 'ROUTE_NOT_FOUND', { path: req.originalUrl });
 });
 
 app.use(errorMiddleware);

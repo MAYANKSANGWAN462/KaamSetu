@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { findUserById } = require('../models/User');
 const { JWT_COOKIE_NAME } = require('../utils/generateToken');
-const { sendError } = require('../utils/answers');
+const { refuse, sendError } = require('../utils/answers');
 
 function extractToken(req) {
   const fromCookie = req.cookies && req.cookies[JWT_COOKIE_NAME];
@@ -17,43 +17,28 @@ const protect = async (req, res, next) => {
   try {
     const token = extractToken(req);
     if (!token) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized, no token provided'
-      });
+      return refuse(res, 401, 'NOT_SIGNED_IN');
     }
 
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     const user = await findUserById(decoded.id);
 
     if (!user) {
-      return res.status(401).json({
-        success: false,
-        message: 'Not authorized, user not found'
-      });
+      return refuse(res, 401, 'LOGIN_PERSON_GONE');
     }
 
     if (user.isActive === false) {
-      return res.status(401).json({
-        success: false,
-        message: 'Account deactivated. Please contact admin.'
-      });
+      return refuse(res, 401, 'ACCOUNT_STOPPED');
     }
 
     req.user = user;
     next();
   } catch (error) {
     if (error.name === 'JsonWebTokenError') {
-      return res.status(401).json({
-        success: false,
-        message: 'Invalid token'
-      });
+      return refuse(res, 401, 'LOGIN_NOT_VALID');
     }
     if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({
-        success: false,
-        message: 'Token expired'
-      });
+      return refuse(res, 401, 'LOGIN_EXPIRED');
     }
     // Not a 401: the website signs people out on that, and here only the database failed.
     return sendError(res, 'protect', error);
@@ -82,10 +67,7 @@ const optionalAuth = async (req, res, next) => {
 
 const authorize = (...roles) => (req, res, next) => {
   if (!roles.includes(req.user.role)) {
-    return res.status(403).json({
-      success: false,
-      message: `User role '${req.user.role}' is not authorized to access this route`
-    });
+    return refuse(res, 403, 'ROLE_NOT_ALLOWED', { role: req.user.role });
   }
   next();
 };

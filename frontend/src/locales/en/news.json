@@ -1,0 +1,20 @@
+{
+  "news": "News",
+  "new": "new",
+  "forYou": "News for you",
+  "nothing": "Nothing new. We tell you here when someone answers or writes to you.",
+  "allSeen": "All seen",
+  "clearAll": "Clear all",
+  "wantsWork": "Someone wants your work",
+  "wantsWorkBody": "{{name}} wants: {{job}}",
+  "needsWorker": "Someone needs a worker",
+  "needsWorkerBody": "{{name}} wants to talk to you about work.",
+  "gotWork": "You got the work",
+  "gotWorkBody": "Tap to see the work and to talk.",
+  "notChosen": "Not chosen this time",
+  "notChosenBody": "Another person got this work. Look for other work.",
+  "jobClosed": "A job is closed",
+  "jobClosedBody": "Closed: {{job}}. Look for other work.",
+  "newMessage": "New message",
+  "newMessageBody": "You have a new message"
+}

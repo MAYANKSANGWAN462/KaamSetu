@@ -11,6 +11,7 @@ const PRIVATE_KEYS = ['email', 'phone', 'googleId'];
 function toPublicUser(user, { includeContact = false } = {}) {
   if (!user) return null;
   const shown = { ...user };
+  delete shown.language; // only its owner needs it
   if (!includeContact) PRIVATE_KEYS.forEach((key) => delete shown[key]);
   if (shown.location) shown.location = { city: shown.location.city, area: shown.location.area };
   return shown;

@@ -3,7 +3,7 @@ const Application = require('../models/Application');
 const { findJobById, lockJob, setJobStatus } = require('../models/Job');
 const { findUserById } = require('../models/User');
 const { makeConversationId } = require('../utils/conversationId');
-const { Refusal, sendError } = require('../utils/answers');
+const { Refusal, refuse, sendError } = require('../utils/answers');
 const { sendLive } = require('../utils/live');
 
 /* ─── POST /api/applications ─────────────────────────────── */
@@ -13,15 +13,15 @@ const applyToJob = async (req, res) => {
   try {
     const { jobId } = req.body;
     if (!jobId) {
-      return res.status(400).json({ success: false, message: 'jobId is required' });
+      return refuse(res, 400, 'JOB_ID_MISSING');
     }
 
     const { job, application } = await db.transaction(async (tx) => {
       // Held until the end, so the job cannot be filled, closed or deleted in between.
       const found = await lockJob(jobId, tx, 'share');
-      if (!found) throw new Refusal(404, 'Job not found');
-      if (found.status !== 'open') throw new Refusal(400, 'This job is no longer accepting applications');
-      if (found.hirerId === req.user._id) throw new Refusal(400, 'You cannot apply to your own job posting');
+      if (!found) throw new Refusal(404, 'JOB_NOT_FOUND');
+      if (found.status !== 'open') throw new Refusal(400, 'JOB_CLOSED_FOR_APPLYING');
+      if (found.hirerId === req.user._id) throw new Refusal(400, 'OWN_JOB');
 
       // The table allows one application per job and worker. A second one ends in
       // "You have already applied for this job" (utils/dbErrors.js), also after a double tap.
@@ -37,8 +37,7 @@ const applyToJob = async (req, res) => {
       jobTitle: job.title,
       workerId: req.user._id,
       workerName: req.user.name,
-      applicationId: application._id,
-      message: 'A worker has applied for your job'
+      applicationId: application._id
     });
 
     return res.status(201).json({
@@ -58,15 +57,15 @@ const contactWorker = async (req, res) => {
   try {
     const { workerId } = req.body;
     if (!workerId) {
-      return res.status(400).json({ success: false, message: 'workerId is required' });
+      return refuse(res, 400, 'WORKER_ID_MISSING');
     }
 
     const worker = await findUserById(workerId);
     if (!worker) {
-      return res.status(404).json({ success: false, message: 'Worker not found' });
+      return refuse(res, 404, 'WORKER_NOT_FOUND');
     }
     if (worker._id === req.user._id) {
-      return res.status(400).json({ success: false, message: 'You cannot contact yourself' });
+      return refuse(res, 400, 'OWN_CONTACT');
     }
 
     const conversationId = makeConversationId(req.user._id, worker._id);
@@ -84,8 +83,8 @@ const contactWorker = async (req, res) => {
 
     sendLive(worker._id, 'hirerContact', {
       hirerId: req.user._id,
-      applicationId: application._id,
-      message: 'A hirer wants to connect with you'
+      hirerName: req.user.name,
+      applicationId: application._id
     });
 
     return res.status(201).json({
@@ -116,14 +115,11 @@ const getJobApplicants = async (req, res) => {
   try {
     const job = await findJobById(req.params.jobId);
     if (!job) {
-      return res.status(404).json({ success: false, message: 'Job not found' });
+      return refuse(res, 404, 'JOB_NOT_FOUND');
     }
 
     if (job.hirerId !== req.user._id && req.user.role !== 'admin') {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to view applicants for this job'
-      });
+      return refuse(res, 403, 'APPLICANTS_NOT_ALLOWED');
     }
 
     return res.json({ success: true, data: await Application.listOfJob(job._id) });
@@ -140,10 +136,7 @@ const checkInteraction = async (req, res) => {
     const { jobId, workerId } = req.query;
 
     if (!jobId && !workerId) {
-      return res.status(400).json({
-        success: false,
-        message: 'Provide jobId or workerId as query parameter'
-      });
+      return refuse(res, 400, 'JOB_OR_WORKER_ID_MISSING');
     }
 
     // A worker asks "did I apply for this job", a hirer asks "do I know this worker".
@@ -173,47 +166,38 @@ const updateApplicationStatus = async (req, res) => {
     const { status } = req.body;
 
     if (!['accepted', 'rejected', 'abandoned'].includes(status)) {
-      return res.status(400).json({
-        success: false,
-        message: 'Status must be "accepted", "rejected", or "abandoned"'
-      });
+      return refuse(res, 400, 'APPLICATION_STATUS_NOT_VALID');
     }
 
     const found = await Application.findApplicationById(req.params.id);
     if (!found) {
-      return res.status(404).json({ success: false, message: 'Application not found' });
+      return refuse(res, 404, 'APPLICATION_NOT_FOUND');
     }
 
     if (req.user.role !== 'admin' && found.hirerId !== req.user._id) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to update this application'
-      });
+      return refuse(res, 403, 'APPLICATION_UPDATE_NOT_ALLOWED');
     }
 
     const { application, filledJob } = await db.transaction(async (tx) => {
       // The job is held while its workers are counted, so two taps cannot accept too many.
       const job = found.jobId ? await lockJob(found.jobId, tx) : null;
       const current = await Application.lockApplication(found._id, tx);
-      if (!current) throw new Refusal(404, 'Application not found');
+      if (!current) throw new Refusal(404, 'APPLICATION_NOT_FOUND');
 
       // 'abandoned' is only valid for an already-accepted application (worker left mid-job)
       if (status === 'abandoned' && current.status !== 'accepted') {
-        throw new Refusal(400, 'Can only mark accepted workers as abandoned');
+        throw new Refusal(400, 'ONLY_ACCEPTED_CAN_LEAVE');
       }
       if (status !== 'accepted' || !job) {
         return { application: await Application.setApplicationStatus(current._id, status, tx), filledJob: null };
       }
 
-      if (current.status === 'withdrawn') throw new Refusal(400, 'This worker took the application back');
+      if (current.status === 'withdrawn') throw new Refusal(400, 'WORKER_TOOK_IT_BACK');
       if (['completed', 'cancelled'].includes(job.status)) {
-        throw new Refusal(400, 'This job is over, so nobody can be accepted any more');
+        throw new Refusal(400, 'JOB_IS_OVER');
       }
       if ((await Application.countAccepted(job._id, tx)) >= job.workersRequired) {
-        throw new Refusal(
-          400,
-          `This job only needs ${job.workersRequired} worker(s) and that quota is already filled`
-        );
+        throw new Refusal(400, 'JOB_IS_FULL', { values: { count: job.workersRequired } });
       }
       const accepted = await Application.setApplicationStatus(current._id, 'accepted', tx);
       // Work that started with fewer people goes on. Only an open job becomes "filled".
@@ -249,27 +233,24 @@ const withdrawApplication = async (req, res) => {
   try {
     const found = await Application.findApplicationById(req.params.id);
     if (!found) {
-      return res.status(404).json({ success: false, message: 'Application not found' });
+      return refuse(res, 404, 'APPLICATION_NOT_FOUND');
     }
 
     if (found.workerId !== req.user._id) {
-      return res.status(403).json({
-        success: false,
-        message: 'Not authorized to withdraw this application'
-      });
+      return refuse(res, 403, 'APPLICATION_WITHDRAW_NOT_ALLOWED');
     }
 
     const { application, wasAccepted } = await db.transaction(async (tx) => {
       // Held, so the hirer cannot finish the job in between.
       const job = found.jobId ? await lockJob(found.jobId, tx, 'share') : null;
       const current = await Application.lockApplication(found._id, tx);
-      if (!current) throw new Refusal(404, 'Application not found');
+      if (!current) throw new Refusal(404, 'APPLICATION_NOT_FOUND');
       if (!['pending', 'accepted'].includes(current.status)) {
-        throw new Refusal(400, `Cannot withdraw an application with status '${current.status}'`);
+        throw new Refusal(400, 'CANNOT_WITHDRAW', { values: { status: current.status } });
       }
       // Leaving finished work would also take away the way to be paid for it.
       if (current.status === 'accepted' && job?.status === 'completed') {
-        throw new Refusal(400, 'This work is finished, so you cannot leave it any more');
+        throw new Refusal(400, 'WORK_IS_FINISHED');
       }
       return {
         application: await Application.setApplicationStatus(current._id, 'withdrawn', tx),

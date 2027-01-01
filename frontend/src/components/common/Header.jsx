@@ -2,6 +2,8 @@
 // their links are in the bar at the bottom. Computers show the same links here.
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from './LanguageSwitcher'
 import { useAuth } from '../../context/AuthContext'
 import { useTabs } from './MobileTabBar'
 import ThemeToggle from './ThemeToggle'
@@ -9,6 +11,7 @@ import KaamSetuWordmark from './KaamSetuWordmark'
 import NotificationBell from './NotificationBell'
 
 const Header = () => {
+  const { t } = useTranslation()
   const { isAuthenticated } = useAuth()
   const tabs = useTabs()
   const [scrolled, setScrolled] = useState(false)
@@ -31,7 +34,7 @@ const Header = () => {
           <KaamSetuWordmark size="sm" />
         </Link>
 
-        <nav aria-label="Main" className="ml-4 hidden items-center gap-1 md:flex lg:ml-8">
+        <nav aria-label={t('common.mainMenu')} className="ml-4 hidden items-center gap-1 md:flex lg:ml-8">
           {tabs.map(({ to, label, active, isMain }) => (
             <Link
               key={to}
@@ -51,9 +54,10 @@ const Header = () => {
         </nav>
 
         <div className="ml-auto flex items-center gap-1">
+          <LanguageSwitcher />
           <ThemeToggle />
           {isAuthenticated ? <NotificationBell /> : (
-            <Link to="/login" className="btn btn-plain whitespace-nowrap px-4 md:hidden">Sign in</Link>
+            <Link to="/login" className="btn btn-plain whitespace-nowrap px-4 md:hidden">{t('common.signIn')}</Link>
           )}
         </div>
       </div>

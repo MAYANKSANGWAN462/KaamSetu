@@ -6,7 +6,7 @@ const { Refusal } = require('./answers');
  */
 function readSide(value) {
   if (value === 'worker' || value === 'hirer') return value;
-  throw new Refusal(400, 'Add ?as=worker or ?as=hirer');
+  throw new Refusal(400, 'SIDE_MISSING');
 }
 
 module.exports = { readSide };

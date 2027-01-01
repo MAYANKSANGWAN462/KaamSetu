@@ -3,7 +3,7 @@ const { findUserById } = require('../models/User');
 const { makeConversationId } = require('../utils/conversationId');
 const { hasInteraction } = require('../utils/interaction');
 const { readPage } = require('../utils/paging');
-const { sendError } = require('../utils/answers');
+const { refuse, sendError } = require('../utils/answers');
 const { sendLive } = require('../utils/live');
 
 /* ─── POST /api/messages ─────────────────────────────────── */
@@ -14,38 +14,26 @@ const sendMessage = async (req, res) => {
     const text = String(content || '').trim();
 
     if (!receiverId || !text) {
-      return res.status(400).json({
-        success: false,
-        message: 'receiverId and content are required'
-      });
+      return refuse(res, 400, 'MESSAGE_FIELDS_MISSING');
     }
 
     if (text.length > 5000) {
-      return res.status(400).json({
-        success: false,
-        message: 'Message cannot exceed 5000 characters'
-      });
+      return refuse(res, 400, 'MESSAGE_TOO_LONG');
     }
 
     // Role rule: a user can never message themselves.
     if (receiverId === req.user._id) {
-      return res.status(400).json({
-        success: false,
-        message: 'You cannot message yourself'
-      });
+      return refuse(res, 400, 'OWN_MESSAGE');
     }
 
     const receiver = await findUserById(receiverId);
     if (!receiver) {
-      return res.status(404).json({ success: false, message: 'Receiver not found' });
+      return refuse(res, 404, 'RECEIVER_NOT_FOUND');
     }
 
     // Core guard — any Application record required
     if (!(await hasInteraction(req.user._id, receiver._id))) {
-      return res.status(403).json({
-        success: false,
-        message: 'You can only message users you have a job interaction with'
-      });
+      return refuse(res, 403, 'NOT_CONNECTED');
     }
 
     const message = await Message.createMessage(req.user._id, receiver._id, text);
@@ -85,10 +73,7 @@ const getConversation = async (req, res) => {
     // Derive the other userId from conversationId
     const parts = conversationId.split('_');
     if (parts.length !== 2) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid conversationId format'
-      });
+      return refuse(res, 400, 'CHAT_ID_NOT_VALID');
     }
 
     // The requester MUST be one of the two participants encoded in the id —
@@ -97,10 +82,7 @@ const getConversation = async (req, res) => {
     const myId = req.user._id;
     const otherId = parts[0] === myId ? parts[1] : parts[0];
     if (!parts.includes(myId) || !(await hasInteraction(myId, otherId))) {
-      return res.status(403).json({
-        success: false,
-        message: 'You do not have access to this conversation'
-      });
+      return refuse(res, 403, 'CHAT_NOT_YOURS');
     }
 
     const paging = readPage(req.query, { limit: 50 });
@@ -146,11 +128,11 @@ const deleteMessage = async (req, res) => {
   try {
     const message = await Message.findMessageById(req.params.messageId);
     if (!message) {
-      return res.status(404).json({ success: false, message: 'Message not found' });
+      return refuse(res, 404, 'MESSAGE_NOT_FOUND');
     }
 
     if (![message.senderId, message.receiverId].includes(req.user._id)) {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
+      return refuse(res, 403, 'NOT_ALLOWED');
     }
 
     await Message.deleteMessage(message._id);

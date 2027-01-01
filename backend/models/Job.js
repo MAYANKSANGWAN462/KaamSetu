@@ -116,7 +116,7 @@ const ORDERS = {
 };
 
 /**
- * Filters: text (title or description), category, status, city (part of the address), notHirerId, here ({ lat, lng }),
+ * Filters: text (title or description), category, status, city (spellings, any of them part of the address), notHirerId, here ({ lat, lng }),
  * radiusKm, minWage, maxWage. `sort` is a name from ORDERS; any other word means "recent".
  */
 async function searchJobs(filters, sort, { limit, offset }) {
@@ -125,7 +125,7 @@ async function searchJobs(filters, sort, { limit, offset }) {
   const matching = () => {
     const q = db('jobs').where({ status });
     if (category) q.where({ category });
-    if (city) q.whereILike('address', likePattern(city));
+    if (city) q.where((w) => city.forEach((name) => w.orWhereILike('address', likePattern(name))));
     if (notHirerId) q.whereNot({ hirer_id: notHirerId });
     if (text) q.where((w) => w.whereILike('title', likePattern(text)).orWhereILike('description', likePattern(text)));
     return q;

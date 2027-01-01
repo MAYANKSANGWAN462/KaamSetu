@@ -2,22 +2,26 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import axios from 'axios'
+import { Trans, useTranslation } from 'react-i18next'
+import { SAFE_VALUES } from '../i18n'
+import { errorText } from '../utils/errors'
 import { validateEmail } from '../utils/validators'
 import Page from '../components/common/Page'
 import { Field, FormError, SendButton } from '../components/auth/parts'
 import { EmailIcon } from '../components/common/icons'
 
 const ForgotPassword = () => {
+  const { t } = useTranslation()
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
+    setError(null)
     if (!validateEmail(email)) {
-      setError('Please write your full email address.')
+      setError('auth.writeEmail')
       return
     }
     setLoading(true)
@@ -25,14 +29,14 @@ const ForgotPassword = () => {
       await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/forgot-password`, { email })
       setSent(true)
     } catch (err) {
-      setError(err?.response?.data?.message || 'Something went wrong. Please try again.')
+      setError(err)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Page width="md" center>
+    <Page width="md" center title={t('auth.forgotTitle')}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -61,42 +65,42 @@ const ForgotPassword = () => {
               <div className="w-16 h-16 mx-auto bg-green-100 dark:bg-green-500/10 rounded-full flex items-center justify-center">
                 <EmailIcon className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h2 className="text-xl font-black text-gray-900 dark:text-white">Check your email</h2>
+              <h2 className="text-xl font-black text-gray-900 dark:text-white">{t('auth.checkEmail')}</h2>
               <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-                If <strong>{email}</strong> is registered with KaamSetu, you get an email with a link in a few minutes.
+                <Trans i18nKey="auth.linkSent" values={{ email }} {...SAFE_VALUES} components={{ b: <strong className="[overflow-wrap:anywhere]" /> }} />
               </p>
               <p className="text-base text-soft">
-                Nothing came? Look in the spam folder, or{' '}
+                {t('auth.nothingCame')}{' '}
                 <button
                   onClick={() => { setSent(false); setEmail('') }}
                   className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4"
                 >
-                  try again
+                  {t('common.tryAgain')}
                 </button>
               </p>
             </motion.div>
           ) : (
             <>
               <div className="mb-6">
-                <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">Forgot password?</h1>
+                <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">{t('auth.forgotTitle')}</h1>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Write your email. We send you a link to make a new one.
+                  {t('auth.forgotText')}
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <Field id="email" label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
-                <FormError>{error}</FormError>
-                <SendButton busy={loading} busyWords="Sending…">Send me the link</SendButton>
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <Field id="email" label={t('auth.email')} type="email" autoComplete="email" value={email} onChange={setEmail} />
+                <FormError>{error && errorText(error)}</FormError>
+                <SendButton busy={loading} busyWords={t('auth.sending')}>{t('auth.sendLink')}</SendButton>
               </form>
             </>
           )}
         </div>
 
         <p className="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
-          Remember your password?{' '}
+          {t('auth.remember')}{' '}
           <Link to="/login" className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4">
-            Sign in
+            {t('common.signIn')}
           </Link>
         </p>
       </motion.div>

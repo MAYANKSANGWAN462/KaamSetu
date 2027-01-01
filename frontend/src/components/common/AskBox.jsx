@@ -2,9 +2,11 @@
 // window.confirm everywhere. Put it where the button that opened it was. Red is for things that
 // take something away. `calm` is for a good step, such as finishing the work.
 import { useEffect, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import { LoadingIcon } from './icons'
 
-const AskBox = ({ question, note, yes, no = 'No, go back', onYes, onNo, busy = false, calm = false }) => {
+const AskBox = ({ question, note, yes, no, onYes, onNo, busy = false, calm = false }) => {
+  const { t } = useTranslation()
   const box = useRef(null)
   useEffect(() => {
     box.current?.focus({ preventScroll: true })
@@ -26,7 +28,7 @@ const AskBox = ({ question, note, yes, no = 'No, go back', onYes, onNo, busy = f
       <p className="text-base font-bold text-title">{question}</p>
       {note && <p className="mt-1 text-base text-soft">{note}</p>}
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <button type="button" onClick={onNo} disabled={busy} className="btn btn-plain">{no}</button>
+        <button type="button" onClick={onNo} disabled={busy} className="btn btn-plain">{no || t('common.noGoBack')}</button>
         <button type="button" onClick={onYes} disabled={busy} className={`btn ${calm ? 'btn-main' : 'btn-danger'}`}>
           {busy && <LoadingIcon className="h-5 w-5 animate-spin" />}
           {yes}

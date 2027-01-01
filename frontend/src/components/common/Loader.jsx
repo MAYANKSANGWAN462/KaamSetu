@@ -78,7 +78,7 @@ const Loader = ({ variant = 'default', text = '', size = 'md' }) => {
 
           {text && (
             <p className="text-sm font-medium text-gray-600 dark:text-gray-400 animate-pulse">
-              {text || 'Loading...'}
+              {text}
             </p>
           )}
         </div>

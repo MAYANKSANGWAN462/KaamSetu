@@ -28,8 +28,9 @@ class JobService {
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
-          params.append(key, value);
+        // A list becomes ?city=Delhi&city=..., see citySpellings
+        for (const one of Array.isArray(value) ? value : [value]) {
+          if (one !== undefined && one !== null && one !== "") params.append(key, one);
         }
       });
 
@@ -55,116 +56,68 @@ class JobService {
 
   // Get job by ID
   async getJobById(id) {
-    try {
-      const response = await api.get(`/jobs/${id}`);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.get(`/jobs/${id}`);
+    return response.data;
   }
 
   // Create new job
   async createJob(jobData) {
-    try {
-      const response = await api.post("/jobs", jobData);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.post("/jobs", jobData);
+    return response.data;
   }
 
   // Update job
   async updateJob(id, jobData) {
-    try {
-      const response = await api.put(`/jobs/${id}`, jobData);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.put(`/jobs/${id}`, jobData);
+    return response.data;
   }
 
   // Move a job on: in_progress, completed, cancelled, or open again
   async setStatus(id, status) {
-    try {
-      const response = await api.patch(`/jobs/${id}/status`, { status });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.patch(`/jobs/${id}/status`, { status });
+    return response.data;
   }
 
   // Delete job
   async deleteJob(id) {
-    try {
-      const response = await api.delete(`/jobs/${id}`);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.delete(`/jobs/${id}`);
+    return response.data;
   }
 
   // Get hirer's jobs
   async getMyJobs() {
-    try {
-      const response = await api.get("/jobs/my-jobs");
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.get("/jobs/my-jobs");
+    return response.data;
   }
 
   // Apply for job
   async applyForJob(jobId, applicationData) {
-    try {
-      const response = await api.post("/applications", {
-        jobId,
-        ...applicationData,
-      });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.post("/applications", {
+      jobId,
+      ...applicationData,
+    });
+    return response.data;
   }
 
   // Get applications submitted by current user
   async getMyApplications() {
-    try {
-      const response = await api.get("/applications/mine");
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.get("/applications/mine");
+    return response.data;
   }
 
   // Accept application
   async acceptApplication(jobId, applicationId) {
-    try {
-      const response = await api.put(`/applications/${applicationId}/status`, {
-        status: "accepted",
-      });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.put(`/applications/${applicationId}/status`, {
+      status: "accepted",
+    });
+    return response.data;
   }
 
   async rejectApplication(jobId, applicationId) {
-    try {
-      const response = await api.put(`/applications/${applicationId}/status`, {
-        status: "rejected",
-      });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  // Error handler
-  handleError(error) {
-    if (error.response) {
-      return error.response.data?.message || "An error occurred";
-    }
-    return error.message || "Network error";
+    const response = await api.put(`/applications/${applicationId}/status`, {
+      status: "rejected",
+    });
+    return response.data;
   }
 }
 

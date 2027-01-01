@@ -5,14 +5,13 @@ const { hasInteraction } = require('../utils/interaction');
 const { toPublicUser } = require('../utils/sanitizeUser');
 const { readPlace, readPosition, readCity } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
-const { sendError } = require('../utils/answers');
+const { refuse, sendError } = require('../utils/answers');
 const { uploadBufferToCloudinary, deletePictures, isConfigured } = require('../config/cloudinary');
 
 /* ─── Helpers ─────────────────────────────────────────────── */
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const MAX_PICTURES = 5;
-const PORTFOLIO_FULL = 'Portfolio limit reached. Maximum 5 images allowed. Delete some to add more.';
 
 function parseWageFromBody(body) {
   const w = body.wage || {};
@@ -39,10 +38,7 @@ const getWorkers = async (req, res) => {
     const { city, lat, lng, latitude, longitude, radiusKm } = req.query;
 
     if (category && category !== 'all' && !isValidCategory(category)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid category. Valid values: ${CATEGORY_SLUGS.join(', ')}`
-      });
+      return refuse(res, 400, 'CATEGORY_NOT_VALID', { valid: CATEGORY_SLUGS.join(', ') });
     }
 
     const here = readPosition(lat ?? latitude, lng ?? longitude);
@@ -85,7 +81,7 @@ const getWorkerById = async (req, res) => {
       'id', 'name', 'email', 'phone', 'lat', 'lng', 'city', 'area', 'profile_photo', 'created_at'
     ]);
     if (!worker) {
-      return res.status(404).json({ success: false, message: 'Worker not found' });
+      return refuse(res, 404, 'WORKER_NOT_FOUND');
     }
 
     // Interaction-gate the worker's contact info; flag own profile for the UI.
@@ -124,10 +120,7 @@ const createWorkerProfile = async (req, res) => {
     // Validate category — must be from platform list
     const cat = category != null ? String(category).trim() : '';
     if (cat && !isValidCategory(cat)) {
-      return res.status(400).json({
-        success: false,
-        message: `Invalid category. Valid values: ${CATEGORY_SLUGS.join(', ')}`
-      });
+      return refuse(res, 400, 'CATEGORY_NOT_VALID', { valid: CATEGORY_SLUGS.join(', ') });
     }
 
     // Always saved as sent. An address that was not sent comes from the person's account.
@@ -151,10 +144,7 @@ const createWorkerProfile = async (req, res) => {
 
     if (!(await Worker.findProfile(userId))) {
       if (!cat) {
-        return res.status(400).json({
-          success: false,
-          message: 'Category is required to create a worker profile'
-        });
+        return refuse(res, 400, 'WORK_KIND_REQUIRED');
       }
       const created = await Worker.createProfile(userId, { ...always, ...texts });
       if (created) {
@@ -188,10 +178,7 @@ const getMyProfile = async (req, res) => {
     ]);
 
     if (!profile) {
-      return res.status(404).json({
-        success: false,
-        message: 'No worker profile found. Please set up your profile.'
-      });
+      return refuse(res, 404, 'NO_WORK_DETAILS');
     }
 
     return res.json({ success: true, data: profile });
@@ -207,18 +194,12 @@ const updateAvailability = async (req, res) => {
     const { isAvailable } = req.body;
 
     if (typeof isAvailable !== 'boolean') {
-      return res.status(400).json({
-        success: false,
-        message: 'isAvailable must be a boolean (true or false)'
-      });
+      return refuse(res, 400, 'AVAILABILITY_NOT_VALID');
     }
 
     const profile = await Worker.setAvailability(req.user._id, isAvailable);
     if (!profile) {
-      return res.status(404).json({
-        success: false,
-        message: 'Worker profile not found. Create your profile first.'
-      });
+      return refuse(res, 404, 'WORK_DETAILS_FIRST');
     }
 
     return res.json({
@@ -236,20 +217,17 @@ const updateAvailability = async (req, res) => {
 const uploadPortfolio = async (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
-      return res.status(400).json({ success: false, message: 'No files uploaded' });
+      return refuse(res, 400, 'PHOTO_MISSING');
     }
 
     const profile = await Worker.findProfile(req.user._id);
     if (!profile) {
-      return res.status(404).json({
-        success: false,
-        message: 'Worker profile not found. Create your profile first.'
-      });
+      return refuse(res, 404, 'WORK_DETAILS_FIRST');
     }
 
     const free = MAX_PICTURES - profile.portfolio.length;
     if (free <= 0) {
-      return res.status(400).json({ success: false, message: PORTFOLIO_FULL });
+      return refuse(res, 400, 'PHOTOS_FULL');
     }
 
     const filesToUpload = req.files.slice(0, free);
@@ -284,22 +262,16 @@ const deletePortfolioImage = async (req, res) => {
     const url = req.body?.url || req.query?.url || '';
 
     if (!url) {
-      return res.status(400).json({
-        success: false,
-        message: 'Image URL is required in request body or query string'
-      });
+      return refuse(res, 400, 'PHOTO_ADDRESS_MISSING');
     }
 
     if (!(await Worker.findProfile(req.user._id))) {
-      return res.status(404).json({ success: false, message: 'Worker profile not found' });
+      return refuse(res, 404, 'PHOTO_WITHOUT_PROFILE');
     }
 
     const profile = await Worker.removePicture(req.user._id, String(url));
     if (!profile) {
-      return res.status(404).json({
-        success: false,
-        message: 'Image URL not found in portfolio'
-      });
+      return refuse(res, 404, 'PHOTO_NOT_IN_PORTFOLIO');
     }
     await deletePictures([url]);
 

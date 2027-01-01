@@ -1,31 +1,39 @@
-// Purpose: Choose a kind of work from pictures. The 15 common ones first, the rest behind
-// one button.
+// Purpose: Choose a kind of work from pictures. The 15 common ones first. One button shows
+// the rest, and a box to find one by typing.
 import { useState } from 'react'
-import { JOB_CATEGORIES, WORK_TYPES } from '../../utils/constants'
+import { useTranslation } from 'react-i18next'
+import { CATEGORIES, COMMON_CATEGORIES } from '../../utils/constants'
+import { workLabel } from '../../utils/words'
 import { ExpandIcon, categoryIcon } from '../common/icons'
+import WorkSearch from './WorkSearch'
 
-const common = new Set(WORK_TYPES.map((type) => type.value))
-const REST = JOB_CATEGORIES.filter((type) => !common.has(type.value))
-
-const WorkPicker = ({ value, onChange }) => {
-  const [all, setAll] = useState(() => REST.some((type) => type.value === value))
-  const types = all ? [...WORK_TYPES, ...REST] : WORK_TYPES
+/** canSearch: false where the page already has such a box. */
+const WorkPicker = ({ value, onChange, canSearch = true }) => {
+  const { t } = useTranslation()
+  const [all, setAll] = useState(() => Boolean(value) && !COMMON_CATEGORIES.includes(value))
+  const [typed, setTyped] = useState('')
+  const types = all ? CATEGORIES : COMMON_CATEGORIES
 
   return (
     <div>
+      {all && canSearch && (
+        <div className="mb-5">
+          <WorkSearch id="work-words" label={t('jobs.typeWork')} value={typed} onChange={setTyped} onPick={(category) => { setTyped(''); onChange(category) }} />
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-        {types.map((type) => {
-          const Icon = categoryIcon(type.value)
+        {types.map((category) => {
+          const Icon = categoryIcon(category)
           return (
             <button
-              key={type.value}
+              key={category}
               type="button"
-              aria-pressed={value === type.value}
-              onClick={() => onChange(type.value)}
+              aria-pressed={value === category}
+              onClick={() => onChange(category)}
               className="choice"
             >
               <Icon className="h-7 w-7 flex-shrink-0 text-[#c8933a]" />
-              <span className="min-w-0 leading-tight">{type.label}</span>
+              <span className="min-w-0 leading-tight">{workLabel(category)}</span>
             </button>
           )
         })}
@@ -33,7 +41,7 @@ const WorkPicker = ({ value, onChange }) => {
       {!all && (
         <button type="button" onClick={() => setAll(true)} className="btn btn-plain mt-3 w-full">
           <ExpandIcon className="h-4 w-4" />
-          More kinds of work
+          {t('jobs.moreKinds')}
         </button>
       )}
     </div>

@@ -7,6 +7,7 @@
         "createdAt": "<time>",
         "email": "TAG-person-2@example.com",
         "isVerified": false,
+        "language": null,
         "location": {
           "area": "",
           "city": ""
@@ -30,6 +31,7 @@
         "createdAt": "<time>",
         "email": "TAG-person-2@example.com",
         "isVerified": true,
+        "language": null,
         "location": {
           "area": "",
           "city": ""

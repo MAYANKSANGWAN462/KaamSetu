@@ -1,5 +1,6 @@
 // Purpose: The pieces that signing in and signing up share.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ErrorIcon, HideIcon, LoadingIcon, ViewIcon } from '../common/icons'
 
 export const GoogleButton = ({ onClick, children }) => (
@@ -14,13 +15,16 @@ export const GoogleButton = ({ onClick, children }) => (
   </button>
 )
 
-export const Or = () => (
-  <div className="flex items-center gap-3 text-base text-soft">
-    <span className="h-px flex-1 bg-gray-300 dark:bg-white/15" />
-    or
-    <span className="h-px flex-1 bg-gray-300 dark:bg-white/15" />
-  </div>
-)
+export const Or = () => {
+  const { t } = useTranslation()
+  return (
+    <div className="flex items-center gap-3 text-base text-soft">
+      <span className="h-px flex-1 bg-gray-300 dark:bg-white/15" />
+      {t('auth.or')}
+      <span className="h-px flex-1 bg-gray-300 dark:bg-white/15" />
+    </div>
+  )
+}
 
 export const FormError = ({ children }) => children ? (
   <p role="alert" className="flex items-center gap-3 rounded-2xl bg-red-50 px-4 py-3 text-base font-semibold text-red-800 dark:bg-red-500/10 dark:text-red-200">
@@ -37,6 +41,7 @@ export const Field = ({ id, label, onChange, ...input }) => (
 )
 
 export const PasswordField = ({ id, label, onChange, ...input }) => {
+  const { t } = useTranslation()
   const [shown, setShown] = useState(false)
   const Icon = shown ? HideIcon : ViewIcon
   return (
@@ -44,9 +49,9 @@ export const PasswordField = ({ id, label, onChange, ...input }) => {
       <label htmlFor={id} className="field-label">{label}</label>
       <div className="flex gap-2">
         <input id={id} required type={shown ? 'text' : 'password'} onChange={(e) => onChange(e.target.value)} className="field min-w-0 flex-1" {...input} />
-        <button type="button" onClick={() => setShown(!shown)} className="btn btn-plain w-24 px-2">
+        <button type="button" onClick={() => setShown(!shown)} className="btn btn-plain min-w-24 px-3">
           <Icon className="h-5 w-5" />
-          {shown ? 'Hide' : 'Show'}
+          {shown ? t('auth.hide') : t('auth.show')}
         </button>
       </div>
     </div>

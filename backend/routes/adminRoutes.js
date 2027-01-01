@@ -15,13 +15,14 @@ const {
   moderateApplication
 } = require('../controllers/adminController');
 const { protect, authorize } = require('../middleware/authMiddleware');
+const { refusalBody } = require('../utils/answers');
 
 const isDev = process.env.NODE_ENV === 'development';
 
 const adminLoginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: isDev ? 100 : 10,
-  message: { success: false, message: 'Too many login attempts. Try again in 15 minutes.' },
+  message: refusalBody('TOO_MANY_LOGINS'),
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true

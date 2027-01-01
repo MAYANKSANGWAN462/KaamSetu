@@ -1,12 +1,14 @@
 // Purpose: One worker in a list: picture, name, work, pay, distance, free or busy, and one
 // button. Busy people are shown too, and can be contacted.
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { distanceText, payText, placeText, workLabel } from '../../utils/words'
 import Avatar from '../common/Avatar'
 import { FreeStatus } from '../common/StatusBadge'
 import { LocationIcon, MoneyIcon, NextIcon, StarIcon, categoryIcon } from '../common/icons'
 
 const WorkerCard = ({ worker }) => {
+  const { t } = useTranslation()
   const person = worker.userId
   const Picture = categoryIcon(worker.category)
   const far = distanceText(worker.distanceKm)
@@ -38,12 +40,12 @@ const WorkerCard = ({ worker }) => {
         {worker.rating?.count > 0 && (
           <p className="flex items-center gap-3">
             <StarIcon className="h-5 w-5 flex-shrink-0 text-[#c8933a]" />
-            {worker.rating.avg} of 5 stars
+            {t('workers.ofFiveStars', { stars: worker.rating.avg })}
           </p>
         )}
       </div>
       <Link to={`/worker/${person._id}`} className="btn btn-main mt-auto">
-        See this person
+        {t('workers.seePerson')}
         <NextIcon className="h-5 w-5" />
       </Link>
     </li>

@@ -4,7 +4,9 @@
 // A position belongs to the words it was saved with. When the words change, it is dropped,
 // so a job never shows one city and is found in another.
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import usePlace from '../../hooks/usePlace'
+import { addressLabel, addressValue } from '../../utils/cities'
 import LocationAutocomplete from '../common/LocationAutocomplete'
 import { DoneIcon, FindMeIcon, LoadingIcon } from '../common/icons'
 
@@ -12,18 +14,19 @@ import { DoneIcon, FindMeIcon, LoadingIcon } from '../common/icons'
 export const placeToSend = (place) => {
   const address = place.address.trim()
   const fits = place.lat != null && (place.foundFor == null || place.foundFor === address)
-  return { address, ...(fits ? { lat: place.lat, lng: place.lng } : {}) }
+  return { address: addressValue(address), ...(fits ? { lat: place.lat, lng: place.lng } : {}) }
 }
 
 /** From the server, or empty. */
 export const placeToEdit = (location) => ({
-  address: location?.address || '',
+  address: addressLabel(location?.address),
   lat: location?.lat ?? null,
   lng: location?.lng ?? null,
-  foundFor: location?.lat == null ? null : location.address || '',
+  foundFor: location?.lat == null ? null : addressLabel(location.address),
 })
 
-const PlacePicker = ({ value, onChange, label = 'Village, area or city' }) => {
+const PlacePicker = ({ value, onChange, label }) => {
+  const { t } = useTranslation()
   const { asking, findMyPlace } = usePlace()
   const [refused, setRefused] = useState(false)
   const hasPosition = value.lat != null && (value.foundFor == null || value.foundFor === value.address.trim())
@@ -38,27 +41,27 @@ const PlacePicker = ({ value, onChange, label = 'Village, area or city' }) => {
   return (
     <div className="space-y-3">
       <div>
-        <label htmlFor="place" className="field-label">{label}</label>
+        <label htmlFor="place" className="field-label">{label || t('common.villageAreaCity')}</label>
         <LocationAutocomplete
           id="place"
           value={value.address}
           onChange={(address) => onChange({ ...value, address })}
-          placeholder="Such as: Rohini, Delhi"
+          placeholder={t('common.placeExample')}
         />
       </div>
       {hasPosition ? (
         <p className="flex items-center gap-2 text-base font-semibold text-emerald-800 dark:text-emerald-300">
           <DoneIcon className="h-5 w-5 flex-shrink-0" />
-          People near this place will see it first
+          {t('common.peopleNearFirst')}
         </p>
       ) : (
         <button type="button" onClick={findMe} disabled={asking} className="btn btn-plain w-full">
           {asking ? <LoadingIcon className="h-5 w-5 animate-spin" /> : <FindMeIcon className="h-5 w-5 text-brand" />}
-          {asking ? 'Finding your place…' : 'I am at this place now'}
+          {asking ? t('common.findingPlace') : t('common.iAmHere')}
         </button>
       )}
       {refused && (
-        <p role="alert" className="text-base text-soft">Your phone did not give your place. That is fine, the words above are enough.</p>
+        <p role="alert" className="text-base text-soft">{t('common.noPlaceIsFine')}</p>
       )}
     </div>
   )

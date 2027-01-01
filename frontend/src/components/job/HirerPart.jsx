@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { jobService } from '../../services'
 import { errorText } from '../../utils/errors'
 import AskBox from '../common/AskBox'
@@ -13,6 +14,7 @@ import Applicant from './Applicant'
 const ORDER = ['accepted', 'pending', 'abandoned', 'rejected', 'withdrawn']
 
 const HirerPart = ({ job, applications, payments, reload }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [busy, setBusy] = useState('')
   const [asking, setAsking] = useState('')
@@ -36,7 +38,7 @@ const HirerPart = ({ job, applications, payments, reload }) => {
     setBusy('delete')
     try {
       await jobService.deleteJob(job._id)
-      toast.success('The job is deleted')
+      toast.success(t('jobs.deleted'))
       navigate('/my-jobs', { replace: true })
     } catch (error) {
       toast.error(errorText(error))
@@ -53,38 +55,38 @@ const HirerPart = ({ job, applications, payments, reload }) => {
       {['open', 'filled'].includes(job.status) && taken > 0 && (
         <section className="panel space-y-3">
           <p className="text-lg font-bold text-title">
-            {taken >= job.workersRequired ? 'You have your workers.' : `You have ${taken} of ${job.workersRequired} people.`}
+            {taken >= job.workersRequired ? t('jobs.haveAll') : t('jobs.haveSome', { taken, needed: job.workersRequired })}
           </p>
-          {taken < job.workersRequired && <p className="text-base text-soft">You can start now, or wait for more.</p>}
-          <button type="button" disabled={Boolean(busy)} onClick={() => move('in_progress', 'The work has started')} className="btn btn-main btn-big">
-            {spinner('in_progress', StartIcon)} The work starts
+          {taken < job.workersRequired && <p className="text-base text-soft">{t('jobs.startOrWait')}</p>}
+          <button type="button" disabled={Boolean(busy)} onClick={() => move('in_progress', t('jobs.started'))} className="btn btn-main btn-big">
+            {spinner('in_progress', StartIcon)} {t('jobs.start')}
           </button>
         </section>
       )}
       {job.status === 'filled' && taken === 0 && (
         <section className="panel space-y-2">
-          <p className="text-lg font-bold text-title">Your worker left.</p>
-          <p className="text-base text-soft">Take another person below. Or close this job and open it again, then new people can see it.</p>
+          <p className="text-lg font-bold text-title">{t('jobs.workerLeft')}</p>
+          <p className="text-base text-soft">{t('jobs.workerLeftNote')}</p>
         </section>
       )}
       {job.status === 'in_progress' && (
         <section className="panel space-y-3">
-          <p className="text-lg font-bold text-title">The work is going on.</p>
+          <p className="text-lg font-bold text-title">{t('jobs.goingOn')}</p>
           {asking === 'completed' ? (
-            <AskBox calm question="Is all the work finished?" note="You pay the workers next." yes="Yes, finished" busy={busy === 'completed'} onNo={() => setAsking('')} onYes={() => move('completed', 'The work is finished. Please pay now.')} />
+            <AskBox calm question={t('jobs.finishAsk')} note={t('jobs.finishNote')} yes={t('jobs.finishYes')} busy={busy === 'completed'} onNo={() => setAsking('')} onYes={() => move('completed', t('jobs.finishedPayNow'))} />
           ) : (
-            <button type="button" onClick={() => setAsking('completed')} className="btn btn-main btn-big"><DoneIcon className="h-5 w-5" /> The work is finished</button>
+            <button type="button" onClick={() => setAsking('completed')} className="btn btn-main btn-big"><DoneIcon className="h-5 w-5" /> {t('jobs.finish')}</button>
           )}
         </section>
       )}
       {job.status === 'cancelled' && (
-        <button type="button" disabled={Boolean(busy)} onClick={() => move('open', 'The job is open again')} className="btn btn-main btn-big">
-          {spinner('open', ReopenIcon)} Open this job again
+        <button type="button" disabled={Boolean(busy)} onClick={() => move('open', t('jobs.openAgain'))} className="btn btn-main btn-big">
+          {spinner('open', ReopenIcon)} {t('jobs.reopen')}
         </button>
       )}
 
       <section>
-        <h2>Who wants this work</h2>
+        <h2>{t('jobs.whoWants')}</h2>
         {rows.length ? (
           <ul className="space-y-4">
             {rows.map((application) => (
@@ -99,8 +101,8 @@ const HirerPart = ({ job, applications, payments, reload }) => {
             ))}
           </ul>
         ) : (
-          <Nothing Icon={PeopleIcon} title="Nobody yet" {...(job.status === 'open' ? { to: '/workers', action: 'Find a worker yourself' } : {})}>
-            {job.status === 'open' ? 'People near you can see this job. We show them here when they want it.' : ''}
+          <Nothing Icon={PeopleIcon} title={t('jobs.nobodyYet')} {...(job.status === 'open' ? { to: '/workers', action: t('jobs.findYourself') } : {})}>
+            {job.status === 'open' ? t('jobs.nobodyYetNote') : ''}
           </Nothing>
         )}
       </section>
@@ -108,20 +110,20 @@ const HirerPart = ({ job, applications, payments, reload }) => {
       {job.status !== 'completed' && (
         <section className="space-y-3">
           {job.status === 'open' && (
-            <Link to={`/jobs/${job._id}/edit`} className="btn btn-plain w-full"><EditIcon className="h-5 w-5 text-brand" /> Change this job</Link>
+            <Link to={`/jobs/${job._id}/edit`} className="btn btn-plain w-full"><EditIcon className="h-5 w-5 text-brand" /> {t('jobs.changeJob')}</Link>
           )}
           {job.status !== 'cancelled' && (
             asking === 'cancelled' ? (
-              <AskBox question="Close this job?" note="People who want it are told. You can open it again later." yes="Yes, close it" busy={busy === 'cancelled'} onNo={() => setAsking('')} onYes={() => move('cancelled', 'The job is closed')} />
+              <AskBox question={t('jobs.closeAsk')} note={t('jobs.closeNote')} yes={t('jobs.closeYes')} busy={busy === 'cancelled'} onNo={() => setAsking('')} onYes={() => move('cancelled', t('jobs.closed'))} />
             ) : (
-              <button type="button" onClick={() => setAsking('cancelled')} className="btn btn-plain w-full">Close this job</button>
+              <button type="button" onClick={() => setAsking('cancelled')} className="btn btn-plain w-full">{t('jobs.closeJob')}</button>
             )
           )}
           {taken === 0 && (
             asking === 'delete' ? (
-              <AskBox question="Delete this job for ever?" note="It cannot come back." yes="Yes, delete it" busy={busy === 'delete'} onNo={() => setAsking('')} onYes={remove} />
+              <AskBox question={t('jobs.deleteAsk')} note={t('jobs.deleteNote')} yes={t('jobs.deleteYes')} busy={busy === 'delete'} onNo={() => setAsking('')} onYes={remove} />
             ) : (
-              <button type="button" onClick={() => setAsking('delete')} className="btn btn-plain w-full text-red-700 dark:text-red-300">Delete this job</button>
+              <button type="button" onClick={() => setAsking('delete')} className="btn btn-plain w-full text-red-700 dark:text-red-300">{t('jobs.deleteJob')}</button>
             )
           )}
         </section>

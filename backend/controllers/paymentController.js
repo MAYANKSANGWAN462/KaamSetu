@@ -4,7 +4,7 @@ const Payment = require('../models/Payment');
 const { findApplicationById, lockApplication } = require('../models/Application');
 const { findJobById, lockJob } = require('../models/Job');
 const { getRazorpay } = require('../config/razorpay');
-const { Refusal, sendError } = require('../utils/answers');
+const { Refusal, refuse, sendError } = require('../utils/answers');
 const { describeForLog } = require('../utils/dbErrors');
 const { sendLive } = require('../utils/live');
 const { toPaise } = require('../utils/money');
@@ -12,24 +12,22 @@ const { readSide } = require('../utils/side');
 
 /* ─── helpers ─────────────────────────────────────────────── */
 
-const ALREADY_LOGGED = 'Payment already logged for this application';
-
 /** The application, when this person may pay for it. Throws the refusal otherwise. */
 async function findApplicationToPay(applicationId, user) {
   const application = await findApplicationById(applicationId);
-  if (!application) throw new Refusal(404, 'Application not found');
-  if (user.role !== 'admin' && application.hirerId !== user._id) throw new Refusal(403, 'Not authorized');
+  if (!application) throw new Refusal(404, 'APPLICATION_NOT_FOUND');
+  if (user.role !== 'admin' && application.hirerId !== user._id) throw new Refusal(403, 'NOT_ALLOWED');
   return application;
 }
 
 /** Validate that the job is completed and application is accepted before any payment. */
 function assertPaymentReady(application, job) {
   if (application.status !== 'accepted') {
-    throw new Refusal(400, 'Payment can only be logged for accepted applications');
+    throw new Refusal(400, 'PAY_ONLY_ACCEPTED');
   }
-  if (!job) throw new Refusal(400, 'Associated job not found');
+  if (!job) throw new Refusal(400, 'PAY_JOB_GONE');
   if (job.status !== 'completed') {
-    throw new Refusal(400, 'Payment can only be logged after the job is marked complete');
+    throw new Refusal(400, 'PAY_AFTER_WORK');
   }
 }
 
@@ -52,15 +50,15 @@ const logPayment = async (req, res) => {
     const { applicationId, amount, note } = req.body;
 
     if (!applicationId || amount == null) {
-      return res.status(400).json({ success: false, message: 'applicationId and amount are required' });
+      return refuse(res, 400, 'PAYMENT_FIELDS_MISSING');
     }
 
     const amountNum = Number(amount);
     if (!Number.isFinite(amountNum) || amountNum < 0) {
-      return res.status(400).json({ success: false, message: 'amount must be a non-negative number' });
+      return refuse(res, 400, 'AMOUNT_NOT_A_NUMBER');
     }
     if (amountNum === 0) {
-      return res.status(400).json({ success: false, message: 'amount must be a positive number' });
+      return refuse(res, 400, 'AMOUNT_NOT_POSITIVE');
     }
 
     const { _id, jobId } = await findApplicationToPay(applicationId, req.user);
@@ -68,11 +66,11 @@ const logPayment = async (req, res) => {
     const payment = await db.transaction(async (tx) => {
       const job = jobId && (await lockJob(jobId, tx, 'share'));
       const application = await lockApplication(_id, tx);
-      if (!application) throw new Refusal(404, 'Application not found');
+      if (!application) throw new Refusal(404, 'APPLICATION_NOT_FOUND');
       assertPaymentReady(application, job);
 
       const existing = await Payment.findPaymentOfApplication(_id, tx);
-      if (existing) throw new Refusal(409, ALREADY_LOGGED, { data: existing });
+      if (existing) throw new Refusal(409, 'ALREADY_PAID', { data: existing });
 
       return Payment.createPayment(
         application,
@@ -103,7 +101,7 @@ const orderDetails = (payment) => ({
 /** An order that was started and not paid is used again. Any other payment ends the request. */
 function reuseOrder(res, existing) {
   if (existing.status !== 'pending_online' || !existing.razorpayOrderId) {
-    throw new Refusal(409, ALREADY_LOGGED, { data: existing });
+    throw new Refusal(409, 'ALREADY_PAID', { data: existing });
   }
   return res.json({ success: true, message: 'Existing pending order returned', data: orderDetails(existing) });
 }
@@ -113,12 +111,12 @@ const createOrder = async (req, res) => {
     const { applicationId, amount, note } = req.body;
 
     if (!applicationId || amount == null) {
-      return res.status(400).json({ success: false, message: 'applicationId and amount are required' });
+      return refuse(res, 400, 'PAYMENT_FIELDS_MISSING');
     }
 
     const amountNum = Number(amount);
     if (!Number.isFinite(amountNum) || amountNum <= 0) {
-      return res.status(400).json({ success: false, message: 'amount must be a positive number' });
+      return refuse(res, 400, 'AMOUNT_NOT_POSITIVE');
     }
     const amountPaise = toPaise(amountNum);
 
@@ -177,7 +175,7 @@ const verifyPayment = async (req, res) => {
     const { razorpay_order_id, razorpay_payment_id, razorpay_signature, applicationId } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !applicationId) {
-      return res.status(400).json({ success: false, message: 'razorpay_order_id, razorpay_payment_id, razorpay_signature, and applicationId are required' });
+      return refuse(res, 400, 'PAYMENT_ANSWER_MISSING');
     }
 
     // Verify HMAC-SHA256 signature
@@ -187,15 +185,15 @@ const verifyPayment = async (req, res) => {
       .digest('hex');
 
     if (expectedSignature !== razorpay_signature) {
-      return res.status(400).json({ success: false, message: 'Payment verification failed — invalid signature' });
+      return refuse(res, 400, 'PAYMENT_NOT_VERIFIED');
     }
 
     const found = await Payment.findPaymentOfOrder(applicationId, razorpay_order_id);
     if (!found) {
-      return res.status(404).json({ success: false, message: 'Payment record not found' });
+      return refuse(res, 404, 'PAYMENT_RECORD_NOT_FOUND');
     }
     if (found.hirerId !== req.user._id && req.user.role !== 'admin') {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
+      return refuse(res, 403, 'NOT_ALLOWED');
     }
 
     const alreadyVerified = (payment) =>
@@ -237,7 +235,7 @@ const handleWebhook = (req, res) => {
     const signature = req.headers['x-razorpay-signature'];
 
     if (!secret || !signature) {
-      return res.status(400).json({ success: false, message: 'Webhook secret or signature missing' });
+      return refuse(res, 400, 'WEBHOOK_NOT_SIGNED');
     }
 
     // Must verify against the raw request bytes, not re-serialized JSON
@@ -248,7 +246,7 @@ const handleWebhook = (req, res) => {
       .digest('hex');
 
     if (expectedSig !== signature) {
-      return res.status(400).json({ success: false, message: 'Invalid webhook signature' });
+      return refuse(res, 400, 'WEBHOOK_NOT_VALID');
     }
 
     const payload = req.body.payload?.payment?.entity;
@@ -274,19 +272,19 @@ const handleWebhook = (req, res) => {
 const confirmPayment = async (req, res) => {
   try {
     const found = await Payment.findPaymentById(req.params.id);
-    if (!found) return res.status(404).json({ success: false, message: 'Payment not found' });
+    if (!found) return refuse(res, 404, 'PAYMENT_NOT_FOUND');
 
     if (req.user.role !== 'admin' && found.workerId !== req.user._id) {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
+      return refuse(res, 403, 'NOT_ALLOWED');
     }
 
     if (found.method !== 'cash') {
-      return res.status(400).json({ success: false, message: 'Only cash payments need manual worker confirmation' });
+      return refuse(res, 400, 'CONFIRM_ONLY_CASH');
     }
 
     const payment = await Payment.confirmCash(found._id);
     if (!payment) {
-      return res.status(400).json({ success: false, message: 'Payment is already confirmed or disputed' });
+      return refuse(res, 400, 'ALREADY_CONFIRMED');
     }
 
     sendLive(payment.hirerId, 'paymentConfirmed', liveDetails(payment));
@@ -318,9 +316,9 @@ const getMyPayments = async (req, res) => {
 const getJobPayments = async (req, res) => {
   try {
     const job = await findJobById(req.params.jobId);
-    if (!job) return res.status(404).json({ success: false, message: 'Job not found' });
+    if (!job) return refuse(res, 404, 'JOB_NOT_FOUND');
     if (job.hirerId !== req.user._id && req.user.role !== 'admin') {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
+      return refuse(res, 403, 'NOT_ALLOWED');
     }
     return res.json({ success: true, data: await Payment.listPaymentsOfJob(job._id) });
   } catch (error) {
@@ -333,10 +331,10 @@ const getJobPayments = async (req, res) => {
 const getApplicationPayment = async (req, res) => {
   try {
     const application = await findApplicationById(req.params.applicationId);
-    if (!application) return res.status(404).json({ success: false, message: 'Application not found' });
+    if (!application) return refuse(res, 404, 'APPLICATION_NOT_FOUND');
 
     if (![application.hirerId, application.workerId].includes(req.user._id) && req.user.role !== 'admin') {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
+      return refuse(res, 403, 'NOT_ALLOWED');
     }
 
     return res.json({ success: true, data: await Payment.findPaymentWithPeople(application._id) });

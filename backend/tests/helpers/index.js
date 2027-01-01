@@ -10,6 +10,7 @@ const assert = require('node:assert/strict');
 const { startServer, runScript, SECRETS } = require('./server');
 const { openRecordings } = require('./recordings');
 const database = require('./database');
+const { ERRORS } = require('../../constants/errors');
 
 const PASSWORD = 'Test-pass-2026';
 // No answer may ever contain these: a hashed password, or a field that holds a secret.
@@ -56,6 +57,8 @@ function useServer(name, options = {}) {
     assert.doesNotMatch(text, SECRET, `${method} ${path} shows a password or link hash`);
     let parsed = text;
     try { parsed = JSON.parse(text); } catch { /* not JSON */ }
+    // The website finds its own sentence with the code, so no refusal may come without one.
+    if (res.status >= 400) assert.ok(ERRORS[parsed.code], `${method} ${path} has no known code: ${text}`);
     return { status: res.status, body: parsed, headers: res.headers };
   };
 

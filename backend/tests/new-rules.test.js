@@ -358,7 +358,7 @@ test('a database problem is not a sign-out, and shows no database text', async (
     ]) {
       const res = await t.call(method, path, { as: hirer, body });
       assert.equal(res.status, 500);
-      assert.deepEqual(res.body, { success: false, message: 'Internal server error' });
+      assert.deepEqual(res.body, { success: false, code: 'SERVER_ERROR', message: 'Internal server error' });
     }
   } finally {
     await sql('ALTER TABLE users_away RENAME TO users');

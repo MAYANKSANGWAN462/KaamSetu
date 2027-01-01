@@ -5,7 +5,7 @@ const { toPublicUser, toAdminUser } = require('../utils/sanitizeUser');
 const { hasInteraction } = require('../utils/interaction');
 const { readPosition } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
-const { sendError } = require('../utils/answers');
+const { refuse, sendError } = require('../utils/answers');
 
 // GET /api/users — admin only
 const getAllUsers = async (req, res) => {
@@ -30,7 +30,7 @@ const getUserById = async (req, res) => {
   try {
     const user = await User.findUserById(req.params.id);
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return refuse(res, 404, 'USER_NOT_FOUND');
     }
 
     const requester = req.user || null;
@@ -75,7 +75,7 @@ const updateUser = async (req, res) => {
     const user = await User.findUserById(req.params.id);
     const updated = user && (await User.updateUser(user._id, readChanges(req.body)));
     if (!updated) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return refuse(res, 404, 'USER_NOT_FOUND');
     }
     return res.json({ success: true, data: toAdminUser(updated) });
   } catch (error) {
@@ -88,7 +88,7 @@ const deleteUser = async (req, res) => {
   try {
     const removed = await removePerson(req.params.id);
     if (!removed) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return refuse(res, 404, 'USER_NOT_FOUND');
     }
     return res.json({
       success: true,

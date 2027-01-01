@@ -2,12 +2,15 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import axios from 'axios'
+import { useTranslation } from 'react-i18next'
+import { errorText } from '../utils/errors'
 import { validatePassword } from '../utils/validators'
 import Page from '../components/common/Page'
 import { FormError, PasswordField, SendButton } from '../components/auth/parts'
 import { DoneIcon } from '../components/common/icons'
 
 const ResetPassword = () => {
+  const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
   const token = searchParams.get('token')
@@ -16,15 +19,15 @@ const ResetPassword = () => {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
 
   if (!token) {
     return (
-      <Page width="md" center>
+      <Page width="md" center title={t('auth.newPasswordTitle')}>
         <div className="text-center space-y-4">
-          <p className="text-gray-600 dark:text-gray-400">This link does not work any more.</p>
+          <p className="text-gray-600 dark:text-gray-400">{t('auth.linkOver')}</p>
           <Link to="/forgot-password" className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4">
-            Get a new link
+            {t('auth.newLink')}
           </Link>
         </div>
       </Page>
@@ -33,15 +36,15 @@ const ResetPassword = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setError('')
+    setError(null)
 
     if (!validatePassword(password)) {
-      setError('The password needs at least 8 letters or numbers.')
+      setError('auth.passwordShort')
       return
     }
 
     if (password !== confirmPassword) {
-      setError('The two passwords are not the same.')
+      setError('auth.passwordsDiffer')
       return
     }
 
@@ -50,14 +53,14 @@ const ResetPassword = () => {
       await axios.post(`${import.meta.env.VITE_API_URL}/api/auth/reset-password`, { token, password })
       setDone(true)
     } catch (err) {
-      setError(err?.response?.data?.message || 'Something went wrong. Please try again.')
+      setError(err)
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Page width="md" center>
+    <Page width="md" center title={t('auth.newPasswordTitle')}>
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -86,9 +89,9 @@ const ResetPassword = () => {
               <div className="w-16 h-16 mx-auto bg-green-100 dark:bg-green-500/10 rounded-full flex items-center justify-center">
                 <DoneIcon className="w-8 h-8 text-green-600 dark:text-green-400" />
               </div>
-              <h2 className="text-xl font-black text-gray-900 dark:text-white">Your password is changed</h2>
+              <h2 className="text-xl font-black text-gray-900 dark:text-white">{t('auth.passwordChanged')}</h2>
               <p className="text-sm text-gray-600 dark:text-gray-400">
-                Your password has been updated. You can now sign in with your new password.
+                {t('auth.passwordChangedText')}
               </p>
               <motion.button
                 whileHover={{ scale: 1.01 }}
@@ -96,32 +99,31 @@ const ResetPassword = () => {
                 onClick={() => navigate('/login')}
                 className="btn btn-main btn-big"
               >
-                Sign in
+                {t('common.signIn')}
               </motion.button>
             </motion.div>
           ) : (
             <>
               <div className="mb-6">
-                <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">Make a new password</h1>
+                <h1 className="text-2xl font-black text-gray-900 dark:text-white mb-1.5">{t('auth.newPasswordTitle')}</h1>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
-                  You use it the next time you sign in.
+                  {t('auth.newPasswordText')}
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-5">
-                <PasswordField id="password" label="New password" autoComplete="new-password" placeholder="At least 8" value={password} onChange={setPassword} />
-                <PasswordField id="again" label="The same password again" autoComplete="new-password" value={confirmPassword} onChange={setConfirmPassword} />
-                <FormError>{error}</FormError>
-                <SendButton busy={loading} busyWords="Saving…">Save the new password</SendButton>
+              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                <PasswordField id="password" label={t('auth.newPassword')} autoComplete="new-password" placeholder={t('auth.atLeast8')} value={password} onChange={setPassword} />
+                <PasswordField id="again" label={t('auth.passwordAgain')} autoComplete="new-password" value={confirmPassword} onChange={setConfirmPassword} />
+                <FormError>{error && errorText(error)}</FormError>
+                <SendButton busy={loading} busyWords={t('common.saving')}>{t('auth.saveNewPassword')}</SendButton>
               </form>
             </>
           )}
         </div>
 
         <p className="text-center mt-6 text-sm text-gray-600 dark:text-gray-400">
-          Back to{' '}
           <Link to="/login" className="inline-flex min-h-12 items-center text-brand font-bold underline underline-offset-4">
-            Sign in
+            {t('auth.backToSignIn')}
           </Link>
         </p>
       </motion.div>

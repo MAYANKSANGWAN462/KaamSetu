@@ -13,41 +13,33 @@ class AuthService {
 
   // Register new user
   async register(userData) {
-    try {
-      console.log("[AUTH_SERVICE][REGISTER] Request", {
-        email: userData?.email,
-        phone: userData?.phone,
-      });
-      // const { language, ...cleanData } = userData;
-      // const response = await api.post("/auth/register", cleanData);
-      const response = await api.post('/auth/register', userData);
-      console.log("[AUTH_SERVICE][REGISTER] Response", response.data);
-      const { token, user } = this.parseAuthResponse(response.data);
-      if (token && user) {
-        this.setSession(token, user);
-      }
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
+    console.log("[AUTH_SERVICE][REGISTER] Request", {
+      email: userData?.email,
+      phone: userData?.phone,
+    });
+    // const { language, ...cleanData } = userData;
+    // const response = await api.post("/auth/register", cleanData);
+    const response = await api.post('/auth/register', userData);
+    console.log("[AUTH_SERVICE][REGISTER] Response", response.data);
+    const { token, user } = this.parseAuthResponse(response.data);
+    if (token && user) {
+      this.setSession(token, user);
     }
+    return response.data;
   }
 
   // Login user
   async login(credentials) {
-    try {
-      console.log("[AUTH_SERVICE][LOGIN] Request", {
-        email: credentials?.email,
-      });
-      const response = await api.post("/auth/login", credentials);
-      console.log("[AUTH_SERVICE][LOGIN] Response", response.data);
-      const { token, user } = this.parseAuthResponse(response.data);
-      if (token && user) {
-        this.setSession(token, user);
-      }
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
+    console.log("[AUTH_SERVICE][LOGIN] Request", {
+      email: credentials?.email,
+    });
+    const response = await api.post("/auth/login", credentials);
+    console.log("[AUTH_SERVICE][LOGIN] Response", response.data);
+    const { token, user } = this.parseAuthResponse(response.data);
+    if (token && user) {
+      this.setSession(token, user);
     }
+    return response.data;
   }
 
   // Logout user (clears httpOnly cookie on server + local session)
@@ -62,26 +54,18 @@ class AuthService {
 
   // Get current user profile
   async getProfile() {
-    try {
-      const response = await api.get("/auth/me");
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.get("/auth/me");
+    return response.data;
   }
 
   // Update profile
   async updateProfile(profileData) {
-    try {
-      const response = await api.put("/auth/profile", profileData);
-      const payload = response.data?.data || response.data?.user;
-      if (payload) {
-        localStorage.setItem("user", JSON.stringify(payload));
-      }
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
+    const response = await api.put("/auth/profile", profileData);
+    const payload = response.data?.data || response.data?.user;
+    if (payload) {
+      localStorage.setItem("user", JSON.stringify(payload));
     }
+    return response.data;
   }
 
   async updateActiveMode(mode) {
@@ -94,18 +78,19 @@ class AuthService {
         const fallback = await api.put("/auth/profile", { activeMode: mode });
         return fallback.data;
       }
-      throw this.handleError(error);
+      throw error;
     }
+  }
+
+  async updateLanguage(language) {
+    const response = await api.patch("/auth/language", { language });
+    return response.data;
   }
 
   // Change password
   async changePassword(passwordData) {
-    try {
-      const response = await api.put("/auth/change-password", passwordData);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.put("/auth/change-password", passwordData);
+    return response.data;
   }
 
   // Set session data
@@ -129,14 +114,6 @@ class AuthService {
   getCurrentUser() {
     const userStr = localStorage.getItem("user");
     return userStr ? JSON.parse(userStr) : null;
-  }
-
-  // Error handler
-  handleError(error) {
-    if (error.response) {
-      return error.response.data?.message || "An error occurred";
-    }
-    return error.message || "Network error";
   }
 }
 

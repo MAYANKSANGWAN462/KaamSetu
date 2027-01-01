@@ -1,17 +1,18 @@
-// Purpose: Text input with filtered city suggestions so users pick a location instead of typing it fully.
+// Purpose: Text input with city suggestions, so people pick a place instead of typing it fully.
+// The box holds the words as the person reads them. cityValue() turns them into what is saved.
 // Free text is always allowed; suggestions are a convenience, not a constraint.
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { INDIAN_CITIES } from '../../utils/constants'
+import useSpellings from '../../hooks/useSpellings'
+import { cityLabel, findCities } from '../../utils/cities'
 import { LocationIcon } from './icons'
 
 const LocationAutocomplete = ({
   id,
   value = '',
   onChange,
-  placeholder = 'City or area…',
+  placeholder,
   className = '',
-  cities = INDIAN_CITIES,
   maxSuggestions = 6,
   icon = true,
 }) => {
@@ -19,10 +20,11 @@ const LocationAutocomplete = ({
   const [active, setActive] = useState(-1)
   const wrapRef = useRef(null)
 
-  const query = value.trim().toLowerCase()
-  const suggestions = query
-    ? cities
-        .filter((c) => c.toLowerCase().includes(query) && c.toLowerCase() !== query)
+  const spellings = useSpellings(open)
+  const suggestions = open
+    ? findCities(value, spellings, maxSuggestions + 1)
+        .map(cityLabel)
+        .filter((city) => city !== value.trim())
         .slice(0, maxSuggestions)
     : []
 

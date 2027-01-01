@@ -1,4 +1,6 @@
 const { validationResult } = require('express-validator');
+const { ERRORS } = require('../constants/errors');
+const { refuse } = require('../utils/answers');
 
 /**
  * Runs the express-validator chains attached to a route and rejects with the
@@ -8,10 +10,10 @@ const { validationResult } = require('express-validator');
 const validate = (req, res, next) => {
   const errors = validationResult(req);
   if (errors.isEmpty()) return next();
-  return res.status(400).json({
-    success: false,
-    message: errors.array()[0].msg
-  });
+  const { msg } = errors.array()[0];
+  const { code, values } = typeof msg === 'object' ? msg : { code: msg };
+  // A check without its own code says "Invalid value"
+  return refuse(res, 400, ERRORS[code] ? code : 'INVALID_VALUE', values);
 };
 
 module.exports = { validate };

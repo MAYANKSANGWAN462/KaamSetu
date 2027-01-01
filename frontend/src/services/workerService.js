@@ -10,8 +10,9 @@ class WorkerService {
     try {
       const params = new URLSearchParams();
       Object.entries(filters).forEach(([key, value]) => {
-        if (value !== undefined && value !== null && value !== "") {
-          params.append(key, value);
+        // A list becomes ?city=Delhi&city=..., see citySpellings
+        for (const one of Array.isArray(value) ? value : [value]) {
+          if (one !== undefined && one !== null && one !== "") params.append(key, one);
         }
       });
 
@@ -33,12 +34,8 @@ class WorkerService {
 
   // Get worker by ID
   async getWorkerById(id) {
-    try {
-      const response = await api.get(`/workers/${id}`);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.get(`/workers/${id}`);
+    return response.data;
   }
 
   // My own work details. Null when there are none yet.
@@ -48,60 +45,36 @@ class WorkerService {
       return response.data.data;
     } catch (error) {
       if (error.response?.status === 404) return null;
-      throw this.handleError(error);
+      throw error;
     }
   }
 
   // Create or update worker profile
   async createWorkerProfile(profileData) {
-    try {
-      const response = await api.post("/workers/profile", profileData);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.post("/workers/profile", profileData);
+    return response.data;
   }
 
   // Update worker profile
   async updateWorkerProfile(id, profileData) {
-    try {
-      const response = await api.put('/workers/profile', profileData);
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const response = await api.put('/workers/profile', profileData);
+    return response.data;
   }
 
   // Upload portfolio image
   async uploadPortfolio(file) {
-    try {
-      const formData = new FormData();
-      formData.append('images', file);
-      const response = await api.post("/workers/portfolio", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
+    const formData = new FormData();
+    formData.append('images', file);
+    const response = await api.post("/workers/portfolio", formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
   }
 
   // Update availability — backend expects { isAvailable: boolean }
   async updateAvailability(isAvailable) {
-    try {
-      const response = await api.put("/workers/availability", { isAvailable });
-      return response.data;
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  // Error handler
-  handleError(error) {
-    if (error.response) {
-      return error.response.data?.message || "An error occurred";
-    }
-    return error.message || "Network error";
+    const response = await api.put("/workers/availability", { isAvailable });
+    return response.data;
   }
 }
 

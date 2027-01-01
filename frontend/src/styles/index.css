@@ -5,6 +5,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ===== LETTERS OF EACH LANGUAGE ===== */
+/* Noto Sans Devanagari, free to use (licence beside the file). A browser downloads it only
+   when Hindi letters are on the screen. The phone's own letters show until it is there. */
+@font-face {
+  font-family: 'Noto Sans Devanagari';
+  src: url('../assets/fonts/noto-sans-devanagari.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC, U+A8E0-A8FF;
+}
+
 /* ===== CUSTOM CSS VARIABLES ===== */
 :root {
   /* Light Theme — neutral slate surfaces */
@@ -29,8 +41,8 @@
   --toast-bg: #ffffff;
   --toast-text: #0f172a;
 
-  /* The phone's own font, on purpose: nothing to download, text shows at once, and
-     phones already carry matching Indian letters. Same list in tailwind.config.js. */
+  /* The phone's own font, on purpose: nothing to download, and text shows at once.
+     A language that needs its own letters puts them in front, below. */
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --heading: var(--sans);
   --mono: ui-monospace, Consolas, monospace;
@@ -57,6 +69,16 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+/* Hindi letters have marks above and below the line, and a line on top that joins them.
+   Space between letters would tear that line, and tight lines would cut the marks. */
+html[lang='hi'] {
+  --sans: 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+html[lang='hi'] :is(h1, h2, h3, h4, [class*='tracking-']) { letter-spacing: 0; }
+html[lang='hi'] :is(h1, h2, h3, h4, [class*='leading-tight'], [class*='leading-snug'], [class*='leading-none']) { line-height: 1.45; }
 
 /* dvh leaves out the phone's address bar. Older phones keep 100vh. */
 @supports (height: 100dvh) {

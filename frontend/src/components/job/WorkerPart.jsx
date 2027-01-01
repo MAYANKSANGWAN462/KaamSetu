@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
+import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import { applicationService } from '../../services'
 import { loginPath } from '../../utils/afterLogin'
@@ -14,14 +15,15 @@ import { AgreementIcon, LoadingIcon, MessageIcon, PhoneIcon } from '../common/ic
 import GotMoney from './GotMoney'
 
 const NEXT = {
-  pending: (name) => `${name} will see that you want this work. You can already talk.`,
-  accepted: (name) => `Talk to ${name} about the day and the place.`,
-  rejected: () => 'This time another person got it. Look for other work.',
-  withdrawn: () => 'You said that you do not want this work.',
-  abandoned: () => 'You are not part of this work any more.',
+  pending: 'jobs.next.pending',
+  accepted: 'jobs.next.accepted',
+  rejected: 'jobs.next.rejected',
+  withdrawn: 'jobs.next.withdrawn',
+  abandoned: 'jobs.next.abandoned',
 }
 
 const WorkerPart = ({ job, application, payment, reload }) => {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -36,7 +38,7 @@ const WorkerPart = ({ job, application, payment, reload }) => {
     setBusy(true)
     try {
       await applicationService.applyForJob(job._id)
-      toast.success(`${name} knows that you want this work`)
+      toast.success(t('jobs.theyKnow', { name }))
     } catch (error) {
       toast.error(errorText(error))
     }
@@ -48,7 +50,7 @@ const WorkerPart = ({ job, application, payment, reload }) => {
     setBusy(true)
     try {
       await applicationService.withdrawApplication(application._id)
-      toast.success(`${name} is told`)
+      toast.success(t('jobs.theyAreTold', { name }))
       setAsking(false)
     } catch (error) {
       toast.error(errorText(error))
@@ -62,12 +64,12 @@ const WorkerPart = ({ job, application, payment, reload }) => {
       // Stays above the tab bar while the person reads
       <button type="button" onClick={apply} disabled={busy} className="btn btn-main btn-big sticky bottom-[calc(var(--tabbar-space)+1.75rem)] z-10 mt-5 md:bottom-4">
         {busy ? <LoadingIcon className="h-5 w-5 animate-spin" /> : <AgreementIcon className="h-6 w-6" />}
-        I want this work
+        {t('jobs.iWantThis')}
       </button>
     ) : (
       <div className="panel mt-5 space-y-3 text-center">
-        <p className="text-lg font-bold text-title">This work is not free any more.</p>
-        <Link to="/jobs" className="btn btn-main btn-big">Find other work</Link>
+        <p className="text-lg font-bold text-title">{t('jobs.notFree')}</p>
+        <Link to="/jobs" className="btn btn-main btn-big">{t('jobs.findOther')}</Link>
       </div>
     )
   }
@@ -80,18 +82,18 @@ const WorkerPart = ({ job, application, payment, reload }) => {
       <ApplicationStatus status={status} />
       {status === 'accepted' && job.status === 'completed'
         ? <GotMoney payment={payment} hirerName={name} onConfirmed={reload} />
-        : <p className="text-base text-title">{job.status === 'cancelled' ? `${name} closed this job.` : NEXT[status](name)}</p>}
+        : <p className="text-base text-title">{t(job.status === 'cancelled' ? 'jobs.theyClosed' : NEXT[status], { name })}</p>}
       <div className="flex flex-wrap gap-3">
         <Link to={`/messages/${makeConversationId(user._id, hirer._id)}`} className="btn btn-main flex-1 whitespace-nowrap">
-          <MessageIcon className="h-5 w-5" /> Talk to {name.split(' ')[0]}
+          <MessageIcon className="h-5 w-5" /> {t('common.talkTo', { name: name.split(' ')[0] })}
         </Link>
-        {hirer.phone && <a href={`tel:${hirer.phone}`} className="btn btn-plain flex-1"><PhoneIcon className="h-5 w-5 text-brand" /> Call</a>}
+        {hirer.phone && <a href={`tel:${hirer.phone}`} className="btn btn-plain flex-1 whitespace-nowrap"><PhoneIcon className="h-5 w-5 text-brand" /> {t('common.call')}</a>}
       </div>
       {canLeave && (
         asking ? (
-          <AskBox question="You do not want this work?" note={`${name} is told. You cannot ask for this work again.`} yes="Yes, I do not want it" busy={busy} onNo={() => setAsking(false)} onYes={leave} />
+          <AskBox question={t('jobs.leaveAsk')} note={t('jobs.leaveNote', { name })} yes={t('jobs.leaveYes')} busy={busy} onNo={() => setAsking(false)} onYes={leave} />
         ) : (
-          <button type="button" onClick={() => setAsking(true)} className="btn btn-plain w-full">I do not want this work</button>
+          <button type="button" onClick={() => setAsking(true)} className="btn btn-plain w-full">{t('jobs.leave')}</button>
         )
       )}
     </section>

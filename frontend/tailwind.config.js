@@ -9,8 +9,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // The phone's own font. Same list as --sans in src/styles/index.css.
-        sans: ['system-ui', '-apple-system', '"Segoe UI"', 'Roboto', '"Noto Sans"', 'sans-serif'],
+        // The list is in src/styles/index.css, because it depends on the language
+        sans: ['var(--sans)'],
       },
       // Nothing on the website is smaller than 14px. text-xs is for minor notes, everything
       // a person must read is text-sm (16px) or larger.

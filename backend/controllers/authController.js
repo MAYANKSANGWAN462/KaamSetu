@@ -1,11 +1,12 @@
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
 const { OAuth2Client } = require('google-auth-library');
 const User = require('../models/User');
 const { setTokenCookie, clearTokenCookie } = require('../utils/generateToken');
 const { hashPassword, passwordMatches } = require('../utils/password');
 const { readPosition } = require('../utils/place');
-const { sendError } = require('../utils/answers');
+const { canSendEmail, sendEmail, siteAddress } = require('../utils/emails');
+const { LANGUAGES, isLanguage } = require('../constants/languages');
+const { refuse, sendError } = require('../utils/answers');
 
 /**
  * One-way hash used to store email-verification and password-reset tokens at
@@ -14,45 +15,6 @@ const { sendError } = require('../utils/answers');
  */
 const hashToken = (raw) =>
   crypto.createHash('sha256').update(String(raw)).digest('hex');
-
-/* ─── Email ─────────────────────────────────────────────── */
-
-async function sendVerificationEmail(toEmail, token) {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.warn('[auth] Email not configured — skipping verification email');
-    return;
-  }
-  const baseUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-  const link = `${baseUrl}/verify-email?token=${encodeURIComponent(token)}`;
-
-  const transporter = nodemailer.createTransport({
-    host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.EMAIL_PORT || '587', 10),
-    secure: false,
-    auth: {
-      user: process.env.EMAIL_USER,
-      pass: process.env.EMAIL_PASS
-    }
-  });
-
-  await transporter.sendMail({
-    from: `"KaamSetu" <${process.env.EMAIL_USER}>`,
-    to: toEmail,
-    subject: 'Verify your KaamSetu account',
-    text: `Click to verify your email: ${link}`,
-    html: `
-      <h2>Welcome to KaamSetu!</h2>
-      <p>Click the link below to verify your email address:</p>
-      <a href="${link}" style="
-        display:inline-block;padding:12px 24px;
-        background:#7C3AED;color:#fff;
-        border-radius:6px;text-decoration:none;
-      ">Verify Email</a>
-      <p>This link expires in 24 hours.</p>
-      <p>If you did not create this account, ignore this email.</p>
-    `
-  });
-}
 
 /* ─── Helpers ────────────────────────────────────────────── */
 
@@ -74,8 +36,8 @@ function normalizeLocationInput(location) {
 
 /** The part of an account that its owner gets back after signing in or changing it. */
 function buildSafeUser(user) {
-  const { _id, name, email, phone, role, activeMode, location, profilePhoto, isVerified, createdAt } = user;
-  return { _id, name, email, phone, role, activeMode, location, profilePhoto, isVerified, createdAt };
+  const { _id, name, email, phone, role, activeMode, language, location, profilePhoto, isVerified, createdAt } = user;
+  return { _id, name, email, phone, role, activeMode, language, location, profilePhoto, isVerified, createdAt };
 }
 
 const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{10,}$/;
@@ -84,31 +46,21 @@ const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{10
 
 const registerUser = async (req, res) => {
   try {
-    const { name, email, phone, password, location } = req.body;
+    const { name, email, phone, password, location, language } = req.body;
     const isDev = process.env.NODE_ENV === 'development';
     const emailNormalized = String(email || '').toLowerCase().trim();
 
     if (!name || !emailNormalized || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Name, email, and password are required'
-      });
+      return refuse(res, 400, 'SIGNUP_MISSING');
     }
 
     if (isDev) {
       if (String(password).length < 6) {
-        return res.status(400).json({
-          success: false,
-          message: 'Password must be at least 6 characters'
-        });
+        return refuse(res, 400, 'PASSWORD_TOO_SHORT', { min: 6 });
       }
     } else {
       if (!PASSWORD_REGEX.test(String(password))) {
-        return res.status(400).json({
-          success: false,
-          message:
-            'Password must be at least 10 characters and include uppercase, lowercase, number, and special character'
-        });
+        return refuse(res, 400, 'PASSWORD_TOO_WEAK');
       }
     }
 
@@ -116,10 +68,7 @@ const registerUser = async (req, res) => {
     const phoneDigits = /^[0-9]{10}$/.test(phoneText) ? phoneText : '';
 
     if (await User.isEmailOrPhoneTaken(emailNormalized, phoneDigits)) {
-      return res.status(409).json({
-        success: false,
-        message: 'An account with this email already exists'
-      });
+      return refuse(res, 409, 'EMAIL_TAKEN');
     }
 
     const newUser = {
@@ -128,6 +77,8 @@ const registerUser = async (req, res) => {
       phone: phoneDigits,
       passwordHash: await hashPassword(password),
       location: normalizeLocationInput(location),
+      // Unknown ones are left out: nobody is turned away over this
+      language: isLanguage(language) ? language : undefined,
       isVerified: isDev
     };
 
@@ -143,7 +94,8 @@ const registerUser = async (req, res) => {
     const token = setTokenCookie(res, user._id);
 
     if (!isDev && rawVerificationToken) {
-      sendVerificationEmail(emailNormalized, rawVerificationToken).catch(
+      const link = `${siteAddress()}/verify-email?token=${encodeURIComponent(rawVerificationToken)}`;
+      sendEmail('checkEmail', user, link).catch(
         (err) => console.error('[auth] Verification email failed:', err.message)
       );
     }
@@ -168,34 +120,25 @@ const loginUser = async (req, res) => {
     const emailNormalized = String(email || '').toLowerCase().trim();
 
     if (!emailNormalized || !password) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email and password are required'
-      });
+      return refuse(res, 400, 'LOGIN_MISSING');
     }
 
     const login = await User.findLoginByEmail(emailNormalized);
     if (!login) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      return refuse(res, 401, 'LOGIN_WRONG');
     }
     const { user, passwordHash } = login;
 
     if (user.isActive === false) {
-      return res.status(401).json({
-        success: false,
-        message: 'Account has been deactivated. Contact admin.'
-      });
+      return refuse(res, 401, 'LOGIN_ACCOUNT_STOPPED');
     }
 
     if (!isDev && !user.isVerified) {
-      return res.status(403).json({
-        success: false,
-        message: 'Please verify your email before logging in. Check your inbox.'
-      });
+      return refuse(res, 403, 'EMAIL_NOT_CHECKED');
     }
 
     if (!(await passwordMatches(password, passwordHash))) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      return refuse(res, 401, 'LOGIN_WRONG');
     }
 
     await User.updateUser(user._id, { lastLogin: new Date() });
@@ -219,17 +162,11 @@ const googleLogin = async (req, res) => {
     const { code, credential, redirect_uri } = req.body;
 
     if (!code && !credential) {
-      return res.status(400).json({
-        success: false,
-        message: 'Google authorization code is required'
-      });
+      return refuse(res, 400, 'GOOGLE_CODE_MISSING');
     }
 
     if (!process.env.GOOGLE_CLIENT_ID) {
-      return res.status(500).json({
-        success: false,
-        message: 'Google login is not configured on this server'
-      });
+      return refuse(res, 500, 'GOOGLE_NOT_SET_UP');
     }
 
     let payload;
@@ -247,7 +184,7 @@ const googleLogin = async (req, res) => {
         tokens = tokenResponse.tokens;
       } catch (err) {
         console.error('[googleLogin] Code exchange failed:', err.message);
-        return res.status(401).json({ success: false, message: 'Invalid Google authorization code' });
+        return refuse(res, 401, 'GOOGLE_FAILED');
       }
       const verifyClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
       let ticket;
@@ -258,7 +195,7 @@ const googleLogin = async (req, res) => {
         });
       } catch (err) {
         console.error('[googleLogin] Token verification failed:', err.message);
-        return res.status(401).json({ success: false, message: 'Invalid Google token' });
+        return refuse(res, 401, 'GOOGLE_TOKEN_NOT_VALID');
       }
       payload = ticket.getPayload();
     } else {
@@ -272,12 +209,12 @@ const googleLogin = async (req, res) => {
         });
       } catch (err) {
         console.error('[googleLogin] Token verification failed:', err.message);
-        return res.status(401).json({ success: false, message: 'Invalid Google token' });
+        return refuse(res, 401, 'GOOGLE_TOKEN_NOT_VALID');
       }
       payload = ticket.getPayload();
     }
     if (!payload?.email) {
-      return res.status(400).json({ success: false, message: 'Invalid Google payload' });
+      return refuse(res, 400, 'GOOGLE_ANSWER_NOT_VALID');
     }
 
     const { sub: googleId, name, email, picture } = payload;
@@ -339,7 +276,7 @@ const updateUserProfile = async (req, res) => {
 
     const updatedUser = await User.updateUser(req.user._id, changes);
     if (!updatedUser) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return refuse(res, 404, 'USER_NOT_FOUND');
     }
     return res.json({
       success: true,
@@ -357,36 +294,26 @@ const changePassword = async (req, res) => {
     const isDev = process.env.NODE_ENV === 'development';
 
     if (!currentPassword || !newPassword) {
-      return res.status(400).json({
-        success: false,
-        message: 'Current password and new password are required'
-      });
+      return refuse(res, 400, 'NEW_PASSWORD_MISSING');
     }
 
     if (isDev) {
       if (String(newPassword).length < 6) {
-        return res.status(400).json({
-          success: false,
-          message: 'New password must be at least 6 characters'
-        });
+        return refuse(res, 400, 'NEW_PASSWORD_TOO_SHORT', { min: 6 });
       }
     } else {
       if (!PASSWORD_REGEX.test(String(newPassword))) {
-        return res.status(400).json({
-          success: false,
-          message:
-            'New password must be at least 10 characters and include uppercase, lowercase, number, and special character'
-        });
+        return refuse(res, 400, 'NEW_PASSWORD_TOO_WEAK');
       }
     }
 
     const login = await User.findLoginById(req.user._id);
     if (!login) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return refuse(res, 404, 'USER_NOT_FOUND');
     }
 
     if (!(await passwordMatches(currentPassword, login.passwordHash))) {
-      return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+      return refuse(res, 401, 'CURRENT_PASSWORD_WRONG');
     }
 
     await User.updateUser(req.user._id, { passwordHash: await hashPassword(newPassword) });
@@ -410,17 +337,11 @@ const verifyEmail = async (req, res) => {
   try {
     const { token } = req.query;
     if (!token || typeof token !== 'string') {
-      return res.status(400).json({
-        success: false,
-        message: 'Verification token is required'
-      });
+      return refuse(res, 400, 'EMAIL_LINK_MISSING');
     }
 
     if (!(await User.useVerificationLink(hashToken(token)))) {
-      return res.status(400).json({
-        success: false,
-        message: 'Invalid or expired verification link. Please register again.'
-      });
+      return refuse(res, 400, 'EMAIL_LINK_NOT_VALID');
     }
 
     return res.json({ success: true, message: 'Email verified successfully. You can now log in.' });
@@ -433,7 +354,7 @@ const forgotPassword = async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) {
-      return res.status(400).json({ success: false, message: 'Email is required' });
+      return refuse(res, 400, 'EMAIL_REQUIRED');
     }
 
     const emailNormalized = String(email).toLowerCase().trim();
@@ -443,7 +364,7 @@ const forgotPassword = async (req, res) => {
     const successMsg = 'If that email is registered, a password reset link has been sent.';
     if (!user) return res.json({ success: true, message: successMsg });
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!canSendEmail()) {
       // Return the same generic response as the "no such user" branch so a
       // misconfigured mailer can't be used to enumerate registered emails.
       console.error('[auth] Email not configured — reset email NOT sent for a registered user');
@@ -456,33 +377,9 @@ const forgotPassword = async (req, res) => {
       resetPasswordExpiry: new Date(Date.now() + 60 * 60 * 1000) // 1 hour
     });
 
-    const baseUrl = (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim().replace(/\/$/, '');
-    const link = `${baseUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+    const link = `${siteAddress()}/reset-password?token=${encodeURIComponent(rawToken)}`;
 
-    const transporter = nodemailer.createTransport({
-      host: process.env.EMAIL_HOST || 'smtp.gmail.com',
-      port: parseInt(process.env.EMAIL_PORT || '587', 10),
-      secure: false,
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
-    });
-
-    await transporter.sendMail({
-      from: `"KaamSetu" <${process.env.EMAIL_USER}>`,
-      to: emailNormalized,
-      subject: 'Reset your KaamSetu password',
-      text: `Click to reset your password: ${link}\n\nThis link expires in 1 hour.`,
-      html: `
-        <h2>Password Reset Request</h2>
-        <p>Click the link below to reset your KaamSetu password:</p>
-        <a href="${link}" style="
-          display:inline-block;padding:12px 24px;
-          background:#7C3AED;color:#fff;
-          border-radius:6px;text-decoration:none;font-weight:600;
-        ">Reset Password</a>
-        <p>This link expires in <strong>1 hour</strong>.</p>
-        <p>If you did not request a password reset, ignore this email — your password will not change.</p>
-      `
-    });
+    await sendEmail('resetPassword', user, link);
 
     return res.json({ success: true, message: successMsg });
   } catch (error) {
@@ -496,19 +393,16 @@ const resetPassword = async (req, res) => {
     const isDev = process.env.NODE_ENV === 'development';
 
     if (!token || !password) {
-      return res.status(400).json({ success: false, message: 'Token and new password are required' });
+      return refuse(res, 400, 'RESET_MISSING');
     }
 
     if (isDev) {
       if (String(password).length < 6) {
-        return res.status(400).json({ success: false, message: 'Password must be at least 6 characters' });
+        return refuse(res, 400, 'PASSWORD_TOO_SHORT', { min: 6 });
       }
     } else {
       if (!PASSWORD_REGEX.test(String(password))) {
-        return res.status(400).json({
-          success: false,
-          message: 'Password must be at least 10 characters and include uppercase, lowercase, number, and special character'
-        });
+        return refuse(res, 400, 'PASSWORD_TOO_WEAK');
       }
     }
 
@@ -516,7 +410,7 @@ const resetPassword = async (req, res) => {
     const link = hashToken(token);
     const changed = (await User.hasResetLink(link)) && (await User.useResetLink(link, await hashPassword(password)));
     if (!changed) {
-      return res.status(400).json({ success: false, message: 'This reset link is invalid or has expired. Please request a new one.' });
+      return refuse(res, 400, 'RESET_LINK_NOT_VALID');
     }
 
     return res.json({ success: true, message: 'Password reset successful. You can now log in with your new password.' });
@@ -529,17 +423,32 @@ const updateActiveMode = async (req, res) => {
   try {
     const { mode } = req.body;
     if (!['worker', 'hirer'].includes(mode)) {
-      return res.status(400).json({ success: false, message: 'Invalid mode. Must be "worker" or "hirer"' });
+      return refuse(res, 400, 'MODE_NOT_VALID');
     }
 
     const user = await User.updateUser(req.user._id, { activeMode: mode });
     if (!user) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return refuse(res, 404, 'USER_NOT_FOUND');
     }
 
     return res.json({ success: true, data: buildSafeUser(user) });
   } catch (error) {
     return sendError(res, 'updateActiveMode', error);
+  }
+};
+
+/** The language this person reads. The website calls this after each choice. */
+const updateLanguage = async (req, res) => {
+  try {
+    const { language } = req.body;
+    if (!isLanguage(language)) {
+      return refuse(res, 400, 'LANGUAGE_NOT_VALID', { valid: LANGUAGES.join(', ') });
+    }
+    const user = await User.updateUser(req.user._id, { language });
+    if (!user) return refuse(res, 404, 'USER_NOT_FOUND');
+    return res.json({ success: true, data: buildSafeUser(user) });
+  } catch (error) {
+    return sendError(res, 'updateLanguage', error);
   }
 };
 
@@ -550,6 +459,7 @@ module.exports = {
   getUserProfile,
   updateUserProfile,
   updateActiveMode,
+  updateLanguage,
   changePassword,
   logoutUser,
   verifyEmail,

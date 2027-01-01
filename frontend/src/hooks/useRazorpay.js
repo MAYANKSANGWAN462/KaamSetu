@@ -2,6 +2,7 @@
 // that opens the checkout. Usage:
 //   const openCheckout = useRazorpay()
 //   openCheckout({ orderId, amount, ... })
+// onError gets the key of a sentence, for errorText().
 
 import { useCallback } from 'react'
 
@@ -37,7 +38,7 @@ const useRazorpay = () => {
   }) => {
     const loaded = await loadScript()
     if (!loaded || !window.Razorpay) {
-      onError?.('Failed to load payment gateway. Please check your internet connection.')
+      onError?.('errors.noInternet')
       return
     }
 
@@ -47,7 +48,7 @@ const useRazorpay = () => {
       currency,
       order_id: orderId,
       name,
-      description: description || 'Job Payment via KaamSetu',
+      description,
       image: `${window.location.origin}/ks-icon.svg`,
       prefill: {
         name: prefillName || '',
@@ -66,7 +67,9 @@ const useRazorpay = () => {
 
     const rzp = new window.Razorpay(options)
     rzp.on('payment.failed', (response) => {
-      onError?.(response.error?.description || 'Payment failed')
+      // Razorpay explains it in English. The person gets our own sentence.
+      console.error('[Razorpay]', response.error?.code, response.error?.reason)
+      onError?.('payments.failed')
     })
     rzp.open()
   }, [])

@@ -1,0 +1,417 @@
+{
+  "categories": {
+    "Mason": [
+      "bricklayer",
+      "brickwork",
+      "wall",
+      "cement",
+      "tiles",
+      "construction"
+    ],
+    "Helper": [
+      "helper",
+      "construction helper",
+      "mason helper"
+    ],
+    "Plumber": [
+      "plumbing",
+      "tap",
+      "pipe",
+      "water tank",
+      "toilet",
+      "leak"
+    ],
+    "Electrician": [
+      "electric",
+      "wiring",
+      "light",
+      "fan",
+      "switch"
+    ],
+    "Painter": [
+      "painting",
+      "paint",
+      "whitewash"
+    ],
+    "Carpenter": [
+      "carpentry",
+      "wood",
+      "furniture",
+      "door"
+    ],
+    "Welder": [
+      "welding",
+      "iron gate",
+      "grill"
+    ],
+    "Field Worker": [
+      "farm",
+      "farming",
+      "field",
+      "field worker"
+    ],
+    "Irrigation": [
+      "irrigation",
+      "water fields"
+    ],
+    "Harvester": [
+      "harvest",
+      "harvester",
+      "crop cutting"
+    ],
+    "Livestock Handler": [
+      "livestock",
+      "cow",
+      "buffalo",
+      "goat",
+      "dairy",
+      "animals"
+    ],
+    "Pesticide Sprayer": [
+      "pesticide",
+      "spray",
+      "sprayer"
+    ],
+    "Maid": [
+      "maid",
+      "cleaning",
+      "cleaner",
+      "housekeeping",
+      "dishes",
+      "sweeping"
+    ],
+    "Cook": [
+      "cooking",
+      "chef",
+      "food"
+    ],
+    "Nanny": [
+      "nanny",
+      "baby",
+      "babysitter",
+      "children"
+    ],
+    "Driver": [
+      "driving",
+      "car",
+      "truck",
+      "tractor",
+      "auto"
+    ],
+    "Security Guard": [
+      "security",
+      "guard",
+      "watchman"
+    ],
+    "Gardener": [
+      "garden",
+      "gardening",
+      "plants",
+      "grass"
+    ],
+    "Mechanic": [
+      "garage",
+      "bike repair",
+      "car repair",
+      "motor"
+    ],
+    "AC Repair": [
+      "air conditioner",
+      "fridge",
+      "cooling",
+      "ac"
+    ],
+    "IT Support": [
+      "it support",
+      "laptop",
+      "computer",
+      "printer"
+    ],
+    "Appliance Repair": [
+      "appliance",
+      "washing machine",
+      "mixer",
+      "tv",
+      "gas stove"
+    ],
+    "CCTV Installer": [
+      "cctv",
+      "camera"
+    ],
+    "General Labour": [
+      "labour",
+      "labor",
+      "labourer",
+      "daily wage"
+    ],
+    "Loader": [
+      "loading",
+      "unloading",
+      "moving",
+      "shifting",
+      "porter"
+    ],
+    "Other": [
+      "other",
+      "something else"
+    ]
+  },
+  "cities": {
+    "Ahmednagar": [
+      "Ahilyanagar"
+    ],
+    "Alappuzha": [
+      "Alleppey"
+    ],
+    "Allahabad": [
+      "Prayagraj",
+      "Ilahabad"
+    ],
+    "Aurangabad": [
+      "Chhatrapati Sambhajinagar",
+      "Sambhajinagar"
+    ],
+    "Auriya": [
+      "Auraiya"
+    ],
+    "Bangalore": [
+      "Bengaluru",
+      "Banglore"
+    ],
+    "Bardhaman": [
+      "Burdwan"
+    ],
+    "Bathinda": [
+      "Bhatinda"
+    ],
+    "Belagavi": [
+      "Belgaum"
+    ],
+    "Bellary": [
+      "Ballari"
+    ],
+    "Berhampur": [
+      "Baharampur"
+    ],
+    "Brahmapur": [
+      "Berhampur"
+    ],
+    "Bijapur": [
+      "Vijayapura"
+    ],
+    "Vijayapura": [
+      "Bijapur"
+    ],
+    "Chapra": [
+      "Chhapra"
+    ],
+    "Chikmagalur": [
+      "Chikkamagaluru"
+    ],
+    "Chittorgarh": [
+      "Chittaurgarh"
+    ],
+    "Coimbatore": [
+      "Kovai"
+    ],
+    "Cooch Behar": [
+      "Koch Bihar",
+      "Coochbehar"
+    ],
+    "Delhi": [
+      "Dilli",
+      "Dehli"
+    ],
+    "Dharamsala": [
+      "Dharamshala"
+    ],
+    "Faizabad": [
+      "Ayodhya"
+    ],
+    "Ferozepur": [
+      "Firozpur"
+    ],
+    "Ghaziabad": [
+      "Gaziabad"
+    ],
+    "Gulbarga": [
+      "Kalaburagi"
+    ],
+    "Kalaburagi": [
+      "Gulbarga"
+    ],
+    "Gurugram": [
+      "Gurgaon"
+    ],
+    "Hazaribagh": [
+      "Hazaribag"
+    ],
+    "Hisar": [
+      "Hissar"
+    ],
+    "Hoshangabad": [
+      "Narmadapuram"
+    ],
+    "Hospet": [
+      "Hosapete"
+    ],
+    "Hubli": [
+      "Hubballi"
+    ],
+    "Jalandhar": [
+      "Jullundur"
+    ],
+    "Jalore": [
+      "Jalor"
+    ],
+    "Jamshedpur": [
+      "Tatanagar"
+    ],
+    "Kadapa": [
+      "Cuddapah"
+    ],
+    "Kancheepuram": [
+      "Kanchipuram"
+    ],
+    "Kanpur": [
+      "Cawnpore"
+    ],
+    "Kochi": [
+      "Cochin",
+      "Ernakulam"
+    ],
+    "Kolkata": [
+      "Calcutta"
+    ],
+    "Kollam": [
+      "Quilon"
+    ],
+    "Kozhikode": [
+      "Calicut"
+    ],
+    "Lakhimpur": [
+      "Lakhimpur Kheri"
+    ],
+    "Lucknow": [
+      "Lakhnau"
+    ],
+    "Mangalore": [
+      "Mangaluru"
+    ],
+    "Mehsana": [
+      "Mahesana"
+    ],
+    "Mohali": [
+      "Sahibzada Ajit Singh Nagar",
+      "SAS Nagar"
+    ],
+    "Mumbai": [
+      "Bombay"
+    ],
+    "Mysore": [
+      "Mysuru"
+    ],
+    "Nagaon": [
+      "Nowgong"
+    ],
+    "Nashik": [
+      "Nasik"
+    ],
+    "Nuh": [
+      "Mewat"
+    ],
+    "Ooty": [
+      "Udhagamandalam"
+    ],
+    "Osmanabad": [
+      "Dharashiv"
+    ],
+    "Palakkad": [
+      "Palghat"
+    ],
+    "Panaji": [
+      "Panjim",
+      "Goa"
+    ],
+    "Pimpri-Chinchwad": [
+      "Pimpri Chinchwad",
+      "Pimpri"
+    ],
+    "Puducherry": [
+      "Pondicherry"
+    ],
+    "Pune": [
+      "Poona"
+    ],
+    "Purnia": [
+      "Purnea"
+    ],
+    "Rae Bareli": [
+      "Raebareli"
+    ],
+    "Rajahmundry": [
+      "Rajamahendravaram"
+    ],
+    "Rupnagar": [
+      "Ropar"
+    ],
+    "Sagar": [
+      "Saugor"
+    ],
+    "Shimoga": [
+      "Shivamogga"
+    ],
+    "Shimla": [
+      "Simla"
+    ],
+    "Solapur": [
+      "Sholapur"
+    ],
+    "Sonipat": [
+      "Sonepat"
+    ],
+    "Sri Ganganagar": [
+      "Ganganagar",
+      "Shri Ganganagar"
+    ],
+    "Thane": [
+      "Thana"
+    ],
+    "Thanjavur": [
+      "Tanjore"
+    ],
+    "Thiruvananthapuram": [
+      "Trivandrum"
+    ],
+    "Thoothukudi": [
+      "Tuticorin"
+    ],
+    "Thrissur": [
+      "Trichur"
+    ],
+    "Tiruchirappalli": [
+      "Trichy",
+      "Tiruchi"
+    ],
+    "Tirupur": [
+      "Tiruppur"
+    ],
+    "Tumkur": [
+      "Tumakuru"
+    ],
+    "Vadodara": [
+      "Baroda"
+    ],
+    "Varanasi": [
+      "Banaras",
+      "Benares",
+      "Kashi"
+    ],
+    "Visakhapatnam": [
+      "Vizag"
+    ],
+    "Yavatmal": [
+      "Yeotmal"
+    ]
+  }
+}

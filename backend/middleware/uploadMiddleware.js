@@ -1,5 +1,6 @@
 const multer = require('multer');
 const path = require('path');
+const { Refusal } = require('../utils/answers');
 
 const storage = multer.memoryStorage();
 
@@ -12,7 +13,7 @@ const imageFilter = (req, file, cb) => {
   if (mimetype && extname) {
     return cb(null, true);
   }
-  cb(new Error('Only image files are allowed (jpeg, jpg, png, webp)'));
+  cb(new Refusal(400, 'PHOTO_KIND'));
 };
 
 const uploadImages = multer({

@@ -1,0 +1,18 @@
+{
+  "chat": "Chat",
+  "newCount": "{{number}} new",
+  "searchName": "Search a name",
+  "nobody": "No results",
+  "nobodyText": "Nobody with this name.",
+  "noneYet": "No messages yet",
+  "noneYetText": "You can talk after you ask for work, or after you choose a worker.",
+  "yours": "Your messages",
+  "chooseLeft": "Choose a person on the left.",
+  "typing": "typing…",
+  "sayHello": "Say hello",
+  "sayHelloText": "Write the first message below.",
+  "newMessage": "New message",
+  "write": "Type a message…",
+  "send": "Send",
+  "notSent": "The message was not sent. Please try again."
+}

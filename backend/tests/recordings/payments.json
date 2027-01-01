@@ -27,6 +27,7 @@
   },
   "cash twice": {
     "body": {
+      "code": "ALREADY_PAID",
       "data": {
         "_id": "<id 1>",
         "amount": 800.5,

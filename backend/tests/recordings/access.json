@@ -35,8 +35,12 @@
   },
   "unknown address": {
     "body": {
+      "code": "ROUTE_NOT_FOUND",
       "message": "Route /api/nothing-here not found",
-      "success": false
+      "success": false,
+      "values": {
+        "path": "/api/nothing-here"
+      }
     },
     "status": 404
   }

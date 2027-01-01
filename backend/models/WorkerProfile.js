@@ -138,7 +138,7 @@ const ORDERS = {
 
 /**
  * People who are free come first, busy ones after them.
- * Filters: category, isAvailable, city (part of the address), notUserId, skill, here ({ lat, lng }), radiusKm, minRating,
+ * Filters: category, isAvailable, city (spellings, any of them part of the address), notUserId, skill, here ({ lat, lng }), radiusKm, minRating,
  * minWage, maxWage. `sort` is a name from ORDERS; any other word means "best".
  */
 async function searchProfiles(filters, sort, { limit, offset }) {
@@ -148,7 +148,7 @@ async function searchProfiles(filters, sort, { limit, offset }) {
     const q = db('worker_profiles');
     if (category) q.where({ category });
     if (isAvailable !== undefined) q.where({ is_available: isAvailable });
-    if (city) q.whereILike('address', likePattern(city));
+    if (city) q.where((w) => city.forEach((name) => w.orWhereILike('address', likePattern(name))));
     if (notUserId) q.whereNot({ user_id: notUserId });
     if (skill) q.whereRaw('EXISTS (SELECT 1 FROM unnest(skills) AS skill WHERE skill ILIKE ?)', [likePattern(skill)]);
     return q;

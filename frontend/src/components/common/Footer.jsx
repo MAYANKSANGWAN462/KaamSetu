@@ -1,20 +1,22 @@
 // Purpose: Compact, minimal footer. Neutral surface + amber accent.
 // Kept short on purpose — the old tall footer forced extra scroll on every page.
 import { Link } from 'react-router-dom'
+import { Trans, useTranslation } from 'react-i18next'
 import { config } from '../../config'
 import KaamSetuWordmark from './KaamSetuWordmark'
 import { HeartIcon } from './icons'
 
 const Footer = () => {
+  const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
 
   const links = [
-    { label: 'Find work', href: '/jobs' },
-    { label: 'Find a worker', href: '/workers' },
-    { label: 'Messages', href: '/messages' },
-    { label: 'About', href: '#' },
-    { label: 'Privacy', href: '#' },
-    { label: 'Terms', href: '#' },
+    { label: t('common.findWork'), href: '/jobs' },
+    { label: t('common.findWorker'), href: '/workers' },
+    { label: t('common.messages'), href: '/messages' },
+    { label: t('common.about'), href: '#' },
+    { label: t('common.privacy'), href: '#' },
+    { label: t('common.terms'), href: '#' },
   ]
 
   return (
@@ -44,7 +46,8 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="mt-6 pt-5 border-t border-gray-100 dark:border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2">
           <p className="text-xs text-gray-600 dark:text-gray-400">
-            © {currentYear} {config.appName}. Made with <HeartIcon className="inline w-3 h-3 text-red-700 dark:text-red-300" /> for India's workforce.
+            © {currentYear} {config.appName}.{' '}
+            <Trans i18nKey="common.madeWithLove" components={{ heart: <HeartIcon className="inline w-3 h-3 text-red-700 dark:text-red-300" /> }} />
           </p>
           <a
             href="mailto:support@kaamsetu.com"

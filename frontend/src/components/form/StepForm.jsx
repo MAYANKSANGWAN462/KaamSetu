@@ -2,6 +2,7 @@
 // (?step=2), so the phone's own Back button goes one step back and never loses the form.
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import BackButton from '../common/BackButton'
 import { ErrorIcon, LoadingIcon, NextIcon } from '../common/icons'
 
@@ -10,6 +11,7 @@ import { ErrorIcon, LoadingIcon, NextIcon } from '../common/icons'
  * onFinish(leave): save, then call leave('/address') to open the next page.
  */
 const StepForm = ({ steps, onFinish, finishWords, busy = false, error = '' }) => {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -61,10 +63,10 @@ const StepForm = ({ steps, onFinish, finishWords, busy = false, error = '' }) =>
   return (
     <form onSubmit={next} noValidate>
       <BackButton onClick={index > 0 ? back : undefined} />
-      <p className="text-base font-semibold text-soft">Step {index + 1} of {steps.length}</p>
+      <p className="text-base font-semibold text-soft">{t('common.step', { step: index + 1, total: steps.length })}</p>
       <div aria-hidden="true" className="mb-5 mt-2 flex gap-2">
-        {steps.map((step, i) => (
-          <span key={step.title} className={`h-2 flex-1 rounded-full ${i <= index ? 'bg-[#a8601f] dark:bg-[#e0a458]' : 'bg-gray-200 dark:bg-white/15'}`} />
+        {steps.map((_, i) => (
+          <span key={i} className={`h-2 flex-1 rounded-full ${i <= index ? 'bg-[#a8601f] dark:bg-[#e0a458]' : 'bg-gray-200 dark:bg-white/15'}`} />
         ))}
       </div>
       <h1 ref={heading} tabIndex={-1} className="mb-5 text-2xl font-black text-title outline-none">{title}</h1>
@@ -79,7 +81,7 @@ const StepForm = ({ steps, onFinish, finishWords, busy = false, error = '' }) =>
       )}
       <button type="submit" disabled={busy} className="btn btn-main btn-big mt-5">
         {busy && <LoadingIcon className="h-5 w-5 animate-spin" />}
-        {busy ? 'Saving…' : isLast ? finishWords : 'Next'}
+        {busy ? t('common.saving') : isLast ? finishWords : t('common.next')}
         {!busy && !isLast && <NextIcon className="h-5 w-5" />}
       </button>
     </form>

@@ -23,7 +23,17 @@ function readPlace(place) {
   };
 }
 
-/** The city typed into a search. Undefined, so no filter, for nothing and for a list. */
-const readCity = (value) => (typeof value === 'string' && value.trim() ? value.trim().slice(0, 120) : undefined);
+const MAX_SPELLINGS = 15;
+
+/**
+ * The city of a search, as a list of its spellings: ?city=Delhi&city=दिल्ली finds a place
+ * written in either way. Undefined, so no filter, when there is none.
+ */
+function readCity(value) {
+  const spellings = (Array.isArray(value) ? value : [value])
+    .filter((name) => typeof name === 'string' && name.trim())
+    .map((name) => name.trim().slice(0, 120));
+  return spellings.length ? spellings.slice(0, MAX_SPELLINGS) : undefined;
+}
 
 module.exports = { readPosition, readPlace, readCity };

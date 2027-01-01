@@ -17,7 +17,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { SocketProvider } from "./context/SocketContext";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
-import { LanguageProvider } from "./context/LanguageContext";
+import { LanguageProvider, useLanguage } from "./context/LanguageContext";
 import { ChoiceProvider, useChoice } from "./context/ChoiceContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminProtectedRoute from "./routes/AdminProtectedRoute";
@@ -26,6 +26,7 @@ import AdminHeader from "./components/admin/AdminHeader";
 import Footer from "./components/common/Footer";
 import MobileTabBar from "./components/common/MobileTabBar";
 import Loader from "./components/common/Loader";
+import LanguageScreen from "./components/common/LanguageScreen";
 
 // Lazy load pages for better performance
 const Home = lazy(() => import("./pages/Home"));
@@ -53,6 +54,7 @@ const SHELL =
 
 const Layout = () => {
   const location = useLocation();
+  const { chosen } = useLanguage();
   const isAdminPanel = location.pathname.startsWith('/admin') && location.pathname !== '/admin/login';
   const isAdminLogin = location.pathname === '/admin/login';
   const isAuthPage = ['/login', '/register', '/forgot-password', '/reset-password'].some(
@@ -103,6 +105,16 @@ const Layout = () => {
             <AnimatedRoutes />
           </Suspense>
         </main>
+        {toaster}
+      </div>
+    );
+  }
+
+  // The first visit. The address stays, so the page the person came for opens after one tap.
+  if (!chosen) {
+    return (
+      <div className={SHELL}>
+        <LanguageScreen />
         {toaster}
       </div>
     );
@@ -236,8 +248,8 @@ function App() {
   return (
     <Router>
       <ThemeProvider>
-        <LanguageProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <LanguageProvider>
             <ChoiceProvider>
               <SocketProvider>
                 <AdminAuthProvider>
@@ -245,8 +257,8 @@ function App() {
                 </AdminAuthProvider>
               </SocketProvider>
             </ChoiceProvider>
-          </AuthProvider>
-        </LanguageProvider>
+          </LanguageProvider>
+        </AuthProvider>
       </ThemeProvider>
     </Router>
   );

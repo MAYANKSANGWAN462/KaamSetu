@@ -179,7 +179,7 @@ test('every table change can be taken back and applied again, and the server wai
   const count = require('fs').readdirSync(require('path').join(__dirname, '../db/migrations')).length;
   try {
     const one = await runScript('db/cli.js', ['rollback']);
-    assert.match(one.output, /Taken back: 009_review_each_worker/);
+    assert.match(one.output, /Taken back: 010_language/);
 
     const start = await runScript('server.js');
     assert.equal(start.code, 1);
