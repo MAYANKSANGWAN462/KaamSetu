@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { findUserById } = require('../models/User');
 const { JWT_COOKIE_NAME } = require('../utils/generateToken');
+const { websiteAddresses } = require('./website');
 
 let io;
 
@@ -34,7 +35,7 @@ const initSocket = (server) => {
   const { Server } = require('socket.io');
   io = new Server(server, {
     cors: {
-      origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+      origin: websiteAddresses(),
       methods: ['GET', 'POST'],
       credentials: true
     },
@@ -82,30 +83,16 @@ const handleSocketConnection = (socket) => {
   onlineUsers.set(userId, socket.id);
   io.emit('userOnline', { userId, online: true });
 
-  socket.on('joinConversation', (conversationId) => {
-    // Only allow joining a conversation the authenticated user is part of.
-    if (typeof conversationId === 'string' && conversationId.split('_').includes(userId)) {
-      socket.join(conversationId);
-    }
-  });
-
-  socket.on('leaveConversation', (conversationId) => {
-    if (conversationId && typeof conversationId === 'string') {
-      socket.leave(conversationId);
-    }
-  });
-
-  socket.on('typing', ({ receiverId, isTyping }) => {
+  // The only thing people send here. Everything else goes through the API and comes back as
+  // "changed" (utils/notify.js).
+  socket.on('typing', (data) => {
+    const { receiverId, isTyping } = data || {};
     if (!receiverId) return;
     // senderId is the verified identity, never a client-supplied field.
     io.to(String(receiverId)).emit('userTyping', {
       userId,
       isTyping: Boolean(isTyping)
     });
-  });
-
-  socket.on('markRead', ({ messageId, senderId }) => {
-    if (senderId) io.to(String(senderId)).emit('messageRead', { messageId });
   });
 
   socket.on('disconnect', () => {

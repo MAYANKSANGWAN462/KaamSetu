@@ -76,6 +76,24 @@ async function areConnected(personA, personB) {
   return Boolean(row);
 }
 
+/** Everyone who asked for a job, and how it went: [{ workerId, status }]. */
+const peopleOfJob = async (jobId, tx) =>
+  (await applications(tx).where({ job_id: jobId }).select('worker_id', 'status')).map((row) => ({
+    workerId: row.worker_id,
+    status: row.status
+  }));
+
+/** Everyone this person has an application with, as the worker or as the hirer. */
+async function connectedPeople(userId) {
+  const { rows } = await db.raw(
+    `SELECT hirer_id AS id FROM applications WHERE worker_id = :userId
+     UNION
+     SELECT worker_id FROM applications WHERE hirer_id = :userId`,
+    { userId }
+  );
+  return rows.map((row) => row.id);
+}
+
 async function listOfWorker(workerId) {
   const rows = await applications()
     .leftJoin('jobs as job', 'job.id', 'applications.job_id')
@@ -138,11 +156,8 @@ async function setApplicationStatus(id, status, conn) {
   return toApplication(row);
 }
 
-/** Removes all applications of a job. Returns the workers who were still waiting for an answer. */
-async function deleteOfJob(jobId, tx) {
-  const rows = await applications(tx).where({ job_id: jobId }).delete().returning(['worker_id', 'status']);
-  return rows.filter((r) => r.status === 'pending').map((r) => r.worker_id);
-}
+/** Removes all applications of a job. */
+const deleteOfJob = (jobId, tx) => applications(tx).where({ job_id: jobId }).delete();
 
 async function listApplications({ status, jobId }, { limit, offset }) {
   if (jobId && !isId(jobId)) return { applications: [], total: 0 };
@@ -178,6 +193,8 @@ module.exports = {
   findDirectContact,
   findBetween,
   areConnected,
+  peopleOfJob,
+  connectedPeople,
   listOfWorker,
   listOfWorkerWithWholeJobs,
   listOfJob,

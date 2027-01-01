@@ -13,8 +13,11 @@ import {
 } from "react-router-dom";
 import toast, { Toaster, useToasterStore } from "react-hot-toast";
 import { AnimatePresence, motion } from "framer-motion";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./context/AuthContext";
 import { SocketProvider } from "./context/SocketContext";
+import LiveUpdates from "./context/LiveUpdates";
+import queryClient from "./services/queryClient";
 import { AdminAuthProvider } from "./context/AdminAuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext";
@@ -25,6 +28,7 @@ import Header from "./components/common/Header";
 import AdminHeader from "./components/admin/AdminHeader";
 import Footer from "./components/common/Footer";
 import MobileTabBar from "./components/common/MobileTabBar";
+import OfflineLine from "./components/common/OfflineLine";
 import Loader from "./components/common/Loader";
 import LanguageScreen from "./components/common/LanguageScreen";
 
@@ -124,6 +128,7 @@ const Layout = () => {
   return (
     <div className={SHELL}>
       <Header />
+      <OfflineLine />
       <main className="flex flex-1 min-h-0 flex-col">
         <Suspense fallback={<Loader />}>
           <AnimatedRoutes />
@@ -252,9 +257,12 @@ function App() {
           <LanguageProvider>
             <ChoiceProvider>
               <SocketProvider>
-                <AdminAuthProvider>
-                  <Layout />
-                </AdminAuthProvider>
+                <QueryClientProvider client={queryClient}>
+                  <LiveUpdates />
+                  <AdminAuthProvider>
+                    <Layout />
+                  </AdminAuthProvider>
+                </QueryClientProvider>
               </SocketProvider>
             </ChoiceProvider>
           </LanguageProvider>

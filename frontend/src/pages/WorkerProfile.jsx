@@ -1,10 +1,11 @@
 // Purpose: One worker: what they do, for how much, what others say, and one button to talk.
-import { useCallback, useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
-import { applicationService, workerService } from '../services'
+import { useWorker } from '../hooks/queries'
+import { applicationService } from '../services'
 import { loginPath } from '../utils/afterLogin'
 import { makeConversationId } from '../utils/conversationId'
 import { errorText } from '../utils/errors'
@@ -34,22 +35,8 @@ const WorkerProfile = () => {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const [worker, setWorker] = useState(undefined) // null: this person has no work details
-  const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-
-  const load = useCallback(async () => {
-    setError(null)
-    try {
-      setWorker((await workerService.getWorkerById(id)).data)
-    } catch (problem) {
-      // The address may also hold something that is no ID at all
-      if (problem.response?.status === 404) setWorker(null)
-      else setError(problem)
-    }
-  }, [id])
-
-  useEffect(() => { load() }, [load])
+  const { data: worker, error, isFetching, refetch } = useWorker(id) // null: no work details
 
   // The first contact opens the chat. After that the same button only opens it.
   const talk = async () => {
@@ -68,7 +55,7 @@ const WorkerProfile = () => {
     return (
       <Page width="3xl" title={t('workers.worker')}>
         <BackButton />
-        {error ? <Problem onRetry={load} error={error} fallback="workers.notLoaded" /> : worker === undefined ? <Waiting /> : (
+        {worker === undefined ? (error && !isFetching ? <Problem onRetry={refetch} error={error} fallback="workers.notLoaded" /> : <Waiting />) : (
           <Nothing Icon={ProfileIcon} title={t('workers.noDetails')}>{t('workers.noDetailsText')}</Nothing>
         )}
       </Page>

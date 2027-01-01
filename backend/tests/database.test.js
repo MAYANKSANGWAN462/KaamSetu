@@ -44,6 +44,8 @@ const newJob = (change) => () => add('jobs', { hirer_id: people.hirer, title: 'W
 const apply = (change) => () => add('applications', { worker_id: people.other, hirer_id: people.hirer, ...change });
 const message = (change) => () => add('messages', { sender_id: people.hirer, receiver_id: people.worker, content: 'Hello', ...change });
 const review = (change) => () => add('reviews', { reviewer_id: people.hirer, reviewee_id: people.worker, rating: 5, ...change });
+const news = (change) => () =>
+  add('notifications', { user_id: people.worker, actor_id: people.hirer, type: 'jobStarted', link: '/jobs/1', ...change });
 const payment = (change) => () =>
   add('payments', { job_id: job, application_id: application, hirer_id: people.hirer, worker_id: people.worker, amount_paise: 100, ...change });
 
@@ -103,7 +105,16 @@ const WRONG = {
   messages: [
     [() => message({ receiver_id: people.hirer })(), 'messages_two_people'],
     [message({ content: '' }), 'messages_content_required'],
-    [message({ content: 'x'.repeat(5001) }), 'messages_content_max']
+    [message({ content: 'x'.repeat(5001) }), 'messages_content_max'],
+    [async () => { const client_id = missingId(); await message({ client_id })(); await message({ client_id })(); }, 'messages_client_unique']
+  ],
+  notifications: [
+    [() => news({ actor_id: people.worker })(), 'notifications_two_people'],
+    [news({ type: '' }), 'notifications_type'],
+    [news({ type: null }), 'type'],
+    [news({ link: 'https://example.com' }), 'notifications_link'],
+    [news({ '"values"': '[1]' }), 'notifications_values'],
+    [async () => { await news({ group_key: 'chat' })(); await news({ group_key: 'chat' })(); }, 'notifications_group_unique']
   ],
   reviews: [
     [() => review({ reviewee_id: people.hirer })(), 'reviews_two_people'],
@@ -179,7 +190,7 @@ test('every table change can be taken back and applied again, and the server wai
   const count = require('fs').readdirSync(require('path').join(__dirname, '../db/migrations')).length;
   try {
     const one = await runScript('db/cli.js', ['rollback']);
-    assert.match(one.output, /Taken back: 010_language/);
+    assert.match(one.output, /Taken back: 012_message_once/);
 
     const start = await runScript('server.js');
     assert.equal(start.code, 1);

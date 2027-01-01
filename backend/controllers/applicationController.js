@@ -1,10 +1,10 @@
-const { db } = require('../db');
 const Application = require('../models/Application');
 const { findJobById, lockJob, setJobStatus } = require('../models/Job');
 const { findUserById } = require('../models/User');
 const { makeConversationId } = require('../utils/conversationId');
 const { Refusal, refuse, sendError } = require('../utils/answers');
-const { sendLive } = require('../utils/live');
+const { saveAndTell } = require('../utils/notify');
+const { jobLink, tellApplicationStatus } = require('../utils/workNews');
 
 /* ─── POST /api/applications ─────────────────────────────── */
 // Worker applies to a job. A worker profile is optional.
@@ -16,7 +16,7 @@ const applyToJob = async (req, res) => {
       return refuse(res, 400, 'JOB_ID_MISSING');
     }
 
-    const { job, application } = await db.transaction(async (tx) => {
+    const application = await saveAndTell(async (tx, tell) => {
       // Held until the end, so the job cannot be filled, closed or deleted in between.
       const found = await lockJob(jobId, tx, 'share');
       if (!found) throw new Refusal(404, 'JOB_NOT_FOUND');
@@ -29,15 +29,11 @@ const applyToJob = async (req, res) => {
         { jobId: found._id, workerId: req.user._id, hirerId: found.hirerId },
         tx
       );
-      return { job: found, application: created };
-    });
-
-    sendLive(job.hirerId, 'newApplication', {
-      jobId: job._id,
-      jobTitle: job.title,
-      workerId: req.user._id,
-      workerName: req.user.name,
-      applicationId: application._id
+      await tell.news([found.hirerId], {
+        type: 'newApplication', actorId: req.user._id, values: { job: found.title }, link: jobLink(found._id)
+      });
+      tell.changed([found.hirerId, req.user._id], { kind: 'application.new', jobId: found._id, applicationId: created._id });
+      return created;
     });
 
     return res.status(201).json({
@@ -79,12 +75,11 @@ const contactWorker = async (req, res) => {
       });
     }
 
-    const application = await Application.createApplication({ workerId: worker._id, hirerId: req.user._id });
-
-    sendLive(worker._id, 'hirerContact', {
-      hirerId: req.user._id,
-      hirerName: req.user.name,
-      applicationId: application._id
+    const application = await saveAndTell(async (tx, tell) => {
+      const created = await Application.createApplication({ workerId: worker._id, hirerId: req.user._id }, tx);
+      await tell.news([worker._id], { type: 'hirerContact', actorId: req.user._id, link: `/messages/${conversationId}` });
+      tell.changed([worker._id, req.user._id], { kind: 'contact.new', applicationId: created._id, conversationId });
+      return created;
     });
 
     return res.status(201).json({
@@ -178,7 +173,7 @@ const updateApplicationStatus = async (req, res) => {
       return refuse(res, 403, 'APPLICATION_UPDATE_NOT_ALLOWED');
     }
 
-    const { application, filledJob } = await db.transaction(async (tx) => {
+    const { application, filledJob } = await saveAndTell(async (tx, tell) => {
       // The job is held while its workers are counted, so two taps cannot accept too many.
       const job = found.jobId ? await lockJob(found.jobId, tx) : null;
       const current = await Application.lockApplication(found._id, tx);
@@ -189,7 +184,9 @@ const updateApplicationStatus = async (req, res) => {
         throw new Refusal(400, 'ONLY_ACCEPTED_CAN_LEAVE');
       }
       if (status !== 'accepted' || !job) {
-        return { application: await Application.setApplicationStatus(current._id, status, tx), filledJob: null };
+        const changed = await Application.setApplicationStatus(current._id, status, tx);
+        await tellApplicationStatus(tx, tell, current, job, status);
+        return { application: changed, filledJob: null };
       }
 
       if (current.status === 'withdrawn') throw new Refusal(400, 'WORKER_TOOK_IT_BACK');
@@ -200,18 +197,13 @@ const updateApplicationStatus = async (req, res) => {
         throw new Refusal(400, 'JOB_IS_FULL', { values: { count: job.workersRequired } });
       }
       const accepted = await Application.setApplicationStatus(current._id, 'accepted', tx);
+      await tellApplicationStatus(tx, tell, current, job, 'accepted');
       // Work that started with fewer people goes on. Only an open job becomes "filled".
       if (job.status !== 'open' || (await Application.countAccepted(job._id, tx)) < job.workersRequired) {
         return { application: accepted, filledJob: null };
       }
       await setJobStatus(job._id, 'filled', tx);
       return { application: accepted, filledJob: { _id: job._id, status: 'filled' } };
-    });
-
-    sendLive(application.workerId, 'applicationStatusUpdate', {
-      applicationId: application._id,
-      status: application.status,
-      jobId: application.jobId ?? undefined
     });
 
     return res.json({
@@ -240,7 +232,7 @@ const withdrawApplication = async (req, res) => {
       return refuse(res, 403, 'APPLICATION_WITHDRAW_NOT_ALLOWED');
     }
 
-    const { application, wasAccepted } = await db.transaction(async (tx) => {
+    const { application, wasAccepted } = await saveAndTell(async (tx, tell) => {
       // Held, so the hirer cannot finish the job in between.
       const job = found.jobId ? await lockJob(found.jobId, tx, 'share') : null;
       const current = await Application.lockApplication(found._id, tx);
@@ -252,17 +244,9 @@ const withdrawApplication = async (req, res) => {
       if (current.status === 'accepted' && job?.status === 'completed') {
         throw new Refusal(400, 'WORK_IS_FINISHED');
       }
-      return {
-        application: await Application.setApplicationStatus(current._id, 'withdrawn', tx),
-        wasAccepted: current.status === 'accepted'
-      };
-    });
-
-    sendLive(application.hirerId, 'applicationWithdrawn', {
-      applicationId: application._id,
-      workerId: application.workerId,
-      jobId: application.jobId ?? undefined,
-      wasAccepted
+      const withdrawn = await Application.setApplicationStatus(current._id, 'withdrawn', tx);
+      await tellApplicationStatus(tx, tell, current, job, 'withdrawn');
+      return { application: withdrawn, wasAccepted: current.status === 'accepted' };
     });
 
     return res.json({

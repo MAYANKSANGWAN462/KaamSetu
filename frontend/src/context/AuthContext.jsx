@@ -78,6 +78,8 @@ export const AuthProvider = ({ children }) => {
       }
     } catch (error) {
       console.error("Error loading user:", error);
+      // Only the server can end a login. Without internet the person stays signed in.
+      if (![401, 404].includes(error.response?.status)) return;
       localStorage.removeItem("token");
       localStorage.removeItem("user");
       delete axios.defaults.headers.common["Authorization"];

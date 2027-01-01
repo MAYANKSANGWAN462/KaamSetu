@@ -1,4 +1,3 @@
-const { db } = require('../db');
 const Review = require('../models/Review');
 const { findJobById } = require('../models/Job');
 const { findForJobAndWorker, findBetween } = require('../models/Application');
@@ -6,6 +5,7 @@ const { lockProfile, refreshRating } = require('../models/WorkerProfile');
 const { isId } = require('../utils/ids');
 const { readPage, totalPages } = require('../utils/paging');
 const { Refusal, refuse, sendError } = require('../utils/answers');
+const { saveAndTell } = require('../utils/notify');
 
 /** 1 to 5 stars, or null when it is something else. */
 function readRating(value) {
@@ -16,13 +16,16 @@ function readRating(value) {
 const readComment = (value) => String(value).trim().slice(0, 2000);
 
 /** Saves a change to a worker's reviews and the new average together. */
-const withRating = (workerId, change) =>
-  db.transaction(async (tx) => {
+const withRating = ({ workerId, reviewerId, jobId }, change) =>
+  saveAndTell(async (tx, tell) => {
     await lockProfile(workerId, tx);
     const result = await change(tx);
     await refreshRating(workerId, tx);
+    tell.changed([workerId, reviewerId], { kind: 'review.changed', personId: workerId, ...(jobId ? { jobId } : {}) });
     return result;
   });
+
+const peopleOf = ({ revieweeId, reviewerId, jobId }) => ({ workerId: revieweeId, reviewerId, jobId });
 
 /* ─── POST /api/reviews ───────────────────────────────────── */
 
@@ -65,7 +68,7 @@ const createReview = async (req, res) => {
       return refuse(res, 403, 'RATE_NOT_CONNECTED');
     }
 
-    const review = await withRating(workerId, (tx) =>
+    const review = await withRating({ workerId, reviewerId: req.user._id, jobId }, (tx) =>
       Review.createReview(
         {
           jobId: jobId || null,
@@ -138,7 +141,7 @@ const updateReview = async (req, res) => {
     }
     if (req.body.comment !== undefined) changes.comment = readComment(req.body.comment);
 
-    const updated = await withRating(review.revieweeId, async (tx) => {
+    const updated = await withRating(peopleOf(review), async (tx) => {
       const saved = await Review.updateReview(review._id, changes, tx);
       if (!saved) throw new Refusal(404, 'REVIEW_NOT_FOUND');
       return saved;
@@ -162,7 +165,7 @@ const deleteReview = async (req, res) => {
       return refuse(res, 403, 'REVIEW_DELETE_NOT_ALLOWED');
     }
 
-    await withRating(review.revieweeId, (tx) => Review.deleteReview(review._id, tx));
+    await withRating(peopleOf(review), (tx) => Review.deleteReview(review._id, tx));
 
     return res.json({ success: true, message: 'Review deleted successfully' });
   } catch (error) {

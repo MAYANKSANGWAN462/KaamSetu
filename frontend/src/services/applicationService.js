@@ -23,13 +23,11 @@ class ApplicationService {
     });
     return response.data;
   }
+
+  // Fails when the answer does not come. "No application" would be wrong then.
   async checkInteraction(params) {
-    try {
-      const response = await api.get("/applications/check", { params });
-      return response.data;
-    } catch {
-      return { hasInteraction: false };
-    }
+    const response = await api.get("/applications/check", { params });
+    return response.data;
   }
 
   async contactWorker(data) {

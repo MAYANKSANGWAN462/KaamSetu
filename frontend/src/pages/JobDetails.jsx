@@ -1,12 +1,9 @@
 // Purpose: One job, and everything that happens around it. The person who posted it gets the
 // HirerPart, everyone else the WorkerPart, whatever they chose at home.
-import { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { SAFE_VALUES } from '../i18n'
-import { useAuth } from '../context/AuthContext'
-import { applicationService, jobService, paymentService } from '../services'
-import useLiveReload from '../hooks/useLiveReload'
+import { useJob } from '../hooks/queries'
 import {
   dayText, durationText, isPlainTitle, jobAloud, jobDescription, jobTitle, payText, placeText, workLabel,
 } from '../utils/words'
@@ -27,51 +24,18 @@ const Fact = ({ Icon, children }) => (
   </li>
 )
 
-/** Everything one person may know about the job, in as few requests as possible. */
-async function loadAll(id, userId) {
-  const { data: job } = await jobService.getJobById(id)
-  if (!userId) return { job }
-  if (job.hirerId._id === userId) {
-    const [{ data: applications }, payments] = await Promise.all([
-      applicationService.getJobApplications(id),
-      job.status === 'completed' ? paymentService.getJobPayments(id) : { data: [] },
-    ])
-    return { job, isMine: true, applications, payments: Object.fromEntries(payments.data.map((p) => [p.applicationId, p])) }
-  }
-  const { data } = await applicationService.checkInteraction({ jobId: id })
-  const application = data?.application || null
-  const needsPayment = application?.status === 'accepted' && job.status === 'completed'
-  const payment = needsPayment ? (await paymentService.getApplicationPayment(application._id)).data : null
-  return { job, application, payment }
-}
-
 const JobDetails = () => {
   const { t } = useTranslation()
   const { id } = useParams()
-  const { user } = useAuth()
-  const userId = user?._id
-  const [all, setAll] = useState(null)
-  const [error, setError] = useState(null)
+  const { data: all, error, isFetching, refetch } = useJob(id)
 
-  const load = useCallback(async () => {
-    try {
-      const next = await loadAll(id, userId)
-      setAll(next)
-      setError(null)
-    } catch (problem) {
-      setError(problem)
-    }
-  }, [id, userId])
-
-  useEffect(() => { load() }, [load])
-  useLiveReload(['newApplication', 'applicationWithdrawn', 'applicationStatusUpdate', 'jobCancelled', 'paymentLogged', 'paymentConfirmed'], load)
-
-  // A failed refresh leaves what is already on the screen
-  if (!all) {
+  const isGone = error?.response?.status === 404 // deleted while it was open
+  // Any other failed refresh leaves what is already on the screen
+  if (!all || isGone) {
     return (
       <Page width="3xl" title={t('jobs.work')}>
         <BackButton />
-        {error ? <Problem onRetry={load} error={error} fallback="jobs.notLoaded" /> : <Waiting />}
+        {error && !isFetching ? <Problem onRetry={refetch} error={error} fallback="jobs.notLoaded" /> : <Waiting />}
       </Page>
     )
   }
@@ -118,8 +82,8 @@ const JobDetails = () => {
       </article>
 
       {isMine
-        ? <HirerPart job={job} applications={applications} payments={payments} reload={load} />
-        : <WorkerPart job={job} application={application} payment={payment} reload={load} />}
+        ? <HirerPart job={job} applications={applications} payments={payments} reload={refetch} />
+        : <WorkerPart job={job} application={application} payment={payment} reload={refetch} />}
     </Page>
   )
 }

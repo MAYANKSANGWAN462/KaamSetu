@@ -1,12 +1,12 @@
 const crypto = require('crypto');
-const { db } = require('../db');
 const Payment = require('../models/Payment');
 const { findApplicationById, lockApplication } = require('../models/Application');
 const { findJobById, lockJob } = require('../models/Job');
 const { getRazorpay } = require('../config/razorpay');
 const { Refusal, refuse, sendError } = require('../utils/answers');
 const { describeForLog } = require('../utils/dbErrors');
-const { sendLive } = require('../utils/live');
+const { saveAndTell, sendChanged } = require('../utils/notify');
+const { jobLink } = require('../utils/workNews');
 const { toPaise } = require('../utils/money');
 const { readSide } = require('../utils/side');
 
@@ -33,14 +33,17 @@ function assertPaymentReady(application, job) {
 
 const readNote = (value) => String(value || '').trim().slice(0, 300);
 
-/** What both people receive live about a payment. */
-const liveDetails = (payment) => ({
-  paymentId: payment._id,
-  applicationId: payment.applicationId,
-  jobId: payment.jobId,
-  amount: payment.amount,
-  method: payment.method
-});
+/**
+ * Both screens refresh. Only the other person gets news: whoever paid or confirmed knows it.
+ * `by` is the one who did it, "hirer" or "worker".
+ */
+async function tellAboutPayment(tx, tell, payment, kind, type, by) {
+  const { _id: paymentId, applicationId, jobId, hirerId, workerId, amount } = payment;
+  const [actorId, reader] = by === 'hirer' ? [hirerId, workerId] : [workerId, hirerId];
+  const job = await findJobById(jobId, tx);
+  await tell.news([reader], { type, actorId, values: { job: job.title, amount }, link: jobLink(jobId) });
+  tell.changed([hirerId, workerId], { kind, paymentId, applicationId, jobId });
+}
 
 /* ─── POST /api/payments ──────────────────────────────────── */
 // Hirer logs a CASH payment after job is completed
@@ -63,7 +66,7 @@ const logPayment = async (req, res) => {
 
     const { _id, jobId } = await findApplicationToPay(applicationId, req.user);
 
-    const payment = await db.transaction(async (tx) => {
+    const payment = await saveAndTell(async (tx, tell) => {
       const job = jobId && (await lockJob(jobId, tx, 'share'));
       const application = await lockApplication(_id, tx);
       if (!application) throw new Refusal(404, 'APPLICATION_NOT_FOUND');
@@ -72,14 +75,14 @@ const logPayment = async (req, res) => {
       const existing = await Payment.findPaymentOfApplication(_id, tx);
       if (existing) throw new Refusal(409, 'ALREADY_PAID', { data: existing });
 
-      return Payment.createPayment(
+      const created = await Payment.createPayment(
         application,
         { amount: amountNum, method: 'cash', status: 'logged_by_hirer', note: readNote(note) },
         tx
       );
+      await tellAboutPayment(tx, tell, created, 'payment.recorded', 'cashGiven', 'hirer');
+      return created;
     });
-
-    sendLive(payment.workerId, 'paymentLogged', liveDetails(payment));
 
     return res.status(201).json({ success: true, message: 'Cash payment logged successfully', data: payment });
   } catch (error) {
@@ -155,6 +158,8 @@ const createOrder = async (req, res) => {
       if (faster) return reuseOrder(res, faster);
       throw error;
     }
+    const { _id: paymentId, applicationId: paidFor, jobId, hirerId } = payment;
+    sendChanged([hirerId], { kind: 'payment.started', paymentId, applicationId: paidFor, jobId });
 
     return res.status(201).json({
       success: true,
@@ -209,16 +214,17 @@ const verifyPayment = async (req, res) => {
       // Non-fatal — method enrichment is optional
     }
 
-    const payment = await Payment.markPaidOnline(found._id, {
-      razorpayPaymentId: String(razorpay_payment_id),
-      razorpaySignature: razorpay_signature,
-      onlineMethod
+    const payment = await saveAndTell(async (tx, tell) => {
+      const paid = await Payment.markPaidOnline(
+        found._id,
+        { razorpayPaymentId: String(razorpay_payment_id), razorpaySignature: razorpay_signature, onlineMethod },
+        tx
+      );
+      if (paid) await tellAboutPayment(tx, tell, paid, 'payment.paid', 'paidOnline', 'hirer');
+      return paid;
     });
     // Razorpay's own report (the webhook) can arrive first.
     if (!payment) return alreadyVerified(await Payment.findPaymentById(found._id));
-
-    sendLive(payment.workerId, 'paymentLogged', { ...liveDetails(payment), status: 'paid_online' });
-    sendLive(payment.hirerId, 'paymentConfirmed', liveDetails(payment));
 
     return res.json({ success: true, message: 'Payment verified and confirmed', data: payment });
   } catch (error) {
@@ -253,10 +259,15 @@ const handleWebhook = (req, res) => {
 
     if (req.body.event === 'payment.captured' && payload) {
       // Saved after the answer: Razorpay only wants to know that the report arrived.
-      Payment.markOrderPaid(payload.order_id, { razorpayPaymentId: payload.id, onlineMethod: payload.method })
-        .then((payment) => {
-          if (payment) sendLive(payment.workerId, 'paymentLogged', { ...liveDetails(payment), status: 'paid_online' });
-        })
+      saveAndTell(async (tx, tell) => {
+        const paid = await Payment.markOrderPaid(
+          payload.order_id,
+          { razorpayPaymentId: payload.id, onlineMethod: payload.method },
+          tx
+        );
+        // Null when the website was faster. So one payment brings one piece of news.
+        if (paid) await tellAboutPayment(tx, tell, paid, 'payment.paid', 'paidOnline', 'hirer');
+      })
         .catch((error) => console.error('[webhook] DB update failed:', describeForLog(error)));
     }
 
@@ -282,12 +293,14 @@ const confirmPayment = async (req, res) => {
       return refuse(res, 400, 'CONFIRM_ONLY_CASH');
     }
 
-    const payment = await Payment.confirmCash(found._id);
+    const payment = await saveAndTell(async (tx, tell) => {
+      const confirmed = await Payment.confirmCash(found._id, tx);
+      if (confirmed) await tellAboutPayment(tx, tell, confirmed, 'payment.confirmed', 'moneyConfirmed', 'worker');
+      return confirmed;
+    });
     if (!payment) {
       return refuse(res, 400, 'ALREADY_CONFIRMED');
     }
-
-    sendLive(payment.hirerId, 'paymentConfirmed', liveDetails(payment));
 
     return res.json({ success: true, message: 'Payment confirmed. Thank you!', data: payment });
   } catch (error) {

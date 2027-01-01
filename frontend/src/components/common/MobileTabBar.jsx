@@ -4,6 +4,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../context/AuthContext'
 import { useChoice } from '../../context/ChoiceContext'
+import { useUnread } from '../../hooks/queries'
+import CountBadge from './CountBadge'
 import { AddIcon, HomeIcon, JobIcon, MessageIcon, ProfileIcon, SearchIcon, SignInIcon } from './icons'
 
 const HOME = { to: '/', label: 'common.home', Icon: HomeIcon, match: [] }
@@ -19,6 +21,7 @@ export const useTabs = () => {
   const { isAuthenticated } = useAuth()
   const { choice, wantsWorker } = useChoice()
   const { pathname } = useLocation()
+  const unread = useUnread()
 
   const mine = wantsWorker
     ? { to: '/my-jobs', label: 'common.myJobs', Icon: JobIcon, match: ['/my-jobs'] }
@@ -36,6 +39,7 @@ export const useTabs = () => {
   return tabs.map((tab) => ({
     ...tab,
     label: t(tab.label),
+    count: tab === MESSAGES ? unread : 0,
     active: tab.to === pathname || tab.match.some((path) => pathname === path || pathname.startsWith(`${path}/`)),
   }))
 }
@@ -48,7 +52,7 @@ const MobileTabBar = () => {
       aria-label={t('common.mainMenu')}
       className="tab-bar fixed inset-x-0 bottom-0 z-50 flex h-[var(--tabbar-space)] items-stretch border-t border-gray-200 bg-white pb-safe dark:border-white/10 dark:bg-[#0b0e14] md:hidden no-select"
     >
-      {tabs.map(({ to, label, Icon, active, isMain }) => (
+      {tabs.map(({ to, label, Icon, active, isMain, count }) => (
         <Link
           key={to}
           to={to}
@@ -63,7 +67,10 @@ const MobileTabBar = () => {
               <Icon className="h-7 w-7" />
             </span>
           ) : (
-            <Icon className="h-6 w-6" />
+            <span className="relative">
+              <Icon className="h-6 w-6" />
+              <CountBadge count={count} className="absolute -right-3.5 -top-2" />
+            </span>
           )}
           <span className="relative whitespace-nowrap max-[380px]:tracking-tight">{label}</span>
         </Link>

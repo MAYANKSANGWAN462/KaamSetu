@@ -1,10 +1,8 @@
 // Purpose: My work: what I asked for, what I got, and the money. Also people who want to
 // talk to me without a job.
-import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { applicationService, paymentService } from '../services'
-import useLiveReload from '../hooks/useLiveReload'
+import { useMyWork } from '../hooks/queries'
 import { makeConversationId } from '../utils/conversationId'
 import { dayText, jobTitle, payText, placeText, rupees } from '../utils/words'
 import Page from '../components/common/Page'
@@ -63,33 +61,13 @@ const Work = ({ application, payment, reload }) => {
 
 const MyApplications = () => {
   const { t } = useTranslation()
-  const [mine, setMine] = useState(null)
-  const [error, setError] = useState(null)
-
-  const load = useCallback(async () => {
-    try {
-      const [applications, money] = await Promise.all([
-        applicationService.getMyApplications(),
-        paymentService.getMyPayments('worker'),
-      ])
-      setMine({
-        applications: applications.data,
-        payments: Object.fromEntries(money.data.map((payment) => [payment.applicationId, payment])),
-        total: money.confirmedTotal,
-      })
-      setError(null)
-    } catch (problem) {
-      setError(problem)
-    }
-  }, [])
-
-  useEffect(() => { load() }, [load])
-  useLiveReload(['applicationStatusUpdate', 'hirerContact', 'paymentLogged', 'jobCancelled'], load)
+  // A failed refresh leaves what is already on the screen
+  const { data: mine, error, isFetching, refetch } = useMyWork()
 
   return (
     <Page width="4xl" title={t('common.myWork')}>
       <h1 className="mb-4 text-3xl font-black text-title">{t('common.myWork')}</h1>
-      {!mine ? (error ? <Problem onRetry={load} error={error} fallback="jobs.myWorkNotLoaded" /> : <Waiting />) : (
+      {!mine ? (error && !isFetching ? <Problem onRetry={refetch} error={error} fallback="jobs.myWorkNotLoaded" /> : <Waiting />) : (
         <>
           {mine.total > 0 && (
             <p className="panel mb-5 flex items-center gap-4">
@@ -103,7 +81,7 @@ const MyApplications = () => {
           {mine.applications.length ? (
             <ul className="grid gap-4 sm:grid-cols-2">
               {mine.applications.map((application) => (application.jobId
-                ? <Work key={application._id} application={application} payment={mine.payments[application._id]} reload={load} />
+                ? <Work key={application._id} application={application} payment={mine.payments[application._id]} reload={refetch} />
                 : <Contact key={application._id} application={application} />))}
             </ul>
           ) : (

@@ -3,6 +3,7 @@ const router = express.Router();
 const {
   sendMessage,
   getConversation,
+  readConversation,
   getConversations,
   getUnreadCount,
   deleteMessage
@@ -19,6 +20,7 @@ router.post('/',              sendMessage);
 
 // Dynamic routes
 router.get('/:conversationId',    getConversation);
+router.patch('/:conversationId/read', readConversation);
 router.delete('/:messageId',      deleteMessage);
 
 module.exports = router;

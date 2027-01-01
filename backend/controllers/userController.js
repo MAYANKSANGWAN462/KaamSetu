@@ -6,6 +6,7 @@ const { hasInteraction } = require('../utils/interaction');
 const { readPosition } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
 const { refuse, sendError } = require('../utils/answers');
+const { tellProfileChanged } = require('../utils/notify');
 
 // GET /api/users — admin only
 const getAllUsers = async (req, res) => {
@@ -77,6 +78,7 @@ const updateUser = async (req, res) => {
     if (!updated) {
       return refuse(res, 404, 'USER_NOT_FOUND');
     }
+    await tellProfileChanged(updated._id);
     return res.json({ success: true, data: toAdminUser(updated) });
   } catch (error) {
     return sendError(res, 'updateUser', error);

@@ -3,9 +3,12 @@
  * messages, reviews or payments is closed instead: everything that identifies them goes, and
  * the history stays for the people they worked with.
  */
-const { db } = require('../db');
 const { isId } = require('../utils/ids');
 const { deletePictures } = require('../config/cloudinary');
+const { saveAndTell, tellProfileChanged } = require('../utils/notify');
+const { tellApplicationStatus, tellJobStatus } = require('../utils/workNews');
+const { lockApplication, setApplicationStatus } = require('./Application');
+const { lockJob, setJobStatus } = require('./Job');
 
 const CLOSED_NAME = 'Closed account';
 
@@ -30,7 +33,7 @@ async function hasHistory(id, tx) {
 /** Null when there is no such person, otherwise { closed }: true for closed, false for erased. */
 async function removePerson(id) {
   if (!isId(id)) return null;
-  const done = await db.transaction(async (tx) => {
+  const done = await saveAndTell(async (tx, tell) => {
     const person = await tx('users').where({ id }).whereNull('closed_at').forUpdate().first('id', 'profile_photo');
     if (!person) return null;
     const profile = await tx('worker_profiles').where({ user_id: id }).first('portfolio');
@@ -43,16 +46,23 @@ async function removePerson(id) {
 
     await tx('worker_profiles').where({ user_id: id }).delete();
     const unfinished = ['open', 'filled', 'in_progress'];
-    // Nobody may apply to, or accept, a person who is gone.
-    await tx('applications')
-      .where({ worker_id: id })
-      .where((q) =>
-        q.where({ status: 'pending' }).orWhere((w) =>
-          w.where({ status: 'accepted' }).whereIn('job_id', tx('jobs').select('id').whereIn('status', unfinished))
-        )
-      )
-      .update({ status: 'withdrawn' });
-    await tx('jobs').where({ hirer_id: id }).whereIn('status', unfinished).update({ status: 'cancelled' });
+    // Nobody may apply to, or accept, a person who is gone. The others hear about it.
+    const asked = await tx('applications').where({ worker_id: id }).whereIn('status', ['pending', 'accepted']).select('id', 'job_id');
+    for (const row of asked) {
+      const job = row.job_id ? await lockJob(row.job_id, tx, 'share') : null;
+      const application = await lockApplication(row.id, tx);
+      if (!application) continue; // the job was deleted in this moment
+      const isWaiting = application.status === 'pending';
+      if (isWaiting || (application.status === 'accepted' && unfinished.includes(job?.status))) {
+        await setApplicationStatus(application._id, 'withdrawn', tx);
+        await tellApplicationStatus(tx, tell, application, job, 'withdrawn');
+      }
+    }
+    for (const row of await tx('jobs').where({ hirer_id: id }).whereIn('status', unfinished).forUpdate().select('id')) {
+      await tellJobStatus(tx, tell, await lockJob(row.id, tx), 'cancelled');
+      await setJobStatus(row.id, 'cancelled', tx);
+    }
+    await tx('notifications').where({ user_id: id }).delete();
 
     await tx('users').where({ id }).update({
       name: CLOSED_NAME,
@@ -76,6 +86,7 @@ async function removePerson(id) {
     return { closed: true, pictures };
   });
   if (!done) return null;
+  await tellProfileChanged(id);
   await deletePictures(done.pictures);
   return { closed: done.closed };
 }

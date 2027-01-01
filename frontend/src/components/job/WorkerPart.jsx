@@ -84,7 +84,7 @@ const WorkerPart = ({ job, application, payment, reload }) => {
         ? <GotMoney payment={payment} hirerName={name} onConfirmed={reload} />
         : <p className="text-base text-title">{t(job.status === 'cancelled' ? 'jobs.theyClosed' : NEXT[status], { name })}</p>}
       <div className="flex flex-wrap gap-3">
-        <Link to={`/messages/${makeConversationId(user._id, hirer._id)}`} className="btn btn-main flex-1 whitespace-nowrap">
+        <Link to={`/messages/${makeConversationId(user._id, hirer._id)}`} className="btn btn-main flex-1 [overflow-wrap:anywhere]">
           <MessageIcon className="h-5 w-5" /> {t('common.talkTo', { name: name.split(' ')[0] })}
         </Link>
         {hirer.phone && <a href={`tel:${hirer.phone}`} className="btn btn-plain flex-1 whitespace-nowrap"><PhoneIcon className="h-5 w-5 text-brand" /> {t('common.call')}</a>}

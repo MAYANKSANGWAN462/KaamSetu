@@ -6,6 +6,7 @@ const { toPublicUser } = require('../utils/sanitizeUser');
 const { readPlace, readPosition, readCity } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
 const { refuse, sendError } = require('../utils/answers');
+const { tellProfileChanged } = require('../utils/notify');
 const { uploadBufferToCloudinary, deletePictures, isConfigured } = require('../config/cloudinary');
 
 /* ─── Helpers ─────────────────────────────────────────────── */
@@ -148,6 +149,7 @@ const createWorkerProfile = async (req, res) => {
       }
       const created = await Worker.createProfile(userId, { ...always, ...texts });
       if (created) {
+        await tellProfileChanged(userId);
         return res.status(201).json({
           success: true,
           message: 'Profile created successfully',
@@ -159,11 +161,9 @@ const createWorkerProfile = async (req, res) => {
 
     const sent = { skills: Array.isArray(skills), bio: bio != null || description != null };
     const filled = Object.fromEntries(Object.entries(texts).filter(([name, value]) => value.length || sent[name]));
-    return res.json({
-      success: true,
-      message: 'Profile updated successfully',
-      data: await Worker.updateProfile(userId, { ...always, ...filled })
-    });
+    const updated = await Worker.updateProfile(userId, { ...always, ...filled });
+    await tellProfileChanged(userId);
+    return res.json({ success: true, message: 'Profile updated successfully', data: updated });
   } catch (error) {
     return sendError(res, 'createWorkerProfile', error);
   }
@@ -201,6 +201,7 @@ const updateAvailability = async (req, res) => {
     if (!profile) {
       return refuse(res, 404, 'WORK_DETAILS_FIRST');
     }
+    await tellProfileChanged(req.user._id);
 
     return res.json({
       success: true,
@@ -244,6 +245,7 @@ const uploadPortfolio = async (req, res) => {
     }
 
     const { portfolio } = await Worker.addPictures(req.user._id, uploadedUrls);
+    await tellProfileChanged(req.user._id);
 
     return res.json({
       success: true,
@@ -274,6 +276,7 @@ const deletePortfolioImage = async (req, res) => {
       return refuse(res, 404, 'PHOTO_NOT_IN_PORTFOLIO');
     }
     await deletePictures([url]);
+    await tellProfileChanged(req.user._id);
 
     return res.json({
       success: true,

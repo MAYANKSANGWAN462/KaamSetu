@@ -1,9 +1,7 @@
 // Purpose: The jobs I posted. Everything about one job happens on its own page.
-import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { jobService } from '../services'
-import useLiveReload from '../hooks/useLiveReload'
+import { useMyJobs } from '../hooks/queries'
 import { dayText, jobTitle, payText } from '../utils/words'
 import Page from '../components/common/Page'
 import { Nothing, Problem, Waiting } from '../components/common/Notice'
@@ -12,25 +10,13 @@ import { AddIcon, JobIcon, NextIcon, categoryIcon } from '../components/common/i
 
 const MyJobs = () => {
   const { t } = useTranslation()
-  const [jobs, setJobs] = useState(null)
-  const [error, setError] = useState(null)
-
-  const load = useCallback(async () => {
-    try {
-      setJobs((await jobService.getMyJobs()).data)
-      setError(null)
-    } catch (problem) {
-      setError(problem)
-    }
-  }, [])
-
-  useEffect(() => { load() }, [load])
-  useLiveReload(['newApplication', 'applicationWithdrawn'], load)
+  // A failed refresh leaves what is already on the screen
+  const { data: jobs, error, isFetching, refetch } = useMyJobs()
 
   return (
     <Page width="4xl" title={t('common.myJobs')}>
       <h1 className="mb-4 text-3xl font-black text-title">{t('common.myJobs')}</h1>
-      {!jobs ? (error ? <Problem onRetry={load} error={error} fallback="jobs.myJobsNotLoaded" /> : <Waiting />) : !jobs.length ? (
+      {!jobs ? (error && !isFetching ? <Problem onRetry={refetch} error={error} fallback="jobs.myJobsNotLoaded" /> : <Waiting />) : !jobs.length ? (
         <Nothing Icon={JobIcon} title={t('jobs.noJobsYet')} to="/post-job" action={t('common.postJob')}>{t('jobs.noJobsYetText')}</Nothing>
       ) : (
         <>

@@ -8,7 +8,9 @@ const { signToken } = require('../utils/generateToken');
 const { passwordMatches } = require('../utils/password');
 const { toAdminUser } = require('../utils/sanitizeUser');
 const { readPage, totalPages } = require('../utils/paging');
-const { refuse, sendError } = require('../utils/answers');
+const { Refusal, refuse, sendError } = require('../utils/answers');
+const { saveAndTell, tellProfileChanged } = require('../utils/notify');
+const { tellApplicationStatus, tellJobStatus } = require('../utils/workNews');
 
 /** One page of a list, as every admin table reads it. */
 const sendPage = (res, data, total, { page, limit }) =>
@@ -177,6 +179,7 @@ const setUserStatus = async (req, res) => {
     const found = await User.findUserById(req.params.id);
     const user = found && (await User.updateUser(found._id, { isActive }));
     if (!user) return refuse(res, 404, 'USER_NOT_FOUND');
+    await tellProfileChanged(user._id);
 
     return res.json({
       success: true,
@@ -218,11 +221,14 @@ const moderateJob = async (req, res) => {
     if (!validStatuses.includes(status)) {
       return refuse(res, 400, 'STATUS_NOT_ONE_OF', { valid: validStatuses.join(', ') });
     }
-    const job = await Job.findJobById(req.params.id);
-    if (!job) return refuse(res, 404, 'JOB_NOT_FOUND');
-
-    await Job.setJobStatus(job._id, status);
-    return res.json({ success: true, message: `Job status set to ${status}`, data: { _id: job._id, status } });
+    const jobId = await saveAndTell(async (tx, tell) => {
+      const job = await Job.lockJob(req.params.id, tx);
+      if (!job) throw new Refusal(404, 'JOB_NOT_FOUND');
+      await Job.setJobStatus(job._id, status, tx);
+      await tellJobStatus(tx, tell, job, status);
+      return job._id;
+    });
+    return res.json({ success: true, message: `Job status set to ${status}`, data: { _id: jobId, status } });
   } catch (error) {
     return sendError(res, 'moderateJob', error);
   }
@@ -254,8 +260,16 @@ const moderateApplication = async (req, res) => {
     if (!validStatuses.includes(status)) {
       return refuse(res, 400, 'STATUS_NOT_ONE_OF', { valid: validStatuses.join(', ') });
     }
-    const application = await Application.setApplicationStatus(req.params.id, status);
-    if (!application) return refuse(res, 404, 'APPLICATION_NOT_FOUND');
+    const found = await Application.findApplicationById(req.params.id);
+    if (!found) return refuse(res, 404, 'APPLICATION_NOT_FOUND');
+    const application = await saveAndTell(async (tx, tell) => {
+      const job = found.jobId ? await Job.lockJob(found.jobId, tx, 'share') : null;
+      const current = await Application.lockApplication(found._id, tx);
+      if (!current) throw new Refusal(404, 'APPLICATION_NOT_FOUND');
+      const changed = await Application.setApplicationStatus(current._id, status, tx);
+      await tellApplicationStatus(tx, tell, current, job, status);
+      return changed;
+    });
 
     return res.json({ success: true, message: `Application status set to ${status}`, data: application });
   } catch (error) {

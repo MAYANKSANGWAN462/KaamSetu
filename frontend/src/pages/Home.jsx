@@ -1,13 +1,14 @@
 // Purpose: The first screen. Before a choice: two large picture cards. After it: the one
 // thing that needs attention and four large buttons.
-import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useMutation } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useChoice } from '../context/ChoiceContext'
-import { homeService, workerService } from '../services'
-import useLiveReload from '../hooks/useLiveReload'
+import { keys, useHome } from '../hooks/queries'
+import { workerService } from '../services'
+import queryClient from '../services/queryClient'
 import { errorText } from '../utils/errors'
 import { jobTitle, rupees } from '../utils/words'
 import Page, { PageWidth } from '../components/common/Page'
@@ -126,30 +127,33 @@ const Attention = ({ found }) => {
 
 /* ── "I am free for work" ──────────────────────────────── */
 
-const FreeSwitch = ({ isFree, onChange }) => {
+const FreeSwitch = ({ isFree, userId }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [saving, setSaving] = useState(false)
   const hasDetails = isFree !== null
+  const queryKey = keys.home('worker', userId)
+  const show = (next) => queryClient.setQueryData(queryKey, (home) => home && { ...home, isFree: next })
 
-  const change = async () => {
-    if (!hasDetails) return navigate('/worker/setup')
-    setSaving(true)
-    try {
-      await workerService.updateAvailability(!isFree)
-      onChange(!isFree)
-    } catch (error) {
+  // It moves at once, and goes back when the server could not save it
+  const { mutate, isPending } = useMutation({
+    mutationFn: (next) => workerService.updateAvailability(next),
+    onMutate: async (next) => {
+      await queryClient.cancelQueries({ queryKey })
+      show(next)
+    },
+    onError: (error, next) => {
+      show(!next)
       toast.error(errorText(error))
-    }
-    return setSaving(false)
-  }
+    },
+  })
+  const change = () => (hasDetails ? mutate(!isFree) : navigate('/worker/setup'))
 
   return (
     <button
       type="button"
       role="switch"
       aria-checked={Boolean(isFree)}
-      disabled={saving}
+      disabled={isPending}
       onClick={change}
       className="panel flex min-h-20 w-full items-center gap-4 text-left"
     >
@@ -190,22 +194,8 @@ const BUTTONS = {
 const Start = ({ choice }) => {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const [home, setHome] = useState(null)
-  const userId = user?._id
-
-  // The four buttons work without this answer, so nobody waits for it.
-  const load = useCallback(async () => {
-    if (!userId) return setHome(null)
-    try {
-      setHome(await homeService.getHome(choice))
-    } catch (error) {
-      console.error('[Home] not loaded:', error)
-    }
-    return undefined
-  }, [userId, choice])
-
-  useEffect(() => { load() }, [load])
-  useLiveReload(['newApplication', 'applicationStatusUpdate', 'applicationWithdrawn', 'newMessage', 'paymentLogged', 'jobCancelled'], load)
+  // The four buttons work without this answer, so nobody waits for it, and a failure stays quiet
+  const { data: home } = useHome(choice)
 
   return (
     <Page width="2xl" title={t('common.home')}>
@@ -219,7 +209,7 @@ const Start = ({ choice }) => {
       <div className="space-y-4">
         <Attention found={home?.attention} />
         {home && choice === 'worker' && (
-          <FreeSwitch isFree={home.isFree} onChange={(isFree) => setHome((before) => ({ ...before, isFree }))} />
+          <FreeSwitch isFree={home.isFree} userId={user?._id} />
         )}
         <div className="grid grid-cols-2 gap-4">
           {BUTTONS[choice].map(({ to, label, Icon, isMain }) => (

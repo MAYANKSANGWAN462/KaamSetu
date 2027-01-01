@@ -8,7 +8,7 @@
 import { createElement } from 'react'
 import {
   FaAlignLeft, FaArrowDown, FaArrowLeft, FaArrowRight, FaBaby, FaBan, FaBell, FaBlender,
-  FaBolt, FaBriefcase, FaBroom, FaCalendarDays, FaCamera, FaCar, FaCheck,
+  FaBolt, FaBriefcase, FaBroom, FaCalendarDays, FaCamera, FaCar, FaCheck, FaCheckDouble,
   FaChevronDown, FaChevronRight, FaCircleCheck, FaCircleExclamation, FaCircleNotch,
   FaCirclePause, FaCirclePlay, FaCircleXmark, FaCity, FaClipboardList, FaClock,
   FaCloudArrowUp, FaCommentDots, FaCow, FaDolly, FaDroplet, FaEnvelope, FaEye, FaEyeSlash,
@@ -19,7 +19,7 @@ import {
   FaRightFromBracket, FaRightToBracket, FaRotateRight, FaScrewdriverWrench, FaSeedling,
   FaShieldHalved, FaSnowflake, FaSprayCan, FaStar, FaSun, FaTableCellsLarge, FaTag,
   FaTrashCan, FaTree, FaTriangleExclamation, FaTrophy, FaTrowelBricks, FaUser, FaUserCheck,
-  FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaVideo, FaVolumeHigh, FaCircleStop, FaMinus, FaLocationCrosshairs, FaWheatAwn, FaWrench, FaXmark,
+  FaUserPlus, FaUserShield, FaUserTie, FaUsers, FaVideo, FaVolumeHigh, FaCircleStop, FaMinus, FaPlugCircleXmark, FaLocationCrosshairs, FaWheatAwn, FaWrench, FaXmark,
 } from 'react-icons/fa6'
 
 // There is always a word beside an icon, so screen readers skip the picture.
@@ -67,6 +67,9 @@ export const LanguageIcon = icon(FaLanguage)
 
 // How something stands
 export const CheckIcon = icon(FaCheck)
+export const SentIcon = CheckIcon
+export const SeenIcon = icon(FaCheckDouble)
+export const NoInternetIcon = icon(FaPlugCircleXmark)
 export const DoneIcon = icon(FaCircleCheck)
 export const RefusedIcon = icon(FaCircleXmark)
 export const CancelledIcon = icon(FaBan)

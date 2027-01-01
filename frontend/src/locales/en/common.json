@@ -88,5 +88,6 @@
   "newest": "Newest",
   "listNotLoaded": "The list did not load. Please try again.",
   "lookTomorrow": "Please look again tomorrow, or choose another kind of work.",
-  "rupees": "{{amount}} rupees"
+  "rupees": "{{amount}} rupees",
+  "noInternet": "No internet. We will try again."
 }

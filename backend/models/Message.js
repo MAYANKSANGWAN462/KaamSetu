@@ -4,7 +4,7 @@ const { rename, joined, part } = require('../db/rows');
 const { isId } = require('../utils/ids');
 const { toUser } = require('./User');
 
-const ALL = ['id', 'conversation_id', 'sender_id', 'receiver_id', 'content', 'is_read', 'created_at', 'updated_at'];
+const ALL = ['id', 'conversation_id', 'sender_id', 'receiver_id', 'content', 'is_read', 'client_id', 'created_at', 'updated_at'];
 
 const NAMES = {
   id: '_id',
@@ -21,14 +21,15 @@ const NAMES = {
 function toMessage(row) {
   if (!row) return null;
   const message = rename(row, NAMES);
+  if (row.client_id) message.clientId = row.client_id; // lets the website recognise what it just sent
   const [sender, receiver] = [part(row, 'sender'), part(row, 'receiver')];
   if (sender) message.senderId = toUser(sender);
   if (receiver) message.receiverId = toUser(receiver);
   return message;
 }
 
-const withPeople = () =>
-  db('messages')
+const withPeople = (conn = db) =>
+  conn('messages')
     .join('users as sender', 'sender.id', 'messages.sender_id')
     .join('users as receiver', 'receiver.id', 'messages.receiver_id')
     .select(
@@ -37,16 +38,21 @@ const withPeople = () =>
       ...joined('receiver', ['id', 'name', 'profile_photo'])
     );
 
-async function createMessage(senderId, receiverId, content) {
-  const [{ id }] = await db('messages')
-    .insert({ sender_id: senderId, receiver_id: receiverId, content })
-    .returning('id');
-  return toMessage(await withPeople().where('messages.id', id).first());
+/**
+ * clientId is the sender's own ID. Sent a second time, because the first answer got lost, the
+ * message is there already: isNew is false then.
+ */
+async function createMessage({ senderId, receiverId, content, clientId = null }, tx) {
+  const query = tx('messages').insert({ sender_id: senderId, receiver_id: receiverId, content, client_id: clientId });
+  if (clientId) query.onConflict(tx.raw('(sender_id, client_id) WHERE client_id IS NOT NULL')).ignore();
+  const [created] = await query.returning('id');
+  const where = created ? { 'messages.id': created.id } : { 'messages.sender_id': senderId, 'messages.client_id': clientId };
+  return { message: toMessage(await withPeople(tx).where(where).first()), isNew: Boolean(created) };
 }
 
 const findMessageById = async (id) => (isId(id) ? toMessage(await db('messages').where({ id }).first(ALL)) : null);
 
-const deleteMessage = (id) => db('messages').where({ id }).delete();
+const deleteMessage = (id, tx) => tx('messages').where({ id }).delete();
 
 /** One page of a chat, newest first. */
 async function listMessages(conversationId, { limit, offset }) {
@@ -58,8 +64,15 @@ async function listMessages(conversationId, { limit, offset }) {
   return rows.map(toMessage);
 }
 
-const markChatRead = (conversationId, readerId) =>
-  db('messages').where({ conversation_id: conversationId, receiver_id: readerId, is_read: false }).update({ is_read: true });
+/** Up to the last message the reader has on the screen. Returns how many were unread until now. */
+const markChatRead = (conversationId, readerId, lastMessageId, tx) =>
+  tx('messages')
+    .where({ conversation_id: conversationId, receiver_id: readerId, is_read: false })
+    .whereRaw(
+      '(created_at, id) <= (SELECT last.created_at, last.id FROM messages AS last WHERE last.id = ? AND last.conversation_id = ?)',
+      [lastMessageId, conversationId]
+    )
+    .update({ is_read: true });
 
 const countUnread = async (userId) =>
   (await db('messages').where({ receiver_id: userId, is_read: false }).count())[0].count;

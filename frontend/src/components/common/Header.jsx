@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import CountBadge from './CountBadge'
 import LanguageSwitcher from './LanguageSwitcher'
 import { useAuth } from '../../context/AuthContext'
 import { useTabs } from './MobileTabBar'
@@ -35,12 +36,12 @@ const Header = () => {
         </Link>
 
         <nav aria-label={t('common.mainMenu')} className="ml-4 hidden items-center gap-1 md:flex lg:ml-8">
-          {tabs.map(({ to, label, active, isMain }) => (
+          {tabs.map(({ to, label, active, isMain, count }) => (
             <Link
               key={to}
               to={to}
               aria-current={active ? 'page' : undefined}
-              className={`flex min-h-12 items-center whitespace-nowrap rounded-xl px-2.5 text-base font-semibold lg:px-4 ${
+              className={`flex min-h-12 items-center gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-base font-semibold lg:px-4 ${
                 isMain
                   ? 'bg-gradient-to-br from-[#a8601f] to-[#8a4b16] text-white'
                   : active
@@ -49,6 +50,7 @@ const Header = () => {
               }`}
             >
               {label}
+              <CountBadge count={count} />
             </Link>
           ))}
         </nav>

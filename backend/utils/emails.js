@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const nodemailer = require('nodemailer');
 const { LANGUAGES } = require('../constants/languages');
+const { websiteAddresses } = require('../config/website');
 
 const TEXTS = Object.fromEntries(
   LANGUAGES.map((code) => [code, path.join(__dirname, '../locales', code, 'emails.json')])
@@ -16,9 +17,8 @@ const TEXTS = Object.fromEntries(
 
 const canSendEmail = () => Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
 
-/** The address of the website. FRONTEND_URL may hold several, and the first one is the main one. */
-const siteAddress = () =>
-  (process.env.FRONTEND_URL || 'http://localhost:3000').split(',')[0].trim().replace(/\/$/, '');
+/** The address that links in emails begin with. */
+const siteAddress = () => websiteAddresses()[0];
 
 /** `kind` is a part of emails.json: a title, what to do, the button with the link, and notes. */
 async function sendEmail(kind, { email, language }, link) {

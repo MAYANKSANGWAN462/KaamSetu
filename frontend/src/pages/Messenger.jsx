@@ -1,22 +1,28 @@
 // Purpose: WhatsApp/Instagram-style two-pane messenger — conversation list (left)
-// + chat window with a fixed input (right). One authenticated socket (SocketContext)
-// drives real-time delivery, typing, and read state. The page itself never scrolls: the
+// + chat window with a fixed input (right). Messages and read marks come from hooks/queries.js
+// and stay current by themselves. What is still on its way is in services/outbox.js. The page
+// itself never scrolls: the
 // list and the messages each scroll on their own (see data-shell in styles/index.css).
 // Switching chats does not load this screen again, so everything here depends on
 // conversationId.
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import toast from 'react-hot-toast'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
-import { messageService, userService } from '../services'
+import { useChat, useChats, usePerson } from '../hooks/queries'
+import useOutbox from '../hooks/useOutbox'
+import { messageService } from '../services'
+import outbox from '../services/outbox'
+import queryClient from '../services/queryClient'
 import usePageTitle from '../hooks/usePageTitle'
 import useVisibleHeight from '../hooks/useVisibleHeight'
-import { errorText } from '../utils/errors'
 import { chatDayText, timeText } from '../utils/format'
-import { BackIcon, LoadingIcon, MessageIcon, ScrollDownIcon, SearchIcon, SendIcon } from '../components/common/icons'
+import AskOld from '../components/messages/AskOld'
+import MessageState from '../components/messages/MessageState'
+import { Problem } from '../components/common/Notice'
+import { BackIcon, MessageIcon, ScrollDownIcon, SearchIcon, SendIcon } from '../components/common/icons'
 
 /* ── helpers ────────────────────────────────────────────── */
 
@@ -44,7 +50,7 @@ const groupByDate = (messages) => {
 }
 
 const Avatar = ({ photo, name, size = 'md' }) => {
-  const s = size === 'lg' ? 'w-10 h-10 text-sm' : 'w-12 h-12 text-lg'
+  const s = size === 'lg' ? 'w-10 h-10 flex-shrink-0 text-sm' : 'w-12 h-12 flex-shrink-0 text-lg'
   const initial = (name || 'U')[0].toUpperCase()
   return photo ? (
     <img src={photo} alt={name} className={`${s} rounded-2xl object-cover border-2 border-[#e6e8ec] dark:border-white/10`} />
@@ -62,6 +68,9 @@ const BOX_MAX_PX = LINE_PX * 4 + 26
 // Closer to the newest message than this counts as reading the newest message
 const NEAR_END_PX = 80
 
+// "Is typing" shows for 2.5 seconds on the other side, so this often is enough
+const TYPING_EVERY_MS = 2000
+
 /* ── component ──────────────────────────────────────────── */
 
 const Messenger = () => {
@@ -72,15 +81,7 @@ const Messenger = () => {
   const socket = useSocket()
   const navigate = useNavigate()
 
-  const [conversations, setConversations] = useState([])
-  const [loadingConvs, setLoadingConvs] = useState(true)
   const [search, setSearch] = useState('')
-
-  const [messages, setMessages] = useState([])
-  const [loadedChat, setLoadedChat] = useState(null) // the chat `messages` belongs to
-  const [otherUser, setOtherUser] = useState(null)
-  const [drafts, setDrafts] = useState({}) // unsent text of each chat
-  const [sending, setSending] = useState(false)
   const [peerTyping, setPeerTyping] = useState(false)
   const [hasNew, setHasNew] = useState(false) // a message arrived below while reading older ones
 
@@ -88,15 +89,33 @@ const Messenger = () => {
   const boxRef = useRef(null)
   const atEnd = useRef(true)
   const typingTimer = useRef(null)
-
-  const loadingMsgs = Boolean(conversationId) && loadedChat !== conversationId
-  const input = drafts[conversationId] || ''
-  const setInput = (text) => setDrafts((prev) => ({ ...prev, [conversationId]: text }))
+  const typingSentAt = useRef(0)
+  const seenUpTo = useRef(null) // the last message I told the server I have seen
 
   const myId = String(user?._id || '')
   const otherUserId = conversationId
     ? conversationId.split('_').find((id) => id !== myId)
     : null
+
+  /* ── what the server knows, and what is still on its way ── */
+  const chats = useChats()
+  const chat = useChat(conversationId)
+  const { data: otherUser } = usePerson(otherUserId)
+  const { messages: unsent, drafts } = useOutbox()
+
+  const conversations = chats.data || []
+  const loadingMsgs = Boolean(conversationId) && !chat.data && !(chat.error && !chat.isFetching)
+  const input = drafts[conversationId] || ''
+  const setInput = (text) => outbox.setDraft(conversationId, text)
+
+  const messages = useMemo(() => {
+    const saved = chat.data || []
+    const arrived = new Set(saved.map((m) => m.clientId))
+    const onTheWay = unsent
+      .filter((m) => m.conversationId === conversationId && !arrived.has(m.clientId))
+      .map((m) => ({ ...m, _id: m.clientId, senderId: myId }))
+    return [...saved, ...onTheWay]
+  }, [chat.data, unsent, conversationId, myId])
 
   /* ── screen: fill it exactly, above the keyboard; an open chat gets all of a phone ── */
   useVisibleHeight()
@@ -105,95 +124,46 @@ const Messenger = () => {
     return () => { delete document.documentElement.dataset.shell }
   }, [conversationId])
 
-  /* ── conversation list ── */
-  const fetchConversations = useCallback(async () => {
-    try {
-      const res = await messageService.getConversations()
-      setConversations(Array.isArray(res) ? res : res?.data || [])
-    } catch {
-      setConversations([])
-    } finally {
-      setLoadingConvs(false)
-    }
-  }, [])
-
-  useEffect(() => { fetchConversations() }, [fetchConversations])
-
-  /* ── active conversation: history + peer ── */
   useEffect(() => {
-    if (!conversationId || !otherUserId) {
-      setMessages([])
-      setOtherUser(null)
-      setLoadedChat(null)
-      return
-    }
-    let cancelled = false
     setPeerTyping(false)
     setHasNew(false)
+    seenUpTo.current = null
+  }, [conversationId])
 
-    ;(async () => {
-      try {
-        const [msgRes, userRes] = await Promise.all([
-          messageService.getMessages(conversationId),
-          userService.getUserById(otherUserId),
-        ])
-        if (cancelled) return
-        setMessages(msgRes?.data?.messages || msgRes?.messages || [])
-        setOtherUser(userRes?.data || userRes || null)
-        // Opening a thread clears its unread badge in the list.
-        setConversations((prev) =>
-          prev.map((c) => (c.conversationId === conversationId ? { ...c, unreadCount: 0 } : c)))
-      } catch {
-        if (!cancelled) { setMessages([]); setOtherUser(null) }
-      } finally {
-        if (!cancelled) setLoadedChat(conversationId)
-      }
-    })()
-
-    return () => { cancelled = true }
-  }, [conversationId, otherUserId])
-
-  /* ── socket: join active room + live events ── */
+  /* ── "is typing" ── */
   useEffect(() => {
-    if (!socket) return
-
-    const onReceive = (payload) => {
-      if (payload?.conversationId !== conversationId) return
-      if (senderIdOf(payload) === myId) return
-      if (!atEnd.current) setHasNew(true)
-      setMessages((prev) => [...prev, {
-        _id: payload.messageId || `rx-${Date.now()}`,
-        content: payload.content,
-        senderId: payload.senderId,
-        createdAt: payload.createdAt || new Date().toISOString(),
-        isRead: false,
-      }])
-    }
-
+    if (!socket) return undefined
     const onTyping = ({ userId, isTyping }) => {
-      if (String(userId) === myId) return
-      if (otherUserId && String(userId) !== String(otherUserId)) return
+      if (userId !== otherUserId) return
       setPeerTyping(Boolean(isTyping))
       clearTimeout(typingTimer.current)
       if (isTyping) typingTimer.current = setTimeout(() => setPeerTyping(false), 2500)
     }
-
-    // A message in any conversation refreshes the list previews/unread counts.
-    const onNewMessage = () => { fetchConversations() }
-
-    socket.on('receiveMessage', onReceive)
     socket.on('userTyping', onTyping)
-    socket.on('newMessage', onNewMessage)
+    return () => socket.off('userTyping', onTyping)
+  }, [socket, otherUserId])
 
-    if (conversationId) socket.emit('joinConversation', conversationId)
-
-    return () => {
-      socket.off('receiveMessage', onReceive)
-      socket.off('userTyping', onTyping)
-      socket.off('newMessage', onNewMessage)
-      if (conversationId) socket.emit('leaveConversation', conversationId)
+  /* ── seen: only when this chat is really in front of the person, at its newest message ── */
+  const tellSeen = async () => {
+    const last = chat.data?.at(-1)
+    if (!last || !atEnd.current || document.visibilityState !== 'visible' || seenUpTo.current === last._id) return
+    if (!chat.data.some((m) => !m.isRead && senderIdOf(m) !== myId)) return
+    seenUpTo.current = last._id
+    try {
+      await messageService.markSeen(conversationId, last._id)
+      // Without the live connection nobody tells this screen
+      if (!socket?.connected) queryClient.invalidateQueries()
+    } catch {
+      seenUpTo.current = null // the next message, or coming back to the tab, tries again
     }
-  }, [socket, conversationId, otherUserId, myId, fetchConversations])
+  }
+  const tellSeenRef = useRef(tellSeen)
+  tellSeenRef.current = tellSeen
+  useEffect(() => {
+    const again = () => tellSeenRef.current()
+    document.addEventListener('visibilitychange', again)
+    return () => document.removeEventListener('visibilitychange', again)
+  }, [])
 
   /* ── scrolling: only the message list moves, never the page ── */
   const showNewest = (behavior = 'instant') => {
@@ -203,7 +173,10 @@ const Messenger = () => {
   const handleListScroll = () => {
     const list = listRef.current
     atEnd.current = list.scrollHeight - list.scrollTop - list.clientHeight < NEAR_END_PX
-    if (atEnd.current) setHasNew(false)
+    if (atEnd.current) {
+      setHasNew(false)
+      tellSeen()
+    }
   }
 
   // A chat that was just opened starts at the newest message
@@ -214,9 +187,16 @@ const Messenger = () => {
   }, [conversationId, loadingMsgs])
 
   // Follow new messages, but leave a person who is reading older ones where they are
+  const newestRef = useRef({})
   useLayoutEffect(() => {
+    const last = messages.at(-1)
+    const before = newestRef.current
+    newestRef.current = { chat: conversationId, id: last?._id }
     if (atEnd.current) showNewest()
-  }, [messages, peerTyping])
+    else if (before.chat === conversationId && before.id !== last?._id && senderIdOf(last) !== myId) setHasNew(true)
+  }, [messages, peerTyping]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { tellSeenRef.current() }, [chat.data])
 
   // The list gets shorter when the keyboard opens or the text box grows
   useEffect(() => {
@@ -237,38 +217,19 @@ const Messenger = () => {
   }, [input, conversationId])
 
   /* ── send ── */
-  const handleSend = async () => {
-    const text = input.trim()
-    if (!text || sending || !otherUserId) return
-    setInput('')
-    setSending(true)
-    const optimistic = {
-      _id: `opt-${Date.now()}`,
-      content: text,
-      senderId: myId,
-      createdAt: new Date().toISOString(),
-      optimistic: true,
-    }
+  const handleSend = () => {
+    const content = input.trim()
+    if (!content || !otherUserId) return
     atEnd.current = true // my own message is always shown
-    setMessages((prev) => [...prev, optimistic])
-    try {
-      const res = await messageService.sendMessage(otherUserId, text)
-      const sent = res?.data || res
-      setMessages((prev) => prev.map((m) => (m._id === optimistic._id ? sent : m)))
-      fetchConversations()
-    } catch (err) {
-      setMessages((prev) => prev.filter((m) => m._id !== optimistic._id))
-      toast.error(errorText(err, 'messages.notSent'))
-    } finally {
-      setSending(false)
-    }
+    setInput('')
+    outbox.send({ conversationId, receiverId: otherUserId, content })
   }
 
   const handleInputChange = (e) => {
     setInput(e.target.value)
-    if (socket && otherUserId) {
-      socket.emit('typing', { receiverId: otherUserId, isTyping: true })
-    }
+    if (!socket?.connected || !otherUserId || Date.now() - typingSentAt.current < TYPING_EVERY_MS) return
+    typingSentAt.current = Date.now()
+    socket.emit('typing', { receiverId: otherUserId, isTyping: true })
   }
 
   const handleKeyDown = (e) => {
@@ -284,10 +245,8 @@ const Messenger = () => {
   const filteredConvs = conversations.filter(
     (c) => !search || c.name?.toLowerCase().includes(search.toLowerCase()))
 
-  // Until the chat has loaded, the list already knows who it is with
-  const other = loadingMsgs
-    ? conversations.find((c) => c.conversationId === conversationId)
-    : otherUser
+  // Until the person has loaded, the list already knows who it is with
+  const other = otherUser || conversations.find((c) => c.conversationId === conversationId)
   const otherName = other?.name || t('messages.chat')
   const otherPhoto = other?.profilePhoto
   const grouped = groupByDate(messages)
@@ -319,7 +278,9 @@ const Messenger = () => {
         </div>
 
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-          {loadingConvs ? (
+          {!chats.data && chats.error && !chats.isFetching ? (
+            <div className="p-3"><Problem error={chats.error} fallback="messages.notLoaded" onRetry={chats.refetch} /></div>
+          ) : !chats.data ? (
             <div className="p-3 space-y-2">
               {[...Array(6)].map((_, i) => (
                 <div key={i} className="flex items-center gap-3 px-2 py-3 animate-pulse">
@@ -430,6 +391,8 @@ const Messenger = () => {
                     </div>
                   ))}
                 </div>
+              ) : !chat.data && messages.length === 0 ? (
+                <Problem error={chat.error} fallback="messages.notLoaded" onRetry={chat.refetch} />
               ) : messages.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full text-center">
                   <div className="w-16 h-16 rounded-3xl bg-[#f6f7f9] dark:bg-white/[0.04] border border-[#e6e8ec] dark:border-white/10 flex items-center justify-center mb-3"><MessageIcon className="w-7 h-7 text-brand" /></div>
@@ -447,25 +410,29 @@ const Messenger = () => {
                     <div className="space-y-1.5">
                       {msgs.map((msg) => {
                         const isMe = senderIdOf(msg) === myId
+                        const state = msg.status || (msg.isRead ? 'seen' : 'sent')
                         return (
                           <motion.div
-                            key={msg._id}
+                            key={msg.clientId || msg._id}
                             initial={{ opacity: 0, y: 6 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.2 }}
                             className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}
                           >
                             <div className="max-w-[80%] min-w-0">
-                              <div className={`px-4 py-2.5 rounded-2xl text-base leading-normal whitespace-pre-wrap [overflow-wrap:anywhere] ${
+                              <div className={`w-fit max-w-full px-4 py-2.5 rounded-2xl text-base leading-normal whitespace-pre-wrap [overflow-wrap:anywhere] ${
                                 isMe
-                                  ? 'bg-gradient-to-br from-[#a8601f] to-[#8a4b16] text-white rounded-br-sm shadow-sm'
+                                  ? 'ml-auto bg-gradient-to-br from-[#a8601f] to-[#8a4b16] text-white rounded-br-sm shadow-sm'
                                   : 'bg-white dark:bg-white/[0.07] border border-[#e6e8ec] dark:border-white/10 text-gray-800 dark:text-gray-200 rounded-bl-sm shadow-sm'
-                              } ${msg.optimistic ? 'opacity-70' : ''}`}>
+                              } ${msg.status ? 'opacity-80' : ''}`}>
                                 {contentOf(msg)}
                               </div>
-                              <p className={`text-sm text-gray-600 dark:text-gray-400 mt-1 ${isMe ? 'text-right' : 'text-left'}`}>
-                                {msg.createdAt && timeText(msg.createdAt)}
-                              </p>
+                              {state === 'ask' ? <AskOld message={msg} /> : (
+                                <p className={`mt-1 flex flex-wrap items-center gap-x-3 text-sm text-gray-600 dark:text-gray-400 ${isMe ? 'justify-end' : ''}`}>
+                                  <span>{timeText(msg.createdAt)}</span>
+                                  {isMe && <MessageState state={state} />}
+                                </p>
+                              )}
                             </div>
                           </motion.div>
                         )
@@ -520,14 +487,10 @@ const Messenger = () => {
                   whileTap={{ scale: 0.93 }}
                   onMouseDown={(e) => e.preventDefault()} // keeps the keyboard open
                   onClick={handleSend}
-                  disabled={!input.trim() || sending}
+                  disabled={!input.trim()}
                   className="h-[50px] px-4 gap-2 rounded-2xl bg-gradient-to-br from-[#a8601f] to-[#8a4b16] flex items-center justify-center text-base font-bold text-white shadow-lg shadow-[#c8833a]/25 disabled:opacity-40 flex-shrink-0"
                 >
-                  {sending ? (
-                    <LoadingIcon className="animate-spin w-4 h-4" />
-                  ) : (
-                    <SendIcon className="w-4 h-4" />
-                  )}
+                  <SendIcon className="w-4 h-4" />
                   {t('messages.send')}
                 </motion.button>
               </div>

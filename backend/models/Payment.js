@@ -71,8 +71,8 @@ const findPaymentOfOrder = async (applicationId, orderId) =>
 const jobHasPayment = async (jobId, tx) => Boolean(await tx('payments').where({ job_id: jobId }).first('id'));
 
 /** Null when the payment is no longer waiting for the worker, for example after a second tap. */
-async function confirmCash(id) {
-  const [row] = await db('payments')
+async function confirmCash(id, tx) {
+  const [row] = await tx('payments')
     .where({ id, status: 'logged_by_hirer' })
     .update({ status: 'confirmed_by_worker', worker_confirmed_at: db.fn.now() })
     .returning(ALL);
@@ -80,8 +80,8 @@ async function confirmCash(id) {
 }
 
 /** Null when it was marked as paid already. */
-async function markPaidOnline(id, { razorpayPaymentId, razorpaySignature, onlineMethod }) {
-  const [row] = await db('payments')
+async function markPaidOnline(id, { razorpayPaymentId, razorpaySignature, onlineMethod }, tx) {
+  const [row] = await tx('payments')
     .where({ id })
     .whereNot({ status: 'paid_online' })
     .update({
@@ -96,8 +96,8 @@ async function markPaidOnline(id, { razorpayPaymentId, razorpaySignature, online
 }
 
 /** The same, reported by Razorpay itself. Null when no order is waiting for it. */
-async function markOrderPaid(orderId, { razorpayPaymentId, onlineMethod }) {
-  const [row] = await db('payments')
+async function markOrderPaid(orderId, { razorpayPaymentId, onlineMethod }, tx) {
+  const [row] = await tx('payments')
     .where({ razorpay_order_id: String(orderId), status: 'pending_online' })
     .update({ status: 'paid_online', razorpay_payment_id: razorpayPaymentId, online_method: onlineMethod, paid_at: db.fn.now() })
     .returning(ALL);

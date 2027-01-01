@@ -16,9 +16,15 @@ class MessageService {
     return response.data;
   }
 
-  // Send a message
-  async sendMessage(receiverId, message) {
-    const response = await api.post('/messages', { receiverId, content: message });
+  // Send a message. clientId is our own ID for it: sent again, it is not written twice.
+  async sendMessage(receiverId, message, clientId) {
+    const response = await api.post('/messages', { receiverId, content: message, clientId });
+    return response.data;
+  }
+
+  // The person has seen the chat up to this message
+  async markSeen(conversationId, lastMessageId) {
+    const response = await api.patch(`/messages/${conversationId}/read`, { lastMessageId });
     return response.data;
   }
 

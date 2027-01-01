@@ -19,8 +19,11 @@ const applicationRoutes = require('./routes/applicationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const homeRoutes = require('./routes/homeRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
 const errorMiddleware = require('./middleware/errorMiddleware');
 const { initSocket, handleSocketConnection } = require('./config/socket');
+const { websiteAddresses } = require('./config/website');
+const { startCleaning } = require('./utils/cleanup');
 const { db, databaseName, checkDatabase } = require('./db');
 const { refuse, refusalBody } = require('./utils/answers');
 
@@ -32,9 +35,10 @@ app.set('trust proxy', 1);
 // NOTE: Auth-specific limits (login/register/google) live in authRoutes.js and
 // are environment-aware (relaxed in development). Only the app-wide limiter is
 // defined here to avoid double-limiting the auth endpoints.
+// Open screens refresh themselves after every change, so a busy chat needs many requests.
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 1500,
   message: refusalBody('TOO_MANY_REQUESTS'),
   standardHeaders: true,
   legacyHeaders: false,
@@ -46,10 +50,7 @@ const generalLimiter = rateLimit({
 
 /* ===================== MIDDLEWARE ===================== */
 
-const allowedOrigins = (process.env.FRONTEND_URL || 'http://localhost:3000')
-  .split(',')
-  .map((o) => o.trim().replace(/\/$/, ''))
-  .filter(Boolean);
+const allowedOrigins = websiteAddresses();
 
 const corsOptions = {
   origin: (origin, callback) => {
@@ -122,6 +123,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/home', homeRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 /* ===================== ERROR HANDLING ===================== */
 
@@ -145,6 +147,7 @@ const startServer = async () => {
   try {
     await checkDatabase();
     console.log(`📁 Database: ${databaseName}`);
+    startCleaning();
     server.listen(PORT, () => {
       console.log(`🚀 KaamSetu server running on port ${PORT}`);
       console.log(`🌍 Environment: ${process.env.NODE_ENV}`);

@@ -206,6 +206,10 @@ html[lang='hi'] :is(h1, h2, h3, h4, [class*='leading-tight'], [class*='leading-s
     html[data-shell='messages-open'] { --tabbar-space: 0px; }
     html[data-shell='messages-open'] .site-header,
     html[data-shell='messages-open'] .tab-bar { display: none; }
+    /* Then the "No internet" line is the first thing on the screen, above the chat */
+    html[data-shell='messages-open'] .offline-line { position: static; }
+    html[data-shell='messages-open'] .offline-line > p { padding-top: calc(0.625rem + var(--safe-top)); }
+    html[data-shell='messages-open'] .offline-line:has(> p) + main { --safe-top: 0px; }
   }
   @media (min-width: 768px) {
     .admin-shell { --header-h: calc(3.5rem + var(--safe-top)); }

@@ -35,7 +35,9 @@ test('write: allowed and refused', async () => {
   t.expect(await write(hirer, await t.person('worker'), 'Hello'), 403, 'You can only message users you have a job interaction with');
 });
 
-test('read a chat: oldest first, pages from the end, marked as read', async () => {
+const seen = (as, id, lastMessageId) => t.call('PATCH', `/api/messages/${id}/read`, { as, body: { lastMessageId } });
+
+test('read a chat: oldest first, pages from the end', async () => {
   const person = await t.person('worker', { name: 'Reader' });
   await t.contact(hirer, person);
   for (const n of [1, 2, 3, 4, 5]) t.expect(await write(hirer, person, `Message ${n}`), 201);
@@ -48,13 +50,50 @@ test('read a chat: oldest first, pages from the end, marked as read', async () =
   assert.equal(newest.body.data.hasMore, true);
   assert.equal(newest.body.data.messages[0].isRead, false, 'shown as they were before reading');
   t.recorded('newest page', newest);
-  assert.equal(await unread(person), 0, 'reading marks the whole chat');
+  assert.equal(await unread(person), 5, 'loading a chat does not mean that someone looked at it');
 
   const oldest = await read(person, id, '?page=3&limit=2');
   assert.deepEqual(texts(oldest), ['Message 1']);
   assert.equal(oldest.body.data.hasMore, false);
-  assert.equal(oldest.body.data.messages[0].isRead, true);
+  assert.equal(oldest.body.data.messages[0].isRead, false);
   assert.equal(texts(await read(hirer, id)).length, 5);
+});
+
+test('seen: up to the last message on the screen', async () => {
+  const person = await t.person('worker');
+  await t.contact(hirer, person);
+  const id = chatId(hirer, person);
+  const ids = [];
+  for (const n of [1, 2, 3]) ids.push((await write(hirer, person, `Message ${n}`)).body.data._id);
+  t.expect(await seen(hirer, id, ids[2]), 200);
+  assert.equal(await unread(person), 3, 'the sender cannot mark them');
+  assert.deepEqual(t.expect(await seen(person, id, ids[1]), 200).data, { count: 2 });
+  assert.equal(await unread(person), 1, 'the newer one stays unread');
+  const marks = (await read(hirer, id)).body.data.messages.map((m) => m.isRead);
+  assert.deepEqual(marks, [true, true, false]);
+  await seen(person, id, ids[2]);
+  assert.deepEqual(t.expect(await seen(person, id, ids[2]), 200).data, { count: 0 });
+
+  t.expect(await seen(person, id, 'nonsense'), 400, 'lastMessageId is required');
+  t.expect(await seen(await t.person('worker'), id, ids[2]), 403, 'You do not have access to this conversation');
+  const elsewhere = (await write(hirer, worker, 'Another chat')).body.data._id;
+  await write(hirer, person, 'New');
+  assert.deepEqual((await seen(person, id, elsewhere)).body.data, { count: 0 }, 'a message of another chat marks nothing');
+});
+
+test('the same message sent again is saved once', async () => {
+  const clientId = t.missingId();
+  const send = (as, to, extra = {}) =>
+    t.call('POST', '/api/messages', { as, body: { receiverId: to.id, content: 'I come at 8', clientId, ...extra } });
+  const answers = await Promise.all([send(hirer, worker), send(hirer, worker), send(hirer, worker)]);
+  answers.forEach((res) => t.expect(res, 201));
+  assert.equal(new Set(answers.map((res) => res.body.data._id)).size, 1);
+  assert.equal(answers[0].body.data.clientId, clientId);
+  const mine = (await read(hirer, chatId(hirer, worker))).body.data.messages.filter((m) => m.clientId === clientId);
+  assert.equal(mine.length, 1);
+  const other = t.expect(await send(worker, hirer), 201).data;
+  assert.notEqual(other._id, answers[0].body.data._id, 'the ID counts for each sender');
+  t.expect(await send(hirer, worker, { clientId: 'abc' }), 400, 'clientId must be a UUID in small letters');
 });
 
 test('read a chat: refusals', async () => {

@@ -140,6 +140,10 @@ const FOR_PEOPLE = {
 const TECHNICAL = {
   BAD_REQUEST: 'Bad request',
   INVALID_VALUE: 'Invalid value',
+  NEWS_NOT_FOUND: 'Notification not found',
+  BEFORE_NOT_VALID: 'before must be the "next" of the page before',
+  LAST_MESSAGE_MISSING: 'lastMessageId is required',
+  CLIENT_ID_NOT_VALID: 'clientId must be a UUID in small letters',
   ROUTE_NOT_FOUND: 'Route {{path}} not found',
   ROLE_NOT_ALLOWED: "User role '{{role}}' is not authorized to access this route",
   SIDE_MISSING: 'Add ?as=worker or ?as=hirer',

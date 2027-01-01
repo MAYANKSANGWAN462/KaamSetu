@@ -57,7 +57,8 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 - 👷 **Worker profiles** — skills/categories, experience, wage (hourly/daily/per-job), availability, location, and a **Cloudinary-backed photo portfolio**.
 - 📋 **Job board** — hirers post jobs; workers browse, filter, and apply.
 - ✅ **Application workflow** — workers apply, hirers accept/reject, and hirers can also reach out to workers directly.
-- 💬 **Real-time messaging** — Socket.io chat with typing indicators, read receipts, and online/offline presence. Every socket is JWT-authenticated — no anonymous connections.
+- 💬 **Real-time messaging** — Socket.io chat with typing indicators and sent/seen marks. A message typed without internet is kept and sent later, once. Every socket is JWT-authenticated — no anonymous connections.
+- 🔔 **News and live updates** — every change shows on all open screens without a refresh. News is saved on the server, so it is the same on every device.
 - ⭐ **Reviews & ratings** — hirers rate workers after a job.
 - 🔐 **Google Sign-In** — OAuth 2.0 via Google, alongside email/password auth.
 - 📧 **Email verification & password reset** — token-based flows powered by Nodemailer.
@@ -84,6 +85,7 @@ Both sides connect and chat in **real time**, complete work, and leave reviews. 
 | **Framer Motion** | Page & UI animations |
 | **Socket.io Client** | Real-time messaging |
 | **Axios** | HTTP client |
+| **TanStack Query 5** | Server data shared by all screens, kept current |
 | **React Hook Form + Zod** | Forms & schema validation |
 | **@react-oauth/google** | Google Sign-In |
 | **React Icons** (Font Awesome 6) | Icons |
@@ -137,9 +139,9 @@ KaamSetu/
 │   │   │   └── worker/           # Worker cards
 │   │   ├── config.js             # App config (API URL, app name)
 │   │   ├── constants/            # Shared frontend constants
-│   │   ├── context/              # AuthContext, SocketContext, ThemeContext,
-│   │   │                         #   LanguageContext, AdminAuthContext
-│   │   ├── hooks/                # useAuth, useSocket, useTheme,
+│   │   ├── context/              # AuthContext, SocketContext, LiveUpdates,
+│   │   │                         #   ThemeContext, LanguageContext, AdminAuthContext
+│   │   ├── hooks/                # queries (server data), useAuth,
 │   │   │                         #   usePlace, useLocalStorage…
 │   │   ├── pages/                # Route-level pages
 │   │   │   ├── admin/            # AdminLogin, AdminDashboard, ManageUsers, ManageJobs
@@ -391,7 +393,16 @@ All routes are prefixed with `/api`. Utility endpoints: `GET /` and `GET /health
 | GET | `/unread/count` | Unread message count |
 | GET | `/:conversationId` | Message history |
 | POST | `/` | Send a message |
+| PATCH | `/:conversationId/read` | Mark as read up to a message |
 | DELETE | `/:messageId` | Delete a message |
+
+### News — `/api/notifications`
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | My news, newest first (`limit`, `before`) |
+| GET | `/unread/count` | Number of new ones |
+| PATCH | `/:id/read` | Mark one as read |
+| PATCH | `/read-all` | Mark all as read |
 
 ### Reviews — `/api/reviews`
 | Method | Endpoint | Description |
@@ -419,19 +430,12 @@ Sockets are authenticated on the handshake — the JWT is read from the socket `
 
 | Event | Direction | Description |
 |---|---|---|
-| `joinConversation` | Client → Server | Join a chat room |
-| `leaveConversation` | Client → Server | Leave a chat room |
-| `typing` | Client → Server | Emit a typing indicator |
-| `markRead` | Client → Server | Mark a message as read |
-| `receiveMessage` | Server → Client | New message in the active conversation |
-| `newMessage` | Server → Client | New message → refresh conversation list / badge |
-| `userTyping` | Server → Client | A peer is typing |
-| `messageRead` | Server → Client | Read receipt |
+| `typing` | Client → Server | I am typing (`receiverId`, `isTyping`) |
+| `userTyping` | Server → Client | The other person is typing |
+| `changed` | Server → Client | Something that concerns me changed: `kind` and IDs, never content. The website asks the API again |
 | `userOnline` | Server → Client | Presence update (online/offline) |
-| `newApplication` | Server → Client | A worker applied to your job (**hirer**) |
-| `hirerContact` | Server → Client | A hirer reached out to you (**worker**) |
-| `applicationStatusUpdate` | Server → Client | Your application was accepted/rejected (**worker**) |
-| `jobCancelled` | Server → Client | A job you're involved with was cancelled |
+
+All kinds of `changed` are in `backend/constants/notifications.js`.
 
 ---
 
@@ -509,7 +513,6 @@ To enable **Sign in with Google**:
 ## Roadmap
 
 - 🌐 **Nine more languages** — Punjabi, Bengali, Tamil, Marathi, Telugu, Gujarati, Kannada, Malayalam and Odia.
-- 🔔 In-app notification center.
 - 🧾 Additional analytics for the admin dashboard.
 
 ---

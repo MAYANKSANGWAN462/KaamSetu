@@ -7,6 +7,7 @@ const { readPosition } = require('../utils/place');
 const { canSendEmail, sendEmail, siteAddress } = require('../utils/emails');
 const { LANGUAGES, isLanguage } = require('../constants/languages');
 const { refuse, sendError } = require('../utils/answers');
+const { tellProfileChanged } = require('../utils/notify');
 
 /**
  * One-way hash used to store email-verification and password-reset tokens at
@@ -278,6 +279,7 @@ const updateUserProfile = async (req, res) => {
     if (!updatedUser) {
       return refuse(res, 404, 'USER_NOT_FOUND');
     }
+    await tellProfileChanged(updatedUser._id);
     return res.json({
       success: true,
       message: 'Profile updated successfully',

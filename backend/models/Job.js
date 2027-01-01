@@ -67,7 +67,7 @@ async function createJob(hirerId, fields) {
   return toJob(row);
 }
 
-const findJobById = async (id) => (isId(id) ? toJob(await jobs().where({ id }).first(ALL)) : null);
+const findJobById = async (id, conn) => (isId(id) ? toJob(await jobs(conn).where({ id }).first(ALL)) : null);
 
 const findJobWithHirer = async (id) =>
   isId(id)
@@ -96,10 +96,10 @@ async function listJobsOfHirer(hirerId) {
 }
 
 /** Null when the job is not open any more. */
-async function updateOpenJob(id, fields) {
+async function updateOpenJob(id, fields, tx) {
   const row = toRow(fields);
-  if (!Object.keys(row).length) return findJobById(id);
-  const [saved] = await jobs().where({ id, status: 'open' }).update(row).returning(ALL);
+  if (!Object.keys(row).length) return findJobById(id, tx);
+  const [saved] = await jobs(tx).where({ id, status: 'open' }).update(row).returning(ALL);
   return toJob(saved);
 }
 

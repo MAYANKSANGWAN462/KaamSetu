@@ -14,5 +14,13 @@
   "newMessage": "New message",
   "write": "Type a message…",
   "send": "Send",
-  "notSent": "The message was not sent. Please try again."
+  "notSent": "The message was not sent. Please try again.",
+  "sending": "Sending…",
+  "sent": "Sent",
+  "seen": "Seen",
+  "waiting": "Will be sent when the internet is back",
+  "askOld": "This message was not sent. Send it now?",
+  "sendNow": "Send now",
+  "delete": "Delete",
+  "notLoaded": "The messages did not load. Please try again."
 }

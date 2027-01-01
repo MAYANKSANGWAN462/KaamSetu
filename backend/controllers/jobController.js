@@ -1,15 +1,16 @@
-const { db } = require('../db');
 const Job = require('../models/Job');
-const { countOfJob, countAccepted, deleteOfJob, listOfWorkerWithWholeJobs } = require('../models/Application');
+const { countOfJob, countAccepted, deleteOfJob, peopleOfJob, listOfWorkerWithWholeJobs } = require('../models/Application');
 const { jobHasPayment } = require('../models/Payment');
 const { jobHasReview } = require('../models/Review');
+const { removeJobNews } = require('../models/Notification');
 const { isValidCategory, CATEGORY_SLUGS } = require('../constants/categories');
 const { hasInteraction } = require('../utils/interaction');
 const { toPublicUser } = require('../utils/sanitizeUser');
 const { readPlace, readPosition, readCity } = require('../utils/place');
 const { readPage, totalPages } = require('../utils/paging');
 const { Refusal, refuse, sendError } = require('../utils/answers');
-const { sendLive } = require('../utils/live');
+const { saveAndTell, sendChanged } = require('../utils/notify');
+const { jobLink, tellAboutJob, tellJobStatus } = require('../utils/workNews');
 
 const toNum = (v, fallback = 0) => {
   const n = Number(v);
@@ -69,6 +70,7 @@ const createJob = async (req, res) => {
       location,
       startDate: readStartDate(req.body.startDate)
     });
+    sendChanged([job.hirerId], { kind: 'job.new', jobId: job._id });
 
     return res.status(201).json({
       success: true,
@@ -190,25 +192,27 @@ function readChanges(body) {
   return changes;
 }
 
+/** Pay, day and place decide whether a worker still wants the job. Other changes only refresh their screen. */
+const whatMatters = ({ wage, startDate, location }) =>
+  JSON.stringify([wage.amount, wage.unit, startDate, location.address, location.lat, location.lng]);
+
 const updateJob = async (req, res) => {
   try {
-    const job = await Job.findJobById(req.params.id);
-    if (!job) {
-      return refuse(res, 404, 'JOB_NOT_FOUND');
-    }
-
-    if (!isOwnerOrAdmin(job, req.user)) {
-      return refuse(res, 403, 'JOB_UPDATE_NOT_ALLOWED');
-    }
-
-    if (req.body.category !== undefined && job.status === 'open' && !isValidCategory(req.body.category)) {
-      return refuse(res, 400, 'CATEGORY_NOT_VALID', { valid: CATEGORY_SLUGS.join(', ') });
-    }
-
-    const updated = job.status === 'open' && (await Job.updateOpenJob(job._id, readChanges(req.body)));
-    if (!updated) {
-      return refuse(res, 400, 'JOB_NOT_OPEN_FOR_CHANGES');
-    }
+    const updated = await saveAndTell(async (tx, tell) => {
+      const job = await Job.lockJob(req.params.id, tx);
+      if (!job) throw new Refusal(404, 'JOB_NOT_FOUND');
+      if (!isOwnerOrAdmin(job, req.user)) throw new Refusal(403, 'JOB_UPDATE_NOT_ALLOWED');
+      if (job.status !== 'open') throw new Refusal(400, 'JOB_NOT_OPEN_FOR_CHANGES');
+      if (req.body.category !== undefined && !isValidCategory(req.body.category)) {
+        throw new Refusal(400, 'CATEGORY_NOT_VALID', { values: { valid: CATEGORY_SLUGS.join(', ') } });
+      }
+      const saved = await Job.updateOpenJob(job._id, readChanges(req.body), tx);
+      const news = whatMatters(saved) === whatMatters(job)
+        ? {}
+        : { type: 'jobChanged', to: ['pending', 'accepted'], groupKey: `job-changed:${job._id}` };
+      await tellAboutJob(tx, tell, saved, 'job.edited', news);
+      return saved;
+    });
 
     return res.json({
       success: true,
@@ -230,7 +234,7 @@ function refuseToDelete(job, code) {
 
 const deleteJob = async (req, res) => {
   try {
-    const { job, waitingWorkers } = await db.transaction(async (tx) => {
+    await saveAndTell(async (tx, tell) => {
       // Held until the end, so nobody applies or gets accepted while the job is going away.
       const found = await Job.lockJob(req.params.id, tx);
       if (!found) throw new Refusal(404, 'JOB_NOT_FOUND');
@@ -244,14 +248,16 @@ const deleteJob = async (req, res) => {
       if (await jobHasPayment(found._id, tx)) refuseToDelete(found, 'JOB_HAS_PAYMENT');
       if (await jobHasReview(found._id, tx)) refuseToDelete(found, 'JOB_HAS_REVIEW');
 
-      const waiting = await deleteOfJob(found._id, tx);
+      const people = await peopleOfJob(found._id, tx);
+      const everyone = [found.hirerId, ...people.map((p) => p.workerId)];
+      const waiting = people.filter((p) => p.status === 'pending').map((p) => p.workerId);
+      await removeJobNews(jobLink(found._id), everyone, tx);
+      await deleteOfJob(found._id, tx);
       await Job.deleteJob(found._id, tx);
-      return { job: found, waitingWorkers: waiting };
-    });
 
-    // Tell the workers who were still waiting for an answer.
-    waitingWorkers.forEach((workerId) => {
-      sendLive(workerId, 'jobCancelled', { jobId: job._id, title: job.title });
+      // The job has no page any more, so the news leads to other work.
+      await tell.news(waiting, { type: 'jobDeleted', actorId: found.hirerId, values: { job: found.title }, link: '/jobs' });
+      tell.changed(everyone, { kind: 'job.deleted', jobId: found._id });
     });
 
     return res.json({
@@ -281,7 +287,7 @@ const updateJobStatus = async (req, res) => {
     if (!validStatuses.includes(status)) {
       return refuse(res, 400, 'STATUS_NOT_VALID', { valid: validStatuses.join(', ') });
     }
-    const jobId = await db.transaction(async (tx) => {
+    const jobId = await saveAndTell(async (tx, tell) => {
       // Held until the end, so no worker is accepted or leaves while the status changes.
       const job = await Job.lockJob(req.params.id, tx);
       if (!job) throw new Refusal(404, 'JOB_NOT_FOUND');
@@ -293,6 +299,7 @@ const updateJobStatus = async (req, res) => {
         throw new Refusal(400, 'JOB_NEEDS_A_WORKER');
       }
       await Job.setJobStatus(job._id, status, tx);
+      await tellJobStatus(tx, tell, job, status);
       return job._id;
     });
 

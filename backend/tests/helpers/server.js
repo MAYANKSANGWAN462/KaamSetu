@@ -40,7 +40,7 @@ const freePort = () =>
     });
   });
 
-async function startServer({ strict = false } = {}) {
+async function startServer({ strict = false, env = {} } = {}) {
   const port = await freePort();
   const child = fork(path.join(backend, 'server.js'), {
     cwd: backend,
@@ -48,6 +48,7 @@ async function startServer({ strict = false } = {}) {
     env: {
       ...process.env,
       ...settings,
+      ...env,
       PORT: String(port),
       NODE_ENV: strict ? 'production' : 'development'
     },
